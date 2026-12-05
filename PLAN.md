@@ -17,5 +17,6 @@
 - [ ] Müneccim portresi; dikey ana menü görseli
 - [ ] Android derlemesi (Unity Hub'dan Android modülü eklenmeli) ve telefonlarda LAN denemesi
 - [ ] iOS derlemesi (Mac ve Apple geliştirici hesabı; yerel ağ izni)
-- [ ] Arayüz cilası: özgün yazı tipi, süslü çerçeveler, sesler, geçiş efektleri
+- [x] Arayüz atlası: tezhipli düğmeler, rol kartı panosu, taraf rozeti, süre çubuğu, gece simgeleri, gece arka planı
+- [ ] Arayüz cilası: özgün yazı tipi, sesler, geçiş efektleri
 - [ ] Reklam entegrasyonu

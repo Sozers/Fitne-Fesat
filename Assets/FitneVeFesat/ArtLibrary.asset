@@ -30,6 +30,17 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 71ce5cacccfdd644f92cc6848b890f28, type: 3}
   - {fileID: 21300000, guid: 9179050cbe3f94941ba5ef112af68084, type: 3}
   menuBackground: {fileID: 21300000, guid: deffc96bcfa191b4d85cfa960b976b2e, type: 3}
-  titleBanner: {fileID: 21300000, guid: c186c51b69b906b4c8d0bdca5bbd22f1, type: 3}
-  panelVertical: {fileID: 21300000, guid: c755bc1164f0d7540b8abaec6524b781, type: 3}
-  badgeShield: {fileID: 21300000, guid: 2f29ce86c35f3394887a391bdacf7153, type: 3}
+  titleBanner: {fileID: 1398519865, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  buttonWide: {fileID: -2020087707, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  buttonCircle: {fileID: -340599759, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  panelVertical: {fileID: 300314459, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  progressFrame: {fileID: 808593944, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  badgeShield: {fileID: -158163149, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  iconKama: {fileID: 1191110442, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  iconMedicine: {fileID: -1020480830, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  iconScale: {fileID: 1337899097, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  iconTelescope: {fileID: 444405079, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  iconBasket: {fileID: 1361996029, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  iconDrum: {fileID: 600519131, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  iconKeys: {fileID: -1691919991, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  iconDocument: {fileID: 1778924590, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}

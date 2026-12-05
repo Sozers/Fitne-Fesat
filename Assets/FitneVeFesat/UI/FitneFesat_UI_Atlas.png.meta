@@ -119,7 +119,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 2
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -153,335 +153,348 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_0
+      name: ui_main_menu_frame
       rect:
         serializedVersion: 2
-        x: 7
-        y: 1124
-        width: 1629
-        height: 917
+        x: 8
+        y: 1125
+        width: 1627
+        height: 915
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 30db5fdbfe958b740800000000000000
-      internalID: 5167979458626698499
+      spriteID: 8de0fdf9571894148850ebe26dc94dc1
+      internalID: -1696455173
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_1
+      name: ui_title_banner
       rect:
         serializedVersion: 2
-        x: 1650
-        y: 1647
-        width: 148
-        height: 394
+        x: 8
+        y: 849
+        width: 837
+        height: 260
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 81ca520b572debcb0800000000000000
-      internalID: -4846204746095809512
+      spriteID: 4457db743f86ea540a553b2160303a1b
+      internalID: 1398519865
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_2
+      name: ui_panel_vertical
       rect:
         serializedVersion: 2
-        x: 1812
-        y: 1654
-        width: 205
-        height: 387
+        x: 8
+        y: 119
+        width: 516
+        height: 714
       alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 80, y: 215, z: 80, w: 215}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 692b2bb88836a4b00800000000000000
-      internalID: 813572120804242070
+      spriteID: 48d10950d0792974f9465a1f96694f23
+      internalID: 300314459
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_3
+      name: ui_button_wide
       rect:
         serializedVersion: 2
-        x: 1650
-        y: 1247
-        width: 364
-        height: 386
+        x: 861
+        y: 878
+        width: 690
+        height: 231
       alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 100, y: 90, z: 100, w: 90}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 5ddd276045a22d870800000000000000
-      internalID: 8706067570034400725
+      spriteID: 1f78c92023b30cd49b99f3ab756e0d99
+      internalID: -2020087707
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_4
+      name: ui_progress_frame
       rect:
         serializedVersion: 2
-        x: 7
-        y: 848
-        width: 839
-        height: 262
+        x: 8
+        y: 18
+        width: 670
+        height: 85
       alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 80, y: 0, z: 80, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: ebd8d9eac3566a9e0800000000000000
-      internalID: -1610488505436369474
+      spriteID: e301125ac81561c4b9a4625cd745f55f
+      internalID: 808593944
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_5
+      name: icon_kama
       rect:
         serializedVersion: 2
-        x: 860
-        y: 877
-        width: 692
-        height: 233
+        x: 1651
+        y: 1648
+        width: 146
+        height: 392
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: fc54dd379e14174a0800000000000000
-      internalID: -6597419508193999409
+      spriteID: 6a1ba55ffb3318f4793432d482b0a663
+      internalID: 1191110442
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_6
+      name: icon_medicine
       rect:
         serializedVersion: 2
-        x: 1650
-        y: 1038
-        width: 376
-        height: 195
+        x: 1813
+        y: 1655
+        width: 203
+        height: 385
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 39c6c039c3b2b5500800000000000000
-      internalID: 385949732235406483
+      spriteID: f6075387706255f4c807991babff93ac
+      internalID: -1020480830
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_7
+      name: icon_scale
       rect:
         serializedVersion: 2
-        x: 7
-        y: 118
-        width: 518
-        height: 716
+        x: 1651
+        y: 1248
+        width: 362
+        height: 384
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: c1ee08ac96318e390800000000000000
-      internalID: -7788954210447331812
+      spriteID: dfb50ef7a87b82b40be8e78a20ea2fd7
+      internalID: 1337899097
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_8
+      name: icon_telescope
       rect:
         serializedVersion: 2
-        x: 1145
-        y: 643
-        width: 326
-        height: 220
+        x: 1651
+        y: 1039
+        width: 374
+        height: 193
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 269d6d2323c678470800000000000000
-      internalID: 8396798993112684898
+      spriteID: a0b267b3d404e4e42a349e85af8195a8
+      internalID: 444405079
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_9
+      name: icon_basket
       rect:
         serializedVersion: 2
-        x: 1566
-        y: 679
-        width: 317
-        height: 345
+        x: 1567
+        y: 680
+        width: 315
+        height: 343
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: c342855fde228e5a0800000000000000
-      internalID: -6491900457435782084
+      spriteID: 6be9162a3761a494aa6f195aa9df964b
+      internalID: 1361996029
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_10
+      name: icon_drum
       rect:
         serializedVersion: 2
-        x: 539
-        y: 328
-        width: 307
-        height: 337
+        x: 540
+        y: 329
+        width: 305
+        height: 335
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 644487604f4c2cf90800000000000000
-      internalID: -6934763923837533114
+      spriteID: 3e1ba2c2b0c506a4ea35143315815ad0
+      internalID: 600519131
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_11
+      name: icon_keys
       rect:
         serializedVersion: 2
-        x: 860
-        y: 338
-        width: 271
-        height: 327
+        x: 861
+        y: 339
+        width: 269
+        height: 325
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b646a7d21b226aff0800000000000000
-      internalID: -25294603536407445
+      spriteID: 8a1729c03d2a67644a6baf2b6728405f
+      internalID: -1691919991
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_12
+      name: icon_document
       rect:
         serializedVersion: 2
-        x: 7
-        y: 17
-        width: 672
-        height: 87
+        x: 1146
+        y: 644
+        width: 324
+        height: 218
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 9e4e9077e228b3310800000000000000
-      internalID: 1385844446423803113
+      spriteID: d9179b9cb17cb894abf3bb11e60e1951
+      internalID: 1778924590
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_13
+      name: ui_badge_shield
       rect:
         serializedVersion: 2
-        x: 693
-        y: 9
-        width: 252
-        height: 305
+        x: 694
+        y: 10
+        width: 250
+        height: 303
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: a9f9e05a64e3123c0800000000000000
-      internalID: -4386156088944320614
+      spriteID: 5adad6443b66ce549b4c98a44cfd9538
+      internalID: -158163149
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FitneFesat_UI_Atlas_14
+      name: ui_button_circle
       rect:
         serializedVersion: 2
-        x: 959
-        y: 84
-        width: 231
-        height: 240
+        x: 960
+        y: 85
+        width: 229
+        height: 238
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 3bf95a5c8923bc200800000000000000
-      internalID: 201310240080502707
+      spriteID: cea08bdf24387c94687d375919e7f73f
+      internalID: -340599759
       vertices: []
       indices: 
       edges: []
@@ -490,7 +503,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 1a7765c24c846ad4a8d66b9480e25112
     internalID: 0
     vertices: []
     indices: 
@@ -500,21 +513,21 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      FitneFesat_UI_Atlas_0: 5167979458626698499
-      FitneFesat_UI_Atlas_1: -4846204746095809512
-      FitneFesat_UI_Atlas_10: -6934763923837533114
-      FitneFesat_UI_Atlas_11: -25294603536407445
-      FitneFesat_UI_Atlas_12: 1385844446423803113
-      FitneFesat_UI_Atlas_13: -4386156088944320614
-      FitneFesat_UI_Atlas_14: 201310240080502707
-      FitneFesat_UI_Atlas_2: 813572120804242070
-      FitneFesat_UI_Atlas_3: 8706067570034400725
-      FitneFesat_UI_Atlas_4: -1610488505436369474
-      FitneFesat_UI_Atlas_5: -6597419508193999409
-      FitneFesat_UI_Atlas_6: 385949732235406483
-      FitneFesat_UI_Atlas_7: -7788954210447331812
-      FitneFesat_UI_Atlas_8: 8396798993112684898
-      FitneFesat_UI_Atlas_9: -6491900457435782084
+      icon_basket: 1361996029
+      icon_document: 1778924590
+      icon_drum: 600519131
+      icon_kama: 1191110442
+      icon_keys: -1691919991
+      icon_medicine: -1020480830
+      icon_scale: 1337899097
+      icon_telescope: 444405079
+      ui_badge_shield: -158163149
+      ui_button_circle: -340599759
+      ui_button_wide: -2020087707
+      ui_main_menu_frame: -1696455173
+      ui_panel_vertical: 300314459
+      ui_progress_frame: 808593944
+      ui_title_banner: 1398519865
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

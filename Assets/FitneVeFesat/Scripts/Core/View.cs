@@ -38,6 +38,7 @@ namespace FitneFesat.Core
         public int phase;
         public int round;
         public float secondsLeft;
+        public float phaseSeconds;      // Aşamanın toplam süresi (süre çubuğu için).
         public string phaseTitle = "";
 
         public List<PlayerEntry> players = new List<PlayerEntry>();
