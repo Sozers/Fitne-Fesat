@@ -35,6 +35,7 @@ namespace FitneFesat.Net
         {
             RoomName = roomName;
             running = true;
+            LanSupport.AcquireBroadcast();   // Stop() bırakır; aşağıda hata çıksa da Stop çağrılır.
 
             for (int port = NetConfig.TcpPort; port < NetConfig.TcpPort + 10; port++)
             {
@@ -153,6 +154,7 @@ namespace FitneFesat.Net
 
         public void Stop()
         {
+            if (running) LanSupport.ReleaseBroadcast();
             running = false;
             try { listener?.Stop(); } catch (Exception) { }
             try { discovery?.Close(); } catch (Exception) { }

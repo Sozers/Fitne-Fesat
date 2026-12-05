@@ -1,7 +1,7 @@
 @echo off
 rem Fitne&Fesat: tek bilgisayarda birkac "telefon" penceresiyle deneme.
 rem Kullanim: deneme.bat [oyuncu sayisi, varsayilan 6, en cok 15]
-rem Ilk pencere odayi kurar, digerleri 127.0.0.1 adresine katilir.
+rem Ilk pencere odayi kurar, digerleri telefondaki gibi odayi yerel agda bulup katilir.
 setlocal enabledelayedexpansion
 set EXE=%~dp0..\Builds\Windows\FitneFesat.exe
 if not exist "%EXE%" (
@@ -21,7 +21,7 @@ for %%n in (%NAMES%) do (
       start "" "%EXE%" -screen-fullscreen 0 -screen-width 300 -screen-height 534 -ad %%n -oda-kur -pencere !x!,!y!
       timeout /t 3 /nobreak >nul
     ) else (
-      start "" "%EXE%" -screen-fullscreen 0 -screen-width 300 -screen-height 534 -ad %%n -katil 127.0.0.1 -pencere !x!,!y!
+      start "" "%EXE%" -screen-fullscreen 0 -screen-width 300 -screen-height 534 -ad %%n -katil kesif -pencere !x!,!y!
       timeout /t 1 /nobreak >nul
     )
     set /a i+=1

@@ -65,6 +65,7 @@ namespace FitneFesat.Game
 
         // Geliştirme sınaması
         bool autoPlay;
+        bool joinByDiscovery;
         bool fast;
         int autoStartCount = 6;
         bool autoStarted;
@@ -120,8 +121,10 @@ namespace FitneFesat.Game
             if (args.Contains("-oda-kur")) CreateRoom();
             else
             {
+                // "-katil kesif": telefondaki gibi yerel ağda ilk bulunan odaya katıl; başka değer adrestir.
                 string join = Arg(args, "-katil");
-                if (!string.IsNullOrEmpty(join)) JoinRoom(join, NetConfig.TcpPort, true);
+                if (join == "kesif") joinByDiscovery = true;
+                else if (!string.IsNullOrEmpty(join)) JoinRoom(join, NetConfig.TcpPort, true);
             }
         }
 
@@ -140,6 +143,16 @@ namespace FitneFesat.Game
             {
                 nextRoomsCheck = Time.realtimeSinceStartup + 0.5f;
                 RefreshRooms();
+                if (joinByDiscovery)
+                {
+                    var found = finder.Rooms().FirstOrDefault();
+                    if (found != null)
+                    {
+                        joinByDiscovery = false;
+                        Debug.Log($"[Fitne&Fesat] {playerName} odayı ağda buldu: {found.Name} ({found.Address}:{found.Port})");
+                        JoinRoom(found.Address, found.Port, true);
+                    }
+                }
             }
 
             if (dirty)
