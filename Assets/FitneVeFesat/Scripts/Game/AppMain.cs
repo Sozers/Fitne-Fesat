@@ -63,6 +63,17 @@ namespace FitneFesat.Game
         Page builtPage = (Page)(-1);
         int dayAnswerSelected = -1;
 
+        // Geçişler: sayfa ya da aşama değişince ekran kararır, yeni ekran aydınlanarak gelir.
+        Image curtain;
+        bool transitioning;
+        string shownKey;
+        const float FadeOutSeconds = 0.18f;
+        const float FadeInSeconds = 0.35f;
+        Coroutine overlayFade;
+
+        // Ölümü daha önce gösterilmiş oyuncular; yeni ölenlerin portresi canlandırılır.
+        readonly HashSet<int> knownDead = new HashSet<int>();
+
         // Geliştirme sınaması
         bool autoPlay;
         bool joinByDiscovery;
@@ -155,14 +166,59 @@ namespace FitneFesat.Game
                 }
             }
 
-            if (dirty)
+            if (dirty && !transitioning)
             {
-                dirty = false;
-                Render();
-                Shot();
+                if (shownKey != null && ScreenKey() != shownKey && curtain != null)
+                {
+                    StartCoroutine(Transition());
+                }
+                else
+                {
+                    dirty = false;
+                    Render();
+                    shownKey = ScreenKey();
+                    Shot();
+                }
             }
 
             UpdateTimer();
+        }
+
+        // Ekranın kimliği: sayfa ve oyundaysa tur ile aşama. Değişince geçiş yapılır;
+        // aynı ekrandaki güncellemeler (yeni oyuncu, oy sayısı) geçişsiz çizilir.
+        string ScreenKey()
+        {
+            return page == Page.Game && view != null ? $"oyun-{view.round}-{view.phase}" : page.ToString();
+        }
+
+        System.Collections.IEnumerator Transition()
+        {
+            transitioning = true;
+            curtain.gameObject.SetActive(true);
+            yield return FadeCurtain(0f, 1f, FadeOutSeconds);
+            dirty = false;
+            Render();
+            shownKey = ScreenKey();
+            yield return FadeCurtain(1f, 0f, FadeInSeconds);
+            curtain.gameObject.SetActive(false);
+            transitioning = false;
+            Shot();
+        }
+
+        System.Collections.IEnumerator FadeCurtain(float from, float to, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                SetCurtain(Mathf.Lerp(from, to, t / seconds));
+                yield return null;
+            }
+            SetCurtain(to);
+        }
+
+        void SetCurtain(float alpha)
+        {
+            var c = curtain.color;
+            curtain.color = new Color(c.r, c.g, c.b, alpha);
         }
 
         void OnApplicationQuit()
@@ -272,6 +328,7 @@ namespace FitneFesat.Game
                     case PacketTypes.Lobby:
                         lobby = JsonUtility.FromJson<LobbyView>(p.body);
                         view = null;
+                        knownDead.Clear();
                         page = Page.Lobby;
                         dirty = true;
                         if (autoPlay && isHost && !autoStarted && lobby.players.Count >= autoStartCount)
@@ -409,6 +466,18 @@ namespace FitneFesat.Game
         void TakeRoleShot()
         {
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shotDir, $"{playerName}_{shotIndex++:00}_Rol_karti.png"));
+            Invoke(nameof(OpenCodexForShot), 0.3f);
+        }
+
+        void OpenCodexForShot()
+        {
+            ShowRoleCodex();
+            Invoke(nameof(TakeCodexShot), 0.6f);
+        }
+
+        void TakeCodexShot()
+        {
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shotDir, $"{playerName}_{shotIndex++:00}_Roller.png"));
             Invoke(nameof(CloseOverlay), 0.3f);
         }
 
@@ -467,6 +536,12 @@ namespace FitneFesat.Game
             Ui.Fill(pageRoot);
             overlayRoot = Ui.Rect("Ustkatman", root);
             Ui.Fill(overlayRoot);
+
+            // Geçiş perdesi her şeyin üstündedir; açıkken dokunuşları da tutar.
+            curtain = Ui.Panel(root, new Color(Ui.Gece.r, Ui.Gece.g, Ui.Gece.b, 0f), "Perde");
+            Ui.Fill(curtain.rectTransform);
+            curtain.raycastTarget = true;
+            curtain.gameObject.SetActive(false);
         }
 
         void ShowMenu(string why)
@@ -629,7 +704,10 @@ namespace FitneFesat.Game
                 string line = p.name + (p.isHost ? "  <color=#9E2B25>(oda sahibi)</color>" : "") + (p.name == playerName ? "  <i>(sen)</i>" : "");
                 Ui.Button(body, line, null, p.name == playerName ? Ui.Look.Primary : Ui.Look.Normal, 46, 120);
             }
-            Ui.Space(body, 30);
+            Ui.Space(body, 20);
+            Ui.Label(body, "Roller", 48, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Ui.Button(body, "Bütün rolleri tanı", ShowRoleCodex, Ui.Look.Normal, 44, 130);
+            Ui.Space(body, 20);
 
             if (isHost)
             {
@@ -893,6 +971,117 @@ namespace FitneFesat.Game
             }
             Ui.Space(body, 20);
             Ui.Label(body, "Notlarını oku; tartışma birazdan başlıyor.", 36, Ui.Gri, TextAnchor.MiddleCenter, FontStyle.Italic);
+            Ui.Space(body, 10);
+            RenderTown();
+        }
+
+        // ------------------------------------------------------------ Kasaba halkı
+
+        static Role? RoleByName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            foreach (var r in RoleInfo.All)
+                if (RoleInfo.Name(r) == name) return r;
+            return null;
+        }
+
+        // Oyuncu ızgarası. Rolü bilinmeyen herkes Ahali portresiyle görünür; oyuncu kendi rolünü,
+        // Kumpas üyeleri birbirini, herkes kimliğini açıklamış Ağa'yı görür.
+        // Ölenin gerçek rolü açılır: portre sepyaya döner, kızıl örtü ve çapraz hançerler gelir, adının üstü çizilir.
+        // O ekranda ilk kez görülen ölüm canlandırılır.
+        void RenderTown()
+        {
+            Ui.Label(body, "Kasaba halkı", 44, Ui.Kirmizi, TextAnchor.MiddleLeft, FontStyle.Bold);
+            var grid = Ui.Grid(body, 4, 340, 16);
+            var newlyDead = new List<int>();
+
+            foreach (var e in view.players)
+            {
+                Role? known = !e.alive ? RoleByName(e.role)
+                    : e.you ? (view.myRole >= 0 ? (Role?)view.myRole : null)
+                    : e.teammate ? RoleByName(e.role)
+                    : e.agaRevealed ? Role.Aga
+                    : (Role?)null;
+                Sprite sprite = null;
+                if (art != null)
+                {
+                    sprite = art.Portrait(known ?? Role.Ahali);
+                    if (sprite == null) sprite = art.Portrait(Role.Ahali);   // Portresi henüz olmayan rol (Müneccim).
+                }
+
+                var cell = Ui.Rect("Oyuncu", grid);
+                var pic = Ui.Panel(cell, Color.white, "Portre");
+                pic.sprite = sprite;
+                pic.preserveAspect = true;
+                if (sprite == null) pic.color = new Color(1, 1, 1, 0.15f);
+                var prt = pic.rectTransform;
+                prt.anchorMin = new Vector2(0, 0.25f);
+                prt.anchorMax = Vector2.one;
+                prt.offsetMin = prt.offsetMax = Vector2.zero;
+
+                Color nameColor = e.alive ? Ui.Murekkep : new Color(0.42f, 0.33f, 0.25f);
+                var name = Ui.Label(cell, e.name, 30, nameColor, TextAnchor.MiddleCenter, e.you ? FontStyle.Bold : FontStyle.Normal);
+                Band(name, 0.12f, 0.25f, 30);
+
+                string sub = !e.alive ? e.role
+                    : e.you ? (known.HasValue ? RoleInfo.Name(known.Value) + " (sen)" : "sen")
+                    : known.HasValue ? RoleInfo.Name(known.Value) + (e.agaRevealed ? " (açıkladı)" : "")
+                    : "";
+                if (!e.connected) sub = (sub.Length > 0 ? sub + " · " : "") + "bağlantı yok";
+                if (sub.Length > 0)
+                {
+                    Color subColor = known.HasValue ? Ui.FactionColor(RoleInfo.FactionOf(known.Value)) : Ui.Gri;
+                    var subLabel = Ui.Label(cell, sub, 24, subColor, TextAnchor.MiddleCenter, FontStyle.Italic);
+                    Band(subLabel, 0f, 0.12f, 24);
+                }
+
+                if (!e.alive)
+                {
+                    // Örtü portrenin kendi şeklinde çizilir (aynı resim, kızıl ton).
+                    var shade = Ui.Panel(pic.transform, Color.clear, "Ortu");
+                    shade.sprite = sprite;
+                    shade.preserveAspect = true;
+                    Ui.Fill(shade.rectTransform);
+
+                    var blades = Ui.Rect("Hancerler", pic.transform);
+                    blades.anchorMin = blades.anchorMax = new Vector2(0.5f, 0.5f);
+                    blades.sizeDelta = new Vector2(150, 170);
+                    for (int k = 0; k < 2; k++)
+                    {
+                        var blade = Ui.Panel(blades, new Color(1f, 0.72f, 0.66f, 1f), "Hancer");
+                        blade.sprite = art != null ? art.iconKama : null;
+                        blade.preserveAspect = true;
+                        Ui.Fill(blade.rectTransform);
+                        blade.rectTransform.localEulerAngles = new Vector3(0, 0, k == 0 ? 35f : -35f);
+                    }
+
+                    // Adın üstündeki çizgi, yazının genişliği kadar.
+                    var strike = Ui.Panel(name.transform, new Color(0.5f, 0.1f, 0.08f, 0.9f), "Cizgi");
+                    var srt = strike.rectTransform;
+                    srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f);
+                    srt.sizeDelta = new Vector2(Mathf.Min(name.preferredWidth + 12f, 236f), 4f);
+
+                    bool animate = !knownDead.Contains(e.id);
+                    if (animate) newlyDead.Add(e.id);
+                    pic.gameObject.AddComponent<DeathMark>().Setup(pic, shade, blades, animate);
+                }
+            }
+            foreach (int id in newlyDead) knownDead.Add(id);
+        }
+
+        // Hücrenin alt şeridine tek satır yazı; sığmazsa küçülür.
+        static void Band(Text label, float bottom, float top, int maxSize)
+        {
+            var rt = label.rectTransform;
+            rt.anchorMin = new Vector2(0, bottom);
+            rt.anchorMax = new Vector2(1, top);
+            rt.offsetMin = new Vector2(4, 0);
+            rt.offsetMax = new Vector2(-4, 0);
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 14;
+            label.resizeTextMaxSize = maxSize;
         }
 
         void RenderDayActions()
@@ -916,28 +1105,13 @@ namespace FitneFesat.Game
             }
         }
 
-        void RenderPlayerList()
-        {
-            foreach (var e in view.players)
-            {
-                string status;
-                if (!e.alive) status = $"<color=#9E2B25>öldü — {e.role}</color>";
-                else if (e.agaRevealed) status = "<color=#9E2B25>Ağa (açıkladı)</color>";
-                else if (e.teammate) status = $"<color=#9E2B25>[{e.role}]</color>";
-                else status = "";
-                string you = e.you ? " <i>(sen)</i>" : "";
-                string off = e.connected ? "" : " <color=#777777>(bağlantı yok)</color>";
-                Ui.Label(body, $"{(e.alive ? "●" : "○")} {e.name}{you}  {status}{off}", 44, Ui.Murekkep);
-            }
-        }
-
         void RenderDiscussion()
         {
             Banner(body, "Yüz yüze tartışın!", 60, 220);
             Ui.Label(body, "Kimden şüpheleniyorsunuz? Süre bitince oylama başlar.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
             if (view.alive) RenderDayActions();
             Ui.Space(body, 10);
-            RenderPlayerList();
+            RenderTown();
         }
 
         void RenderVoting()
@@ -987,9 +1161,14 @@ namespace FitneFesat.Game
         // ------------------------------------------------------------ Üst katmanlar
 
         // Tezhipli dikey pano; içerik kaydırılabilir sütundur. Kapat düğmesi panonun altındadır.
-        void OpenOverlay(out RectTransform col)
+        // Pano belirerek açılır.
+        void OpenOverlay(out RectTransform col, string closeLabel = "Kapat")
         {
             Ui.Clear(overlayRoot);
+            var group = overlayRoot.GetComponent<CanvasGroup>();
+            if (group == null) group = overlayRoot.gameObject.AddComponent<CanvasGroup>();
+            if (overlayFade != null) StopCoroutine(overlayFade);
+            overlayFade = StartCoroutine(FadeOverlay(group));
             var shade = Ui.Panel(overlayRoot, new Color(0.02f, 0.03f, 0.08f, 0.82f), "Karartma");
             Ui.Fill(shade.rectTransform);
 
@@ -1007,7 +1186,7 @@ namespace FitneFesat.Game
             var scroll = Ui.Scroll(card.transform, out col, 22, 0);
             Ui.Fill((RectTransform)scroll.transform, padSide, padTop, padSide, padBottom);
 
-            var close = Ui.Button(overlayRoot, "Kapat", () => Ui.Clear(overlayRoot), Ui.Look.Primary, 48, 150);
+            var close = Ui.Button(overlayRoot, closeLabel, () => Ui.Clear(overlayRoot), Ui.Look.Primary, 48, 150);
             var crt = (RectTransform)close.transform;
             crt.anchorMin = new Vector2(0, 0);
             crt.anchorMax = new Vector2(1, 0);
@@ -1040,6 +1219,66 @@ namespace FitneFesat.Game
             Ui.Space(col, 10);
             Ui.Label(col, "Bu oyundaki roller", 40, Ui.Murekkep, TextAnchor.MiddleLeft, FontStyle.Bold);
             Ui.Label(col, string.Join(", ", view.rolesInGame), 38, Ui.Murekkep);
+            Ui.Space(col, 10);
+            Ui.Button(col, "Bütün roller", ShowRoleCodex, Ui.Look.Normal, 42, 130);
+        }
+
+        System.Collections.IEnumerator FadeOverlay(CanvasGroup group)
+        {
+            const float seconds = 0.2f;
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = t / seconds;
+                yield return null;
+            }
+            group.alpha = 1f;
+        }
+
+        // Roller ansiklopedisi: oyundaki bütün roller taraflarına göre; portre, ad, taraf ve yetenek.
+        // Oyun sırasında açılırsa bu oyunda bulunan roller işaretlenir.
+        void ShowRoleCodex()
+        {
+            OpenOverlay(out var col, "Anladım");
+            Ui.Label(col, "Roller ansiklopedisi", 52, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(col, "Kimin hangi rolde olduğunu yalnız kendisi bilir. Ölenin rolü herkese açıklanır.", 32, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+
+            var inGame = view != null ? new HashSet<string>(view.rolesInGame) : null;
+            foreach (Faction faction in Enum.GetValues(typeof(Faction)))
+            {
+                Ui.Space(col, 16);
+                var header = Ui.Panel(col, Ui.FactionColor(faction), "TarafBasligi");
+                header.gameObject.AddComponent<LayoutElement>().preferredHeight = 76;
+                var title = Ui.Label(header.transform, RoleInfo.FactionName(faction), 40, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Bold);
+                Ui.Fill(title.rectTransform);
+
+                foreach (var role in RoleInfo.All.Where(r => RoleInfo.FactionOf(r) == faction))
+                    CodexEntry(col, role, inGame != null && inGame.Contains(RoleInfo.Name(role)));
+            }
+        }
+
+        void CodexEntry(Transform parent, Role role, bool inThisGame)
+        {
+            var row = Ui.Rect("Rol", parent);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 20;
+            layout.padding = new RectOffset(0, 0, 8, 8);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = TextAnchor.UpperLeft;
+
+            var pic = Ui.Picture(row, art != null ? art.Portrait(role) : null, 250);
+            var ple = pic.GetComponent<LayoutElement>();
+            ple.preferredWidth = 190;
+            ple.minWidth = 190;
+
+            var text = Ui.Column(row, 6, 0, "Aciklama");
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            Color color = Ui.FactionColor(RoleInfo.FactionOf(role));
+            string mark = inThisGame ? $"  <size=26><color={Ui.Hex(Ui.Kirmizi)}>• bu oyunda</color></size>" : "";
+            Ui.Label(text, RoleInfo.Name(role) + mark, 42, color, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Ui.Label(text, RoleInfo.Description(role), 30, Ui.Murekkep);
         }
 
         void ShowLog()

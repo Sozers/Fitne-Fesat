@@ -24,5 +24,7 @@
   - [ ] Bulutta derleme: Unity Build Automation (Personal hesapta aylık 100 Mac dakikası) ve TestFlight; adımlar `IOS.md`
   - [ ] iPhone'da oda bulma: Bonjour (iOS) ve NSD (Android) eklentileri; ya da Apple'dan çoklu yayın yetkisi (`com.apple.developer.networking.multicast`)
 - [x] Arayüz atlası: tezhipli düğmeler, rol kartı panosu, taraf rozeti, süre çubuğu, gece simgeleri, gece arka planı
-- [ ] Arayüz cilası: özgün yazı tipi, sesler, geçiş efektleri
+- [x] Arayüz cilası, ilk adım: roller ansiklopedisi, ekran geçişleri, düğme animasyonu, kasaba halkı ızgarası ve tematik ölüm efekti (`TASARIM.md` 12. bölüm)
+- [ ] Arayüz cilası: özgün yazı tipi, sesler
+- [ ] Oyun döngüsü önerisi (yapımcının kararı bekleniyor): ilk gündüz (oylamasız), uzun süreler, idamdan sonra "son sözler" ve rol açıklaması aşaması
 - [ ] Reklam entegrasyonu
