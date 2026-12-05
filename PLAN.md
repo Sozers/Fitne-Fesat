@@ -20,8 +20,8 @@
 - [ ] Gerçek telefonlarda LAN denemesi (en az iki Android telefon; aynı Wi-Fi ve hotspot)
 - [ ] iOS derlemesi. Yapımcının kararı: Mac yok; Apple geliştirici hesabı alınacak, derleme bulutta yapılıp iPhone'lara TestFlight ile kurulacak.
   - [ ] Apple geliştirici hesabı (yapımcı)
-  - [ ] Unity iOS modülü; Info.plist'e yerel ağ izni (`NSLocalNetworkUsageDescription`)
-  - [ ] Bulutta derleme (Unity Build Automation ya da Codemagic) ve TestFlight
+  - [x] Unity iOS modülü; iOS ayarları ve Info.plist'e yerel ağ izni (`NSLocalNetworkUsageDescription`); Windows'ta Xcode projesi çıkarma
+  - [ ] Bulutta derleme: Unity Build Automation (Personal hesapta aylık 100 Mac dakikası) ve TestFlight; adımlar `IOS.md`
   - [ ] iPhone'da oda bulma: Bonjour (iOS) ve NSD (Android) eklentileri; ya da Apple'dan çoklu yayın yetkisi (`com.apple.developer.networking.multicast`)
 - [x] Arayüz atlası: tezhipli düğmeler, rol kartı panosu, taraf rozeti, süre çubuğu, gece simgeleri, gece arka planı
 - [ ] Arayüz cilası: özgün yazı tipi, sesler, geçiş efektleri
