@@ -73,10 +73,61 @@ namespace FitneFesat.Game
             return t;
         }
 
-        public static Button Button(Transform parent, string label, UnityAction onClick, Color background, Color textColor,
+        // Düğme görünümleri: atlas varken parşömen düğme tonlanır, yoksa düz renk kullanılır.
+        public enum Look { Normal, Selected, Primary, Confirm, Danger, Muted }
+
+        // Atlas görselleri (AppMain açılışta doldurur).
+        public static Sprite ButtonSprite;
+        public static Sprite PanelSprite;
+        public static Sprite ProgressSprite;
+        public static Sprite BadgeSprite;
+        public static Sprite BannerSprite;
+
+        static Color Tint(Look look)
+        {
+            switch (look)
+            {
+                case Look.Selected: return new Color(1f, 0.78f, 0.38f);
+                case Look.Primary: return new Color(1f, 0.9f, 0.62f);
+                case Look.Confirm: return new Color(0.74f, 0.93f, 0.66f);
+                case Look.Danger: return new Color(1f, 0.6f, 0.55f);
+                case Look.Muted: return new Color(0.7f, 0.7f, 0.7f);
+                default: return Color.white;
+            }
+        }
+
+        static Color Flat(Look look)
+        {
+            switch (look)
+            {
+                case Look.Selected: return Altin;
+                case Look.Primary: return Altin;
+                case Look.Confirm: return Yesil;
+                case Look.Danger: return Kirmizi;
+                case Look.Muted: return Gri;
+                default: return Krem;
+            }
+        }
+
+        // Parşömen çerçeveli sprite: kenar dilimleri korunarak istenen yüksekliğe ölçeklenir.
+        public static void Skin(Image img, Sprite sprite, float height)
+        {
+            img.sprite = sprite;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = sprite.rect.height / Mathf.Max(1f, height);
+        }
+
+        public static Button Button(Transform parent, string label, UnityAction onClick, Look look = Look.Normal,
             int size = 46, float height = 130, bool interactable = true)
         {
-            var img = Panel(parent, background, "Dugme");
+            var img = Panel(parent, Color.white, "Dugme");
+            if (ButtonSprite != null)
+            {
+                Skin(img, ButtonSprite, height);
+                img.color = Tint(look);
+            }
+            else img.color = Flat(look);
+            Color textColor = ButtonSprite == null && look != Look.Normal && look != Look.Primary && look != Look.Selected ? Krem : Murekkep;
             var button = img.gameObject.AddComponent<Button>();
             var colors = button.colors;
             colors.disabledColor = new Color(0.75f, 0.75f, 0.75f, 0.6f);
@@ -87,8 +138,8 @@ namespace FitneFesat.Game
             le.minHeight = height;
             le.preferredHeight = height;
 
-            var text = Label(img.transform, label, size, textColor, TextAnchor.MiddleCenter);
-            Fill(text.rectTransform, 24, 8, 24, 8);
+            var text = Label(img.transform, label, size, textColor, TextAnchor.MiddleCenter, look == Look.Selected ? FontStyle.Bold : FontStyle.Normal);
+            Fill(text.rectTransform, height * 0.42f, 8, height * 0.42f, 8);
             return button;
         }
 
@@ -171,6 +222,7 @@ namespace FitneFesat.Game
         public static InputField Input(Transform parent, string placeholder, string value, int size = 48, float height = 130)
         {
             var bg = Panel(parent, Krem, "Giris");
+            if (ButtonSprite != null) { Skin(bg, ButtonSprite, height); bg.color = Color.white; }
             var le = bg.gameObject.AddComponent<LayoutElement>();
             le.minHeight = height;
             le.preferredHeight = height;
@@ -178,10 +230,10 @@ namespace FitneFesat.Game
             var text = Label(bg.transform, "", size, Murekkep);
             text.supportRichText = false;
             text.raycastTarget = false;
-            Fill(text.rectTransform, 30, 10, 30, 10);
+            Fill(text.rectTransform, height * 0.42f, 10, height * 0.42f, 10);
 
             var ph = Label(bg.transform, placeholder, size, new Color(0.35f, 0.3f, 0.25f, 0.6f), TextAnchor.MiddleLeft, FontStyle.Italic);
-            Fill(ph.rectTransform, 30, 10, 30, 10);
+            Fill(ph.rectTransform, height * 0.42f, 10, height * 0.42f, 10);
 
             var input = bg.gameObject.AddComponent<InputField>();
             input.textComponent = text;

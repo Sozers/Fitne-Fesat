@@ -1,10 +1,13 @@
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using FitneFesat.Core;
 using FitneFesat.Game;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
+using UnityEditor.U2D.Sprites;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -24,6 +27,7 @@ namespace FitneFesat.EditorTools
         {
             ConfigurePlayer();
             ImportTextures();
+            ImportAtlas();
             var art = CreateArtLibrary();
             CreateScene(art);
             AssetDatabase.SaveAssets();
@@ -147,11 +151,60 @@ namespace FitneFesat.EditorTools
                 if (art.portraits[(int)role] == null) Debug.LogWarning($"Fitne&Fesat: {RoleInfo.Name(role)} portresi yok ({path}).");
             }
             art.menuBackground = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/UI/main_menu_background.png");
-            art.titleBanner = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/UI/Individual/ui_title_banner.png");
-            art.panelVertical = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/UI/Individual/ui_panel_vertical.png");
-            art.badgeShield = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/UI/Individual/ui_badge_shield.png");
+
+            // Arayüz parçaları atlastan gelir (Individual klasöründeki kopyalar kullanılmaz, derlemeye girmez).
+            var atlas = AssetDatabase.LoadAllAssetsAtPath(AtlasPath).OfType<Sprite>().ToDictionary(s => s.name);
+            Sprite Get(string name)
+            {
+                if (atlas.TryGetValue(name, out var s)) return s;
+                Debug.LogWarning($"Fitne&Fesat: atlasta {name} yok.");
+                return null;
+            }
+            art.titleBanner = Get("ui_title_banner");
+            art.buttonWide = Get("ui_button_wide");
+            art.buttonCircle = Get("ui_button_circle");
+            art.panelVertical = Get("ui_panel_vertical");
+            art.progressFrame = Get("ui_progress_frame");
+            art.badgeShield = Get("ui_badge_shield");
+            art.iconKama = Get("icon_kama");
+            art.iconMedicine = Get("icon_medicine");
+            art.iconScale = Get("icon_scale");
+            art.iconTelescope = Get("icon_telescope");
+            art.iconBasket = Get("icon_basket");
+            art.iconDrum = Get("icon_drum");
+            art.iconKeys = Get("icon_keys");
+            art.iconDocument = Get("icon_document");
             EditorUtility.SetDirty(art);
             return art;
+        }
+
+        const string AtlasPath = Root + "/UI/FitneFesat_UI_Atlas.png";
+
+        // Uzayan parçaların kenar dilimleri (sol, alt, sağ, üst; atlas pikseli). Süslü köşeler korunur.
+        static readonly Dictionary<string, Vector4> SliceBorders = new Dictionary<string, Vector4>
+        {
+            { "ui_button_wide", new Vector4(100, 90, 100, 90) },
+            { "ui_panel_vertical", new Vector4(80, 215, 80, 215) },
+            { "ui_progress_frame", new Vector4(80, 0, 80, 0) },
+        };
+
+        static void ImportAtlas()
+        {
+            // Atlası yapımcının içe aktarma betiği böler; ardından kenar dilimleri ve mobil sıkıştırma eklenir.
+            FitneFesatAtlasImporter.ImportAtlas();
+            var importer = (TextureImporter)AssetImporter.GetAtPath(AtlasPath);
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+
+            var factories = new SpriteDataProviderFactories();
+            factories.Init();
+            var provider = factories.GetSpriteEditorDataProviderFromObject(importer);
+            provider.InitSpriteEditorDataProvider();
+            var rects = provider.GetSpriteRects();
+            foreach (var r in rects)
+                if (SliceBorders.TryGetValue(r.name, out var border)) r.border = border;
+            provider.SetSpriteRects(rects);
+            provider.Apply();
+            importer.SaveAndReimport();
         }
 
         static void CreateScene(ArtLibrary art)

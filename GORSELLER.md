@@ -25,7 +25,17 @@ Dosya adları rolün koddaki kimliğidir (Türkçe karakter yok, numara yok). Ma
 - `Kaynak/Gizli_Meclis.png`: ana menü sahnesinin işlenmemiş hali (1672 × 941).
 - `Kaynak/Tezhip_Ikon_Seti.png`: 6 simgelik tek sayfa (ateş, hilal ve yıldız, mektup, hançer, tezhip halkası, kapı); beyaz zeminli, henüz kesilip şeffaflaştırılmadı.
 
-`Assets/FitneVeFesat/Editor/FitneFesatAtlasImporter.cs`: Unity'de **Tools → Fitne ve Fesat → Import UI Atlas** komutu atlası JSON'a göre 15 sprite'a böler. 2D Sprite paketi gerekir. Betik henüz Unity içinde denenmedi; 9-slice sınırları ve düğme durumları tanımlı değildir.
+Oyunda kullanım (atlastan, "Projeyi Hazırla" komutu dilimler ve kenar dilimlerini tanımlar):
+- `ui_button_wide`: bütün düğmeler ve yazı kutuları; 9 dilimli (kenar 100/90 px), seçili, onay ve tehlikeli işlem için tonlanır.
+- `ui_panel_vertical`: rol kartı ve günlük panosu; 9 dilimli (kenar 80/215 px).
+- `ui_progress_frame`: başlıktaki kalan süre çubuğu; 9 dilimli (yan kenarlar 80 px).
+- `ui_title_banner`: menü başlığı, oda adı, "Sabah oldu", "Yüz yüze tartışın!", oyun sonucu.
+- `ui_badge_shield`: rol kartında taraf rozeti.
+- Simgeler: gece ekranında rolün eylemi (terazi: Ağa, Kadı; belge: Subaşı, Müfteri; hançer: saldıran roller; ilaç: Hekim; dürbün: Gözcü; def: Çengi, Maskara; sepet: Ahali, Derviş), zindan sorgusunda anahtar, infazda terazi.
+- `ui_main_menu_frame` ve `ui_button_circle` henüz kullanılmıyor (çerçeve yatay).
+- Gece, menü ve lobi arka planı: `main_menu_background` koyulaştırılarak.
+
+`Assets/FitneVeFesat/Editor/FitneFesatAtlasImporter.cs`: Unity'de **Tools → Fitne ve Fesat → Import UI Atlas** komutu atlası JSON'a göre 15 sprite'a böler. 2D Sprite paketi gerekir. "Projeyi Hazırla" bu betiği çağırır, ardından 9-slice kenarlarını ve mobil sıkıştırmayı ekler (Unity 6000.6'da denendi). Düğme durumları ayrı sprite değil, renk tonuyla yapılır.
 
 ## Eksikler ve notlar
 

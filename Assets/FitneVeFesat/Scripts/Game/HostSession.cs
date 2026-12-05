@@ -225,6 +225,18 @@ namespace FitneFesat.Game
             if (changed) BroadcastViews(now);
         }
 
+        float PhaseDuration(Phase phase)
+        {
+            switch (phase)
+            {
+                case Phase.Night: return Balance.NightSeconds;
+                case Phase.Morning: return Balance.MorningSeconds;
+                case Phase.Discussion: return Balance.DiscussionSeconds;
+                case Phase.Voting: return Balance.VotingSeconds;
+                default: return 0f;
+            }
+        }
+
         // ------------------------------------------------------------ Gönderim
 
         void BroadcastLobby(string message = "")
@@ -249,6 +261,7 @@ namespace FitneFesat.Game
             {
                 var view = game.BuildView(s.PlayerId);
                 view.secondsLeft = left;
+                view.phaseSeconds = PhaseDuration(game.Phase);
                 foreach (var e in view.players)
                 {
                     var owner = seats.FirstOrDefault(x => x.PlayerId == e.id);
