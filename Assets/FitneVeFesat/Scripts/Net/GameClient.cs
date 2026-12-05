@@ -65,6 +65,7 @@ namespace FitneFesat.Net
         {
             if (running) return;
             running = true;
+            LanSupport.AcquireBroadcast();
             try
             {
                 udp = new UdpClient(0) { EnableBroadcast = true };
@@ -74,15 +75,22 @@ namespace FitneFesat.Net
             catch (SocketException)
             {
                 running = false;
+                LanSupport.ReleaseBroadcast();
             }
         }
 
         void AskLoop()
         {
             byte[] ask = Encoding.UTF8.GetBytes(NetConfig.DiscoveryAsk);
-            while (running)
+            List<IPAddress> targets = null;
+            for (int tick = 0; running; tick++)
             {
-                try { udp.Send(ask, ask.Length, new IPEndPoint(IPAddress.Broadcast, NetConfig.DiscoveryPort)); } catch (Exception) { }
+                // Telefon ağ değiştirebilir (Wi-Fi'ye sonradan bağlanmak gibi); adresler ara ara yenilenir.
+                if (tick % 5 == 0) targets = LanSupport.BroadcastAddresses();
+                foreach (var target in targets)
+                {
+                    try { udp.Send(ask, ask.Length, new IPEndPoint(target, NetConfig.DiscoveryPort)); } catch (Exception) { }
+                }
                 try { udp.Send(ask, ask.Length, new IPEndPoint(IPAddress.Loopback, NetConfig.DiscoveryPort)); } catch (Exception) { }
                 Thread.Sleep(1000);
             }
@@ -130,6 +138,7 @@ namespace FitneFesat.Net
 
         public void Stop()
         {
+            if (running) LanSupport.ReleaseBroadcast();
             running = false;
             try { udp?.Close(); } catch (Exception) { }
             lock (roomLock) rooms.Clear();
