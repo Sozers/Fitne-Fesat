@@ -88,6 +88,40 @@ namespace FitneFesat.EditorTools
             BuildAndroid();
         }
 
+        const string IosMinimumVersion = "15.0";
+        const string IosProject = "Builds/iOS";
+
+        // Xcode projesi çıkarır. Uygulama Mac'te Xcode ile derlenir; yapımcının Mac'i olmadığı için bu adım bulutta yapılır.
+        // Komut satırından: Unity.exe -batchmode -buildTarget iOS -projectPath . -executeMethod FitneFesat.EditorTools.ProjectSetup.SetupAndBuildIos -quit
+        // Bulut derleyicisi yapı numarasını -iosYapiNo <sayı> ile verir (TestFlight her yüklemede daha büyük bir sayı ister).
+        [MenuItem("Fitne ve Fesat/iOS Xcode Projesi Çıkar")]
+        public static void BuildIos()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-iosYapiNo");
+            if (i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out int buildNumber))
+                PlayerSettings.iOS.buildNumber = buildNumber.ToString();
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = IosProject,
+                target = BuildTarget.iOS,
+                targetGroup = BuildTargetGroup.iOS,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new BuildFailedException("iOS derlemesi başarısız: " + report.summary.result);
+            Debug.Log($"Fitne&Fesat: iOS Xcode projesi hazır: {IosProject} (yapı {PlayerSettings.iOS.buildNumber})");
+        }
+
+        public static void SetupAndBuildIos()
+        {
+            Setup();
+            BuildIos();
+        }
+
         static void ConfigurePlayer()
         {
             PlayerSettings.companyName = "Fitne ve Fesat";
@@ -103,6 +137,15 @@ namespace FitneFesat.EditorTools
             PlayerSettings.allowedAutorotateToLandscapeLeft = false;
             PlayerSettings.allowedAutorotateToLandscapeRight = false;
             PlayerSettings.Android.forceInternetPermission = true;
+
+            // iOS: yalnız iPhone (iPad'de büyütülmüş iPhone görünümüyle açılır; mağaza iPad görüntüsü istemez).
+            // Oyun yerel ağda oynandığı için Wi-Fi bağlantısı açık tutulur.
+            // Yerel ağ izni metni ve öteki Info.plist anahtarları: IosBuildSettings.
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneOnly;
+            PlayerSettings.iOS.targetOSVersionString = IosMinimumVersion;
+            PlayerSettings.iOS.requiresPersistentWiFi = true;
+            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
 
             // Windows denemesi: telefon gibi dikey pencere, birden çok kopya yan yana çalışabilir.
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;

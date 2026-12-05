@@ -58,3 +58,13 @@ Tests/**/obj/
 
 # Unity Android derlemesinin geçici dosyaları
 /.utmp/
+
+# İmza dosyaları ve gizli anahtarlar: depoya asla konmaz (iOS imzası, App Store Connect anahtarı)
+*.p12
+*.key
+*.csr
+*.cer
+*.pem
+*.mobileprovision
+*.p8
+/Imza/

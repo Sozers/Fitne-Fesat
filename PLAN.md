@@ -18,7 +18,11 @@
 - [x] Android derlemesi (APK)
 - [x] Telefonların birbirini bulması: Android çoklu yayın kilidi ve izni, alt ağ yayınıyla oda arama, Windows denemesinde keşifle katılma
 - [ ] Gerçek telefonlarda LAN denemesi (en az iki Android telefon; aynı Wi-Fi ve hotspot)
-- [ ] iOS derlemesi (Mac ve Apple geliştirici hesabı; yerel ağ izni `NSLocalNetworkUsageDescription`, UDP yayını için Apple'dan çoklu yayın yetkisi `com.apple.developer.networking.multicast`)
+- [ ] iOS derlemesi. Yapımcının kararı: Mac yok; Apple geliştirici hesabı alınacak, derleme bulutta yapılıp iPhone'lara TestFlight ile kurulacak.
+  - [ ] Apple geliştirici hesabı (yapımcı)
+  - [x] Unity iOS modülü; iOS ayarları ve Info.plist'e yerel ağ izni (`NSLocalNetworkUsageDescription`); Windows'ta Xcode projesi çıkarma
+  - [ ] Bulutta derleme: Unity Build Automation (Personal hesapta aylık 100 Mac dakikası) ve TestFlight; adımlar `IOS.md`
+  - [ ] iPhone'da oda bulma: Bonjour (iOS) ve NSD (Android) eklentileri; ya da Apple'dan çoklu yayın yetkisi (`com.apple.developer.networking.multicast`)
 - [x] Arayüz atlası: tezhipli düğmeler, rol kartı panosu, taraf rozeti, süre çubuğu, gece simgeleri, gece arka planı
 - [ ] Arayüz cilası: özgün yazı tipi, sesler, geçiş efektleri
 - [ ] Reklam entegrasyonu

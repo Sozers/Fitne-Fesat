@@ -44,6 +44,10 @@ Pencereler elle de açılabilir: `FitneFesat.exe -ad Ali -oda-kur`, `FitneFesat.
 - Oda listede görünmezse oda sahibinin ekranında yazan adres (ör. `192.168.1.20`) **Adrese bağlan** kutusuna yazılır. Misafir ağları ve bazı işyeri ağları telefonların birbirini görmesini engeller; o zaman hotspot kullanılır.
 - Android'de oda bulmak için uygulama Wi-Fi çoklu yayın kilidi alır (`CHANGE_WIFI_MULTICAST_STATE` izni; kullanıcıya sorulmaz).
 
+## iOS
+
+Mac olmadan bulutta derlenir ve TestFlight ile kurulur; adımlar ve iPhone'a özgü sınırlar `IOS.md` içinde.
+
 ## Birlikte çalışma
 
 Depoda hem Claude hem ChatGPT çalışır. Ortak kurallar `AGENTS.md` içindedir.
