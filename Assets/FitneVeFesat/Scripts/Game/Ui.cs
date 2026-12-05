@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace FitneFesat.Game
@@ -8,11 +9,15 @@ namespace FitneFesat.Game
     // Arayüzü koddan kurmak için küçük yardımcılar (uGUI). Ölçüler 1080 × 1920 dikey ekrana göredir.
     public static class Ui
     {
-        public static readonly Color Gece = new Color32(0x10, 0x16, 0x2E, 0xFF);
+        // Palet: koyu lacivert zemin, parşömen panolar, Osmanlı altını; taraflar için zeytin yeşili, Osmanlı kızılı, mürdüm.
+        public static readonly Color Gece = new Color32(0x0B, 0x10, 0x21, 0xFF);
         public static readonly Color Lacivert = new Color32(0x1B, 0x2A, 0x5C, 0xFF);
-        public static readonly Color Krem = new Color32(0xF4, 0xE8, 0xC8, 0xFF);
+        public static readonly Color Krem = new Color32(0xF4, 0xEB, 0xD0, 0xFF);
         public static readonly Color Parsomen = new Color32(0xE9, 0xD9, 0xAE, 0xFF);
-        public static readonly Color Altin = new Color32(0xC9, 0xA1, 0x3B, 0xFF);
+        public static readonly Color Altin = new Color32(0xD4, 0xAF, 0x37, 0xFF);
+        public static readonly Color KasabaRengi = new Color32(0x4A, 0x5D, 0x23, 0xFF);
+        public static readonly Color KumpasRengi = new Color32(0x80, 0x00, 0x00, 0xFF);
+        public static readonly Color TarafsizRengi = new Color32(0x4A, 0x14, 0x8C, 0xFF);
         public static readonly Color Kirmizi = new Color32(0x9E, 0x2B, 0x25, 0xFF);
         public static readonly Color Yesil = new Color32(0x3F, 0x6B, 0x3A, 0xFF);
         public static readonly Color Gri = new Color32(0x77, 0x77, 0x77, 0xFF);
@@ -129,6 +134,7 @@ namespace FitneFesat.Game
             else img.color = Flat(look);
             Color textColor = ButtonSprite == null && look != Look.Normal && look != Look.Primary && look != Look.Selected ? Krem : Murekkep;
             var button = img.gameObject.AddComponent<Button>();
+            img.gameObject.AddComponent<PressScale>();
             var colors = button.colors;
             colors.disabledColor = new Color(0.75f, 0.75f, 0.75f, 0.6f);
             button.colors = colors;
@@ -277,6 +283,102 @@ namespace FitneFesat.Game
         {
             int s = Mathf.Max(0, Mathf.CeilToInt(seconds));
             return $"{s / 60}:{s % 60:00}";
+        }
+
+        public static Color FactionColor(FitneFesat.Core.Faction faction)
+        {
+            switch (faction)
+            {
+                case FitneFesat.Core.Faction.Kumpas: return KumpasRengi;
+                case FitneFesat.Core.Faction.Tarafsiz: return TarafsizRengi;
+                default: return KasabaRengi;
+            }
+        }
+
+        public static string Hex(Color c)
+        {
+            return "#" + ColorUtility.ToHtmlStringRGB(c);
+        }
+    }
+
+    // Düğmeye basılınca hafifçe küçülür, bırakınca yerine döner.
+    public class PressScale : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        const float Pressed = 0.94f;
+        const float Speed = 18f;
+        float target = 1f;
+        Selectable selectable;
+
+        void Awake()
+        {
+            selectable = GetComponent<Selectable>();
+        }
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (selectable == null || selectable.IsInteractable()) target = Pressed;
+        }
+
+        public void OnPointerUp(PointerEventData e) { target = 1f; }
+        public void OnPointerExit(PointerEventData e) { target = 1f; }
+
+        void Update()
+        {
+            float s = transform.localScale.x;
+            if (s == target) return;
+            s = Mathf.Lerp(s, target, 1f - Mathf.Exp(-Speed * Time.unscaledDeltaTime));
+            if (Mathf.Abs(s - target) < 0.002f) s = target;
+            transform.localScale = new Vector3(s, s, 1f);
+        }
+    }
+
+    // Ölen oyuncunun portresi: sepyaya döner, kızıl örtü ve çapraz hançerler belirir.
+    // animate false ise son hâli hemen gösterilir (önceden ölmüş oyuncular).
+    public class DeathMark : MonoBehaviour
+    {
+        public static readonly Color Sepia = new Color(0.6f, 0.5f, 0.4f, 1f);
+        public static readonly Color ShadeColor = new Color(0.35f, 0.06f, 0.04f, 0.38f);
+        public const float Duration = 1.1f;
+
+        Image portrait;
+        Image shade;
+        RectTransform blades;
+        Graphic[] bladeImages;
+        float t;
+
+        public void Setup(Image portrait, Image shade, RectTransform blades, bool animate)
+        {
+            this.portrait = portrait;
+            this.shade = shade;
+            this.blades = blades;
+            bladeImages = blades.GetComponentsInChildren<Graphic>();
+            t = animate ? 0f : Duration;
+            Apply();
+        }
+
+        void Update()
+        {
+            if (t >= Duration) return;
+            t = Mathf.Min(Duration, t + Time.unscaledDeltaTime);
+            Apply();
+        }
+
+        void Apply()
+        {
+            // İlk yarıda portre sepyaya döner, ikinci yarıda hançerler yukarıdan iner.
+            float a = Mathf.Clamp01(t / (Duration * 0.5f));
+            float b = Mathf.Clamp01((t - Duration * 0.35f) / (Duration * 0.65f));
+            float ease = 1f - (1f - b) * (1f - b);
+            portrait.color = Color.Lerp(Color.white, Sepia, a);
+            var sc = ShadeColor;
+            shade.color = new Color(sc.r, sc.g, sc.b, sc.a * a);
+            float scale = Mathf.Lerp(1.8f, 1f, ease);
+            blades.localScale = new Vector3(scale, scale, 1f);
+            foreach (var g in bladeImages)
+            {
+                var c = g.color;
+                g.color = new Color(c.r, c.g, c.b, ease);
+            }
         }
     }
 }

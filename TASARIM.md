@@ -292,3 +292,11 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 14. Ölümler sabah, nedeniyle birlikte açıklanır: "Kumpas tarafından öldürüldü", "Kabadayı'nın kurşunuyla öldü", "Yamyam tarafından parçalandı", "Kadı tarafından infaz edildi", "vicdan azabıyla canına kıydı".
 15. Oylamada oylar herkese açıktır: her oyuncunun aldığı oy gücü canlı görünür, kimin kime oy verdiği görünmez.
 
+
+## 12. Arayüz
+
+- Renkler: zemin koyu lacivert (#0B1021), panolar parşömen (#F4EBD0), çerçeve ve vurgular Osmanlı altını (#D4AF37). Taraf renkleri: Kasaba zeytin yeşili (#4A5D23), Kumpas Osmanlı kızılı (#800000), Tarafsız mürdüm (#4A148C).
+- Geçişler: sayfa ya da aşama değişince ekran kısa bir süre kararır, yeni ekran aydınlanarak gelir. Düğmeye basılınca düğme hafifçe küçülür. Panolar (rol kartı, günlük, ansiklopedi) belirerek açılır.
+- Roller ansiklopedisi: lobide ve rol kartından açılır. Bütün roller taraflarına göre portre, ad ve yetenekle listelenir; oyun sırasında bu oyunda bulunan roller işaretlenir. "Anladım" ile kapanır.
+- Kasaba halkı ızgarası (sabah ve tartışma): rolü bilinmeyen herkes Ahali portresiyle görünür. Oyuncu kendi rolünü, Kumpas üyeleri birbirini, herkes kimliğini açıklamış Ağa'yı görür.
+- Ölüm: ölenin gerçek rol portresi açılır. Düz gri kullanılmaz: portre sepyaya döner, üstüne yarı saydam kızıl örtü ve çapraz iki hançer gelir, adının üstü çizilir. Ölüm o telefonda ilk kez gösterilirken canlandırılır.
