@@ -27,8 +27,6 @@ namespace FitneFesat.Core
         public const string Target = "target";     // Bir oyuncu seç.
         public const string Claim = "claim";       // Zindandasın: bir rol söyle.
         public const string Execute = "execute";   // Kadı: infaz et / etme.
-        public const string Muneccim = "muneccim"; // Bir ölü ve bir soru seç.
-        public const string Answer = "answer";     // Ölü: Müneccim'in sorusunu yanıtla.
     }
 
     [Serializable]

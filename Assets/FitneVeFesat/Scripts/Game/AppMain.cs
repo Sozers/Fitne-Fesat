@@ -61,7 +61,6 @@ namespace FitneFesat.Game
         string roomsKey;
         float nextRoomsCheck;
         Page builtPage = (Page)(-1);
-        int dayAnswerSelected = -1;
 
         // Geçişler: sayfa ya da aşama değişince ekran kararır, yeni ekran aydınlanarak gelir.
         Image curtain;
@@ -350,11 +349,7 @@ namespace FitneFesat.Game
                         string key = JsonUtility.ToJson(v);
                         v.secondsLeft = left;
                         viewAt = Time.realtimeSinceStartup;
-                        if (view == null || view.phase != v.phase || view.round != v.round)
-                        {
-                            dayAnswerSelected = -1;
-                            Buzz(v.phase);
-                        }
+                        if (view == null || view.phase != v.phase || view.round != v.round) Buzz(v.phase);
                         view = v;
                         LogPhase();
                         if (autoPlay)
@@ -424,15 +419,8 @@ namespace FitneFesat.Game
                         case PromptModes.Target: if (v.options.Count > 0) Send(Commands.NightTarget, Pick(v.options)); break;
                         case PromptModes.Claim: Send(Commands.Claim, autoRng.Next(v.choices2.Count)); break;
                         case PromptModes.Execute: Send(Commands.Execute, autoRng.Next(2)); break;
-                        case PromptModes.Muneccim:
-                            Send(Commands.Muneccim, Pick(v.options), autoRng.Next(v.choices2.Count));
-                            break;
                     }
                     Send(Commands.Confirm);
-                }
-                else if (!v.alive && v.promptMode == PromptModes.Answer && !v.confirmed && v.options.Count > 0)
-                {
-                    Send(Commands.Answer, Pick(v.options), autoRng.Next(2));
                 }
                 return;
             }
@@ -888,36 +876,7 @@ namespace FitneFesat.Game
         {
             if (!view.alive)
             {
-                if (view.promptMode == PromptModes.Answer)
-                {
-                    Ui.Label(body, view.promptText, 46, Ui.Krem);
-                    bool verdict = view.choices2.Count > 0;
-                    foreach (int id in view.options)
-                    {
-                        int target = id;
-                        PlayerButton(body, id, "", view.selected == id, () =>
-                        {
-                            dayAnswerSelected = target;
-                            Send(Commands.Answer, target, verdict ? Math.Max(0, view.selected2) : -1);
-                        });
-                    }
-                    if (verdict)
-                    {
-                        var row = Ui.Row(body, 20, 130);
-                        for (int i = 0; i < view.choices2.Count; i++)
-                        {
-                            int choice = i;
-                            int chosen = view.selected >= 0 ? view.selected : dayAnswerSelected;
-                            Ui.Button(row, view.choices2[i], () => { if (chosen >= 0) Send(Commands.Answer, chosen, choice); },
-                                view.selected2 == i ? Ui.Look.Selected : Ui.Look.Normal, 44, 130);
-                        }
-                    }
-                    if (view.confirmed) Ui.Label(body, "Yanıtın iletildi. Gece bitene kadar değiştirebilirsin.", 38, Ui.Altin, TextAnchor.MiddleCenter, FontStyle.Italic);
-                }
-                else
-                {
-                    Ui.Label(body, "Gece sürüyor. Yaşayanlar seçimlerini yapıyor…", 44, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
-                }
+                Ui.Label(body, "Gece sürüyor. Yaşayanlar seçimlerini yapıyor…", 44, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
                 return;
             }
 
@@ -958,22 +917,6 @@ namespace FitneFesat.Game
                     var row = Ui.Row(body, 20, 140);
                     Ui.Button(row, "İnfaz et", () => Send(Commands.Execute, 1), view.executeOn ? Ui.Look.Danger : Ui.Look.Normal, 46, 140);
                     Ui.Button(row, "Bağışla", () => Send(Commands.Execute, 0), !view.executeOn ? Ui.Look.Selected : Ui.Look.Normal, 46, 140);
-                    break;
-
-                case PromptModes.Muneccim:
-                    Ui.Label(body, "Ölüler", 42, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
-                    foreach (int id in view.options)
-                    {
-                        int dead = id;
-                        var e = view.players.First(p => p.id == id);
-                        PlayerButton(body, id, $"({e.role})", view.selected == id, () => Send(Commands.Muneccim, dead, -1));
-                    }
-                    Ui.Label(body, "Soru", 42, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
-                    for (int i = 0; i < view.choices2.Count; i++)
-                    {
-                        int q = i;
-                        Ui.Button(body, view.choices2[i], () => Send(Commands.Muneccim, -1, q), view.selected2 == i ? Ui.Look.Selected : Ui.Look.Normal, 40, 120);
-                    }
                     break;
             }
 

@@ -147,11 +147,9 @@ namespace FitneFesat.Game
             switch (cmd.kind)
             {
                 case Commands.NightTarget: game.SetNightTarget(id, cmd.a); break;
-                case Commands.Muneccim: game.SetMuneccimQuestion(id, cmd.a, cmd.b); break;
                 case Commands.Claim: game.SetClaim(id, cmd.a); break;
                 case Commands.Execute: game.SetExecute(id, cmd.a == 1); break;
                 case Commands.Confirm: game.Confirm(id); break;
-                case Commands.Answer: game.Answer(id, cmd.a, cmd.b); break;
                 case Commands.Reveal: game.RevealAga(id); break;
                 case Commands.Jail: game.SetJail(id, cmd.a); break;
                 case Commands.Vote: game.Vote(id, cmd.a); break;

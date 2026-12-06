@@ -27,7 +27,7 @@ namespace FitneFesat.Core
 
         static readonly Role[] KasabaSpecials =
         {
-            Role.Aga, Role.Kadi, Role.Kabadayi, Role.Hekim, Role.Gozcu, Role.Cengi, Role.Muneccim
+            Role.Aga, Role.Kadi, Role.Kabadayi, Role.Hekim, Role.Gozcu, Role.Cengi
         };
 
         static readonly Role[] Neutrals = { Role.Dervis, Role.Yamyam, Role.Kanli, Role.Maskara };
@@ -40,7 +40,7 @@ namespace FitneFesat.Core
 
             var roles = new List<Role>();
 
-            // Kasaba: Subaşı her oyunda; kalan yerler 7 özel rol ile Ahali arasından.
+            // Kasaba: Subaşı her oyunda; kalan yerler 6 özel rol ile Ahali arasından.
             roles.Add(Role.Subasi);
             var specials = new List<Role>(KasabaSpecials);
             for (int i = 1; i < kasaba; i++)

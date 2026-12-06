@@ -14,7 +14,7 @@
 - [x] Mobil arayüz, ilk sürüm: menü, lobi, rol kartı, gece eylemi, sabah sonuçları, tartışma sayacı, oylama, oyun sonu
 - [x] Windows deneme sürümü: telefon gibi dikey pencereler (`Araclar/deneme.bat`)
 - [ ] Yapımcının Windows'ta denemesi ve geri bildirimi
-- [ ] Müneccim portresi; dikey ana menü görseli
+- [ ] Dikey ana menü görseli
 - [x] Android derlemesi (APK)
 - [x] Telefonların birbirini bulması: Android çoklu yayın kilidi ve izni, alt ağ yayınıyla oda arama, Windows denemesinde keşifle katılma
 - [ ] Gerçek telefonlarda LAN denemesi (en az iki Android telefon; aynı Wi-Fi ve hotspot)

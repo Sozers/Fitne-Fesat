@@ -128,7 +128,7 @@ namespace FitneFesat.Core.Tests
         [Test]
         public void Fedai_yokken_zorba_saldiriyi_kendisi_yapar()
         {
-            var g = Make(Role.Subasi, Role.Aga, Role.Cengi, Role.Muneccim, Role.Zorba, Role.Mufteri);
+            var g = Make(Role.Subasi, Role.Aga, Role.Cengi, Role.Ahali, Role.Zorba, Role.Mufteri);
             Assert.IsTrue(g.SetNightTarget(Id(g, Role.Zorba), Id(g, Role.Aga)));
             g.SetNightTarget(Id(g, Role.Mufteri), Id(g, Role.Subasi));
             g.ResolveNight();
@@ -311,21 +311,6 @@ namespace FitneFesat.Core.Tests
             g.SetNightTarget(Id(g, Role.Zorba), kanli.KanliTarget);
             g.ResolveNight();
             Assert.AreEqual(Role.Maskara, kanli.Role);
-        }
-
-        [Test]
-        public void Muneccim_oluden_yanit_alir()
-        {
-            var g = Make(Role.Subasi, Role.Muneccim, Role.Ahali, Role.Ahali, Role.Ahali, Role.Ahali, Role.Zorba, Role.Fedai);
-            g.SetNightTarget(Id(g, Role.Zorba), Id(g, Role.Subasi));
-            g.ResolveNight();
-            ToNextNight(g);
-
-            Assert.IsTrue(g.SetMuneccimQuestion(Id(g, Role.Muneccim), Id(g, Role.Subasi), 1));
-            Assert.AreEqual("answer", g.BuildView(Id(g, Role.Subasi)).promptMode);
-            Assert.IsTrue(g.Answer(Id(g, Role.Subasi), Id(g, Role.Zorba), -1));
-            g.ResolveNight();
-            Assert.That(Notes(g, Role.Muneccim)[0], Does.Contain("Zorba"));
         }
 
         [Test]

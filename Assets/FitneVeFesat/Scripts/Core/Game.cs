@@ -48,11 +48,6 @@ namespace FitneFesat.Core
         int nextJail = -1;
         bool executeChoice;
         int jailClaim = -1;
-        int munDead = -1;
-        int munQuestion = -1;
-        int deadAnswerPlayer = -1;
-        int deadAnswerVerdict = -1;
-        bool deadAnswered;
 
         // Gündüz
         readonly Dictionary<int, int> votes = new Dictionary<int, int>();
@@ -172,11 +167,6 @@ namespace FitneFesat.Core
             confirmed.Clear();
             executeChoice = false;
             jailClaim = -1;
-            munDead = -1;
-            munQuestion = -1;
-            deadAnswerPlayer = -1;
-            deadAnswerVerdict = -1;
-            deadAnswered = false;
             deathThisRound = false;
 
             var kadi = Alive.FirstOrDefault(p => p.Role == Role.Kadi);
@@ -199,12 +189,11 @@ namespace FitneFesat.Core
             }
         }
 
-        // Gece erken bitebilir mi: bütün yaşayanlar onayladı ve Müneccim'in sorduğu ölü yanıtladı.
+        // Gece erken bitebilir mi: bütün yaşayanlar onayladı.
         public bool NightReady()
         {
             if (Phase != Phase.Night) return false;
             if (Alive.Any(p => !confirmed.Contains(p.Id))) return false;
-            if (munDead >= 0 && !deadAnswered) return false;
             return true;
         }
 
@@ -296,12 +285,6 @@ namespace FitneFesat.Core
                     else { text = "Kime sahte delil koyacaksın?\n" + KumpasSuggestions(); list = others; }
                     break;
 
-                case Role.Muneccim:
-                    var dead = Players.Where(o => !o.Alive).Select(o => o.Id).ToList();
-                    if (dead.Count > 0) { mode = PromptModes.Muneccim; text = "Hangi ölüye hangi soruyu soracaksın?"; list = dead; }
-                    else text = "Henüz konuşacak bir ölü yok. Geceyi onayla.";
-                    break;
-
                 default:
                     text = "Bu gece yapacağın bir şey yok. Kimse anlamasın diye geceyi onayla.";
                     break;
@@ -341,27 +324,6 @@ namespace FitneFesat.Core
             return true;
         }
 
-        public bool SetMuneccimQuestion(int playerId, int deadId, int question)
-        {
-            var p = P(playerId);
-            if (p == null || Phase != Phase.Night) return false;
-            var options = TargetOptions(p, out string mode, out _);
-            if (mode != PromptModes.Muneccim) return false;
-            if (deadId >= 0 && !options.Contains(deadId)) return false;
-            int newDead = deadId >= 0 ? deadId : munDead;
-            int newQuestion = question >= 0 && question < Questions.All.Length ? question : (munQuestion >= 0 ? munQuestion : 0);
-            if (newDead != munDead || newQuestion != munQuestion)
-            {
-                // Soru ya da ölü değişince eski yanıt geçersizdir.
-                deadAnswered = false;
-                deadAnswerPlayer = -1;
-                deadAnswerVerdict = -1;
-            }
-            munDead = newDead;
-            munQuestion = newQuestion;
-            return true;
-        }
-
         public bool SetClaim(int playerId, int roleIndex)
         {
             if (Phase != Phase.Night || playerId != jailed) return false;
@@ -384,17 +346,6 @@ namespace FitneFesat.Core
             var p = P(playerId);
             if (p == null || !p.Alive || Phase != Phase.Night) return false;
             confirmed.Add(playerId);
-            return true;
-        }
-
-        public bool Answer(int deadId, int answerPlayer, int verdict)
-        {
-            var d = P(deadId);
-            if (d == null || d.Alive || Phase != Phase.Night || deadId != munDead) return false;
-            if (P(answerPlayer) == null) return false;
-            deadAnswerPlayer = answerPlayer;
-            deadAnswerVerdict = Questions.WantsVerdict(munQuestion) ? (verdict == 1 ? 1 : 0) : -1;
-            deadAnswered = true;
             return true;
         }
 
@@ -607,22 +558,6 @@ namespace FitneFesat.Core
                     Note(gozcu.Id, seen.Count == 0
                         ? $"{P(t).Name} kişisini gözetledin; kimse ziyaret etmedi."
                         : $"{P(t).Name} kişisini gözetledin. Ziyaret edenler: {string.Join(", ", seen)}.");
-                }
-            }
-
-            // Müneccim
-            var muneccim = Alive.FirstOrDefault(p => p.Role == Role.Muneccim);
-            if (muneccim != null && free(muneccim) && munDead >= 0 && munQuestion >= 0)
-            {
-                string q = Questions.All[munQuestion];
-                if (deadAnswered && P(deadAnswerPlayer) != null)
-                {
-                    string verdict = deadAnswerVerdict == 1 ? " — Şüpheli" : deadAnswerVerdict == 0 ? " — Masum" : "";
-                    Note(muneccim.Id, $"{P(munDead).Name} ölüsüne sordun: \"{q}\" Yanıtı: {P(deadAnswerPlayer).Name}{verdict}.");
-                }
-                else
-                {
-                    Note(muneccim.Id, $"{P(munDead).Name} ölüsüne sordun: \"{q}\" Yanıt gelmedi.");
                 }
             }
 
@@ -1024,23 +959,7 @@ namespace FitneFesat.Core
 
         void FillNight(Player me, PlayerView v)
         {
-            if (!me.Alive)
-            {
-                if (me.Id == munDead && munQuestion >= 0)
-                {
-                    v.promptMode = PromptModes.Answer;
-                    v.promptText = $"Müneccim sana soruyor: \"{Questions.All[munQuestion]}\" Bir oyuncu seç.";
-                    v.options = Players.Where(p => p.Id != me.Id).Select(p => p.Id).ToList();
-                    v.selected = deadAnswered ? deadAnswerPlayer : -1;
-                    if (Questions.WantsVerdict(munQuestion))
-                    {
-                        v.choices2 = new List<string> { "Masum", "Şüpheli" };
-                        v.selected2 = deadAnswerVerdict;
-                    }
-                    v.confirmed = deadAnswered;
-                }
-                return;
-            }
+            if (!me.Alive) return;
 
             var options = TargetOptions(me, out string mode, out string text);
             v.promptMode = mode;
@@ -1060,11 +979,6 @@ namespace FitneFesat.Core
                 case PromptModes.Execute:
                     v.executeOn = executeChoice;
                     v.selected = jailed;
-                    break;
-                case PromptModes.Muneccim:
-                    v.selected = munDead;
-                    v.choices2 = Questions.All.ToList();
-                    v.selected2 = munQuestion;
                     break;
             }
         }
