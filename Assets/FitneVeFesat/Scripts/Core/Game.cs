@@ -4,12 +4,18 @@ using System.Linq;
 
 namespace FitneFesat.Core
 {
+    // Döngü: 1. Gün (tanışma) → Gece → Sabah → Tartışma → Oylama → [Savunma → Hüküm → (Son sözler → İdam)] → Gece ...
+    // Sıra önemlidir: ağ üzerinden sayı olarak gider.
     public enum Phase
     {
         Night,
         Morning,
-        Discussion,
-        Voting,
+        Discussion,     // İlk gün (Round 1) tanışmadır: oylama yok.
+        Voting,         // Divana çıkarılacak kişi seçilir.
+        Defense,        // Sanık kendini savunur.
+        Judgement,      // Öteki yaşayanlar Suçlu / Masum der.
+        LastWords,      // Suçlu bulunanın son sözleri.
+        Execution,      // İdam ve rolün açıklanması.
         GameOver
     }
 
@@ -50,6 +56,11 @@ namespace FitneFesat.Core
 
         // Gündüz
         readonly Dictionary<int, int> votes = new Dictionary<int, int>();
+        readonly Dictionary<int, bool> verdicts = new Dictionary<int, bool>();   // true: Suçlu, false: Masum
+        public int Accused { get; private set; } = -1;
+        public int Executed { get; private set; } = -1;
+        int trialsToday;
+        string dayNotice = "";
 
         // Bildirimler
         readonly List<string> publicLog = new List<string>();
@@ -111,7 +122,7 @@ namespace FitneFesat.Core
                 game.rolesInGame.Add(n > 1 ? $"{RoleInfo.Name(group.Key)} ×{n}" : RoleInfo.Name(group.Key));
             }
 
-            game.BeginNight();
+            game.BeginFirstDay();
             return game;
         }
 
@@ -134,6 +145,25 @@ namespace FitneFesat.Core
         }
 
         // ---------------------------------------------------------------- Aşamalar
+
+        // İlk gün: tanışma. Oylama, kimlik açıklama ve zindan seçimi yoktur.
+        public bool IsFirstDay => Phase == Phase.Discussion && Round == 1;
+
+        void BeginFirstDay()
+        {
+            Round = 1;
+            Phase = Phase.Discussion;
+        }
+
+        public void EndFirstDay()
+        {
+            if (IsFirstDay) BeginNight();
+        }
+
+        // Gündüz eylemleri (Ağa'nın açıklaması, Kadı'nın zindan seçimi) bu aşamalarda yapılır; ilk gün yapılmaz.
+        bool DayActionPhase => Round > 1 &&
+            (Phase == Phase.Discussion || Phase == Phase.Voting || Phase == Phase.Defense ||
+             Phase == Phase.Judgement || Phase == Phase.LastWords);
 
         void BeginNight()
         {
@@ -162,7 +192,7 @@ namespace FitneFesat.Core
 
         public void BeginVoting()
         {
-            if (Phase == Phase.Discussion)
+            if (Phase == Phase.Discussion && !IsFirstDay)
             {
                 Phase = Phase.Voting;
                 votes.Clear();
@@ -618,6 +648,12 @@ namespace FitneFesat.Core
 
             jailed = -1;
             if (CheckGameOver(false)) return;
+            // Yeni gün: sabahla birlikte tur sayısı artar (gece N'i gün N+1 izler).
+            Round++;
+            trialsToday = 0;
+            dayNotice = "";
+            Accused = -1;
+            Executed = -1;
             Phase = Phase.Morning;
         }
 
@@ -656,7 +692,7 @@ namespace FitneFesat.Core
         {
             var p = P(playerId);
             if (p == null || !p.Alive || p.Role != Role.Aga || p.Revealed) return false;
-            if (Phase != Phase.Discussion && Phase != Phase.Voting) return false;
+            if (!DayActionPhase) return false;
             p.Revealed = true;
             Public($"{Round}. gün: {p.Name} kendini Ağa olarak açıkladı. Oyu artık {Balance.AgaVotePower} sayılır.");
             return true;
@@ -666,7 +702,7 @@ namespace FitneFesat.Core
         {
             var p = P(playerId);
             if (p == null || !p.Alive || p.Role != Role.Kadi) return false;
-            if (Phase != Phase.Discussion && Phase != Phase.Voting) return false;
+            if (!DayActionPhase) return false;
             if (target == -1) { nextJail = -1; return true; }
             var t = P(target);
             if (t == null || !t.Alive || t.Id == p.Id) return false;
@@ -689,6 +725,7 @@ namespace FitneFesat.Core
             return votes.Where(kv => kv.Value == target && P(kv.Key).Alive).Sum(kv => VotePower(P(kv.Key)));
         }
 
+        // Oylama: divana çıkarılacak kişi. Biri salt çoğunluğa ulaştığı an yargılama başlar.
         public bool Vote(int voter, int target)
         {
             var p = P(voter);
@@ -697,45 +734,119 @@ namespace FitneFesat.Core
             var t = P(target);
             if (t == null || !t.Alive || t.Id == voter) return false;
             votes[voter] = target;
+            if (Tally(target) * 2 > TotalVotePower()) StartTrial(target);
             return true;
         }
 
+        public int TrialsLeft => Math.Max(0, Balance.MaxTrialsPerDay - trialsToday);
+
+        void StartTrial(int target)
+        {
+            Accused = target;
+            trialsToday++;
+            verdicts.Clear();
+            dayNotice = "";
+            Public($"{Round}. gün: {P(target).Name} divana çıkarıldı.");
+            Phase = Phase.Defense;
+        }
+
+        // Oylama süresi yargılamasız bitti: gün biter.
         public void ResolveVoting()
         {
             if (Phase != Phase.Voting) return;
-            int total = TotalVotePower();
-            int executed = -1;
-            foreach (var p in Alive)
+            if (trialsToday == 0) Public($"{Round}. gün: kimse divana çıkarılmadı.");
+            EndDay();
+        }
+
+        public void BeginJudgement()
+        {
+            if (Phase == Phase.Defense) Phase = Phase.Judgement;
+        }
+
+        // Hüküm: 1 Suçlu, 0 Masum, -1 çekimser (oyunu geri çeker). Sanık hüküm veremez.
+        public bool Judge(int voter, int verdict)
+        {
+            var p = P(voter);
+            if (p == null || !p.Alive || Phase != Phase.Judgement || voter == Accused) return false;
+            if (verdict == -1) verdicts.Remove(voter);
+            else if (verdict == 0 || verdict == 1) verdicts[voter] = verdict == 1;
+            else return false;
+            return true;
+        }
+
+        int VerdictPower(bool guilty)
+        {
+            return verdicts.Where(kv => kv.Value == guilty && P(kv.Key).Alive).Sum(kv => VotePower(P(kv.Key)));
+        }
+
+        public void ResolveJudgement()
+        {
+            if (Phase != Phase.Judgement) return;
+            var ap = P(Accused);
+            int guilty = VerdictPower(true);
+            int innocent = VerdictPower(false);
+            if (guilty > innocent)
             {
-                if (Tally(p.Id) * 2 > total) { executed = p.Id; break; }
+                dayNotice = $"{ap.Name} suçlu bulundu (Suçlu {guilty} – Masum {innocent}).";
+                Public($"{Round}. gün: {dayNotice}");
+                Phase = Phase.LastWords;
+                return;
             }
 
-            if (executed >= 0)
+            dayNotice = $"{ap.Name} beraat etti (Suçlu {guilty} – Masum {innocent}).";
+            Public($"{Round}. gün: {dayNotice}");
+            Accused = -1;
+            if (TrialsLeft == 0)
             {
-                var ep = P(executed);
-                ep.Alive = false;
-                ep.DeathText = $"{Round}. gün: oylamayla idam edildi";
-                deathThisRound = true;
-                Public($"{Round}. gün: {ep.Name} oylamayla idam edildi. Rolü: {RoleInfo.Name(ep.Role)}.");
-                if (ep.Role == Role.Maskara)
-                {
-                    ep.PersonalWin = true;
-                    Public($"{ep.Name} Maskara'ydı ve idam edilerek kazandı!");
-                }
-                foreach (var kanli in Alive.Where(k => k.Role == Role.Kanli && k.KanliTarget == executed))
-                {
-                    kanli.PersonalWin = true;
-                    privateLog[kanli.Id].Add($"{Round}. gün: hedefin idam edildi, kazandın!");
-                    Public($"Bir Kanlı, hedefi {ep.Name} idam edildiği için kazandı!");
-                }
+                dayNotice += " Bugünün yargılama hakkı bitti.";
+                EndDay();
+                return;
             }
-            else
-            {
-                Public($"{Round}. gün: oylamada kimse idam edilmedi.");
-            }
+            votes.Clear();
+            Phase = Phase.Voting;
+        }
 
+        public void EndLastWords()
+        {
+            if (Phase != Phase.LastWords) return;
+            Execute(Accused);
+            Phase = Phase.Execution;
+        }
+
+        void Execute(int id)
+        {
+            var ep = P(id);
+            ep.Alive = false;
+            ep.DeathText = $"{Round}. gün: divanda suçlu bulunup idam edildi";
+            Executed = id;
+            Accused = -1;
+            deathThisRound = true;
+            Public($"{Round}. gün: {ep.Name} idam edildi. Rolü: {RoleInfo.Name(ep.Role)}.");
+            if (ep.Role == Role.Maskara)
+            {
+                ep.PersonalWin = true;
+                Public($"{ep.Name} Maskara'ydı ve idam edilerek kazandı!");
+            }
+            foreach (var kanli in Alive.Where(k => k.Role == Role.Kanli && k.KanliTarget == id))
+            {
+                kanli.PersonalWin = true;
+                privateLog[kanli.Id].Add($"{Round}. gün: hedefin idam edildi, kazandın!");
+                Public($"Bir Kanlı, hedefi {ep.Name} idam edildiği için kazandı!");
+            }
+        }
+
+        // İdamın gösterimi bitti: gün biter.
+        public void EndExecution()
+        {
+            if (Phase == Phase.Execution) EndDay();
+        }
+
+        void EndDay()
+        {
+            votes.Clear();
+            verdicts.Clear();
+            Accused = -1;
             if (CheckGameOver(true)) return;
-            Round++;
             BeginNight();
         }
 
@@ -794,8 +905,12 @@ namespace FitneFesat.Core
             {
                 case Phase.Night: return $"{round}. Gece";
                 case Phase.Morning: return $"{round}. Sabah";
-                case Phase.Discussion: return $"{round}. Gün — Tartışma";
+                case Phase.Discussion: return round == 1 ? "1. Gün — Tanışma" : $"{round}. Gün — Tartışma";
                 case Phase.Voting: return $"{round}. Gün — Oylama";
+                case Phase.Defense: return $"{round}. Gün — Savunma";
+                case Phase.Judgement: return $"{round}. Gün — Hüküm";
+                case Phase.LastWords: return $"{round}. Gün — Son sözler";
+                case Phase.Execution: return $"{round}. Gün — İdam";
                 default: return "Oyun bitti";
             }
         }
@@ -839,7 +954,17 @@ namespace FitneFesat.Core
 
             if (Phase == Phase.Night) FillNight(me, v);
 
-            if ((Phase == Phase.Discussion || Phase == Phase.Voting) && me.Alive)
+            v.accused = Accused;
+            v.executed = Executed;
+            v.trialsLeft = TrialsLeft;
+            v.dayNotice = dayNotice;
+            if (Phase == Phase.Judgement && me.Alive && me.Id != Accused)
+            {
+                v.canJudge = true;
+                v.myVerdict = verdicts.TryGetValue(me.Id, out bool g) ? (g ? 1 : 0) : -1;
+            }
+
+            if (DayActionPhase && me.Alive)
             {
                 v.canReveal = me.Role == Role.Aga && !me.Revealed;
                 if (me.Role == Role.Kadi)

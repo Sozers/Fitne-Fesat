@@ -9,7 +9,15 @@ namespace FitneFesat.Core.Tests
     public class GameTests
     {
         // Rolleri verilen sırayla oyunculara dağıtır; oyuncu adları rol adlarıdır (Aga, Kadi...).
+        // İlk gün (tanışma) geçilir: oyun ilk gecede başlar.
         static Game Make(params Role[] roles)
+        {
+            var g = MakeAtFirstDay(roles);
+            g.EndFirstDay();
+            return g;
+        }
+
+        static Game MakeAtFirstDay(params Role[] roles)
         {
             var names = new List<string>();
             var seen = new Dictionary<Role, int>();
@@ -24,12 +32,34 @@ namespace FitneFesat.Core.Tests
         static Player Of(Game g, Role r) => g.Players.First(p => p.StartRole == r);
         static int Id(Game g, Role r) => Of(g, r).Id;
 
+        // Sabahtan geceye: tartışma, oylama. Oylarla biri divana çıkarsa öteki yaşayanlar
+        // "Suçlu" der ve idam edilir.
         static void ToNextNight(Game g, Action<Game> votes = null)
         {
             g.BeginDiscussion();
             g.BeginVoting();
             votes?.Invoke(g);
-            g.ResolveVoting();
+            if (g.Phase == Phase.Defense)
+            {
+                g.BeginJudgement();
+                foreach (var p in g.Players.Where(p => p.Alive && p.Id != g.Accused)) g.Judge(p.Id, 1);
+                g.ResolveJudgement();
+                g.EndLastWords();
+                g.EndExecution();
+            }
+            else g.ResolveVoting();
+        }
+
+        // Sabahtan oylamaya; verilen oyuncuyu divana çıkaracak kadar oy verilir.
+        static void PutOnTrial(Game g, int target)
+        {
+            g.BeginDiscussion();
+            g.BeginVoting();
+            foreach (var p in g.Players.Where(p => p.Alive && p.Id != target))
+            {
+                if (g.Phase != Phase.Voting) break;
+                g.Vote(p.Id, target);
+            }
         }
 
         static List<string> Notes(Game g, Role r) => g.BuildView(Id(g, r)).morningPrivate;
@@ -71,7 +101,8 @@ namespace FitneFesat.Core.Tests
             {
                 var names = Enumerable.Range(0, 15).Select(i => "O" + i).ToList();
                 var g = Game.Create(names, seed);
-                Assert.AreEqual(Phase.Night, g.Phase);
+                Assert.AreEqual(Phase.Discussion, g.Phase);
+                Assert.IsTrue(g.IsFirstDay);
                 foreach (var k in g.Players.Where(p => p.Role == Role.Kanli))
                 {
                     var t = g.P(k.KanliTarget);
@@ -397,6 +428,130 @@ namespace FitneFesat.Core.Tests
             }
             Assert.AreEqual(Phase.GameOver, g.Phase);
             Assert.That(g.ResultTitle, Does.Contain("Berabere"));
+        }
+
+        // ------------------------------------------------------------ İlk gün ve yargılama
+
+        [Test]
+        public void Oyun_ilk_gunle_baslar_oylama_aciklama_zindan_yoktur()
+        {
+            var g = MakeAtFirstDay(Role.Aga, Role.Kadi, Role.Subasi, Role.Ahali, Role.Ahali, Role.Zorba, Role.Fedai);
+            Assert.AreEqual(Phase.Discussion, g.Phase);
+            Assert.AreEqual(1, g.Round);
+            Assert.AreEqual("1. Gün — Tanışma", g.BuildView(0).phaseTitle);
+
+            g.BeginVoting();
+            Assert.AreEqual(Phase.Discussion, g.Phase, "ilk gün oylama yok");
+            Assert.IsFalse(g.RevealAga(Id(g, Role.Aga)));
+            Assert.IsFalse(g.SetJail(Id(g, Role.Kadi), Id(g, Role.Zorba)));
+
+            g.EndFirstDay();
+            Assert.AreEqual(Phase.Night, g.Phase);
+            Assert.AreEqual(1, g.Round);
+            g.ResolveNight();
+            Assert.AreEqual(Phase.Morning, g.Phase);
+            Assert.AreEqual(2, g.Round, "geceyi ikinci gün izler");
+        }
+
+        [Test]
+        public void Salt_cogunluk_saglaninca_yargilama_hemen_baslar()
+        {
+            var g = Make(Basic);
+            g.ResolveNight();
+            g.BeginDiscussion();
+            g.BeginVoting();
+            // 9 oyuncu: 5 oy çoğunluktur.
+            var voters = new[] { Role.Subasi, Role.Hekim, Role.Cengi, Role.Gozcu };
+            foreach (var r in voters) g.Vote(Id(g, r), Id(g, Role.Zorba));
+            Assert.AreEqual(Phase.Voting, g.Phase);
+            g.Vote(Id(g, Role.Ahali), Id(g, Role.Zorba));
+            Assert.AreEqual(Phase.Defense, g.Phase);
+            Assert.AreEqual(Id(g, Role.Zorba), g.Accused);
+            Assert.AreEqual(Id(g, Role.Zorba), g.BuildView(Id(g, Role.Ahali)).accused);
+        }
+
+        [Test]
+        public void Suclu_bulunan_son_sozlerden_sonra_idam_edilir_rolu_aciklanir()
+        {
+            var g = Make(Basic);
+            g.ResolveNight();
+            PutOnTrial(g, Id(g, Role.Fedai));
+            g.BeginJudgement();
+            Assert.IsFalse(g.Judge(Id(g, Role.Fedai), 0), "sanık hüküm veremez");
+            g.Judge(Id(g, Role.Subasi), 1);
+            g.Judge(Id(g, Role.Hekim), 1);
+            g.Judge(Id(g, Role.Zorba), 0);
+            g.ResolveJudgement();
+            Assert.AreEqual(Phase.LastWords, g.Phase);
+            Assert.IsTrue(Of(g, Role.Fedai).Alive, "son sözlerde henüz yaşıyor");
+            Assert.That(g.BuildView(0).dayNotice, Does.Contain("Suçlu 2 – Masum 1"));
+
+            g.EndLastWords();
+            Assert.AreEqual(Phase.Execution, g.Phase);
+            Assert.IsFalse(Of(g, Role.Fedai).Alive);
+            Assert.AreEqual(Id(g, Role.Fedai), g.Executed);
+            var entry = g.BuildView(Id(g, Role.Ahali)).players.First(e => e.id == Id(g, Role.Fedai));
+            Assert.AreEqual("Fedai", entry.role);
+
+            g.EndExecution();
+            Assert.AreEqual(Phase.Night, g.Phase);
+        }
+
+        [Test]
+        public void Esitlikte_beraat_eder_oylama_surer_ucuncu_beraatte_gun_biter()
+        {
+            var g = Make(Basic);
+            g.ResolveNight();
+            g.BeginDiscussion();
+            g.BeginVoting();
+            for (int trial = 1; trial <= 3; trial++)
+            {
+                var target = g.Players.Where(p => p.Alive).ElementAt(trial).Id;
+                foreach (var p in g.Players.Where(p => p.Alive && p.Id != target))
+                    if (g.Phase == Phase.Voting) g.Vote(p.Id, target);
+                Assert.AreEqual(Phase.Defense, g.Phase, $"{trial}. yargılama");
+                g.BeginJudgement();
+                // Bir Suçlu, bir Masum: eşitlik.
+                var judges = g.Players.Where(p => p.Alive && p.Id != target).ToList();
+                g.Judge(judges[0].Id, 1);
+                g.Judge(judges[1].Id, 0);
+                g.ResolveJudgement();
+                Assert.IsTrue(g.P(target).Alive);
+                if (trial < 3)
+                {
+                    Assert.AreEqual(Phase.Voting, g.Phase);
+                    Assert.AreEqual(3 - trial, g.TrialsLeft);
+                    Assert.AreEqual(0, g.Tally(target), "oylar sıfırlanır");
+                }
+            }
+            Assert.AreEqual(Phase.Night, g.Phase, "üçüncü beraatten sonra gün biter");
+        }
+
+        [Test]
+        public void Aciklanmis_aganin_hukum_oyu_iki_sayilir()
+        {
+            var g = Make(Role.Aga, Role.Subasi, Role.Ahali, Role.Ahali, Role.Ahali, Role.Zorba, Role.Fedai);
+            g.ResolveNight();
+            PutOnTrial(g, Id(g, Role.Zorba));
+            Assert.AreEqual(Phase.Defense, g.Phase);
+            Assert.IsTrue(g.RevealAga(Id(g, Role.Aga)), "savunma sırasında da açıklanabilir");
+            g.BeginJudgement();
+            g.Judge(Id(g, Role.Aga), 1);
+            g.Judge(Id(g, Role.Subasi), 0);
+            g.ResolveJudgement();
+            Assert.AreEqual(Phase.LastWords, g.Phase, "2 Suçlu > 1 Masum");
+        }
+
+        [Test]
+        public void Oylama_yargilamasiz_biterse_gece_olur()
+        {
+            var g = Make(Basic);
+            g.ResolveNight();
+            g.BeginDiscussion();
+            g.BeginVoting();
+            g.ResolveVoting();
+            Assert.AreEqual(Phase.Night, g.Phase);
+            Assert.AreEqual(2, g.Round);
         }
 
         [Test]

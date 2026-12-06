@@ -71,6 +71,14 @@ namespace FitneFesat.Core
         public int votePowerTotal;
         public int votesNeeded;
 
+        // Yargılama
+        public int accused = -1;        // Divandaki oyuncu (savunma, hüküm, son sözler).
+        public int executed = -1;       // İdam aşamasında idam edilen.
+        public int trialsLeft;          // Bugün kalan yargılama hakkı.
+        public bool canJudge;
+        public int myVerdict = -1;      // 1 Suçlu, 0 Masum, -1 çekimser.
+        public string dayNotice = "";   // Son hükmün sonucu.
+
         // Bildirimler
         public List<string> morningPublic = new List<string>();
         public List<string> morningPrivate = new List<string>();

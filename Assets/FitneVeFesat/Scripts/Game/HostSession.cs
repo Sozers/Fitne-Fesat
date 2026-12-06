@@ -155,7 +155,9 @@ namespace FitneFesat.Game
                 case Commands.Reveal: game.RevealAga(id); break;
                 case Commands.Jail: game.SetJail(id, cmd.a); break;
                 case Commands.Vote: game.Vote(id, cmd.a); break;
+                case Commands.Judge: game.Judge(id, cmd.a); break;
             }
+            SyncPhase(now);   // Oy, yargılamayı hemen başlatabilir.
             BroadcastViews(now);
         }
 
@@ -172,7 +174,9 @@ namespace FitneFesat.Game
             seats.RemoveAll(s => !s.Connected);
             for (int i = 0; i < seats.Count; i++) seats[i].PlayerId = i;
             game = GameState.Create(seats.Select(s => s.Name).ToList(), Environment.TickCount, Balance);
-            phaseEnds = now + Balance.NightSeconds;
+            shownPhase = game.Phase;
+            shownRound = game.Round;
+            phaseEnds = now + PhaseDuration(game.Phase);
             BroadcastViews(now);
         }
 
@@ -184,45 +188,64 @@ namespace FitneFesat.Game
             BroadcastLobby();
         }
 
+        // Süresi dolan aşamayı bitirir. Aşama geçişlerinin süreleri SyncPhase'de ayarlanır.
         void TickGame(float now)
         {
-            bool changed = false;
+            bool expired = now >= phaseEnds;
             switch (game.Phase)
             {
                 case Phase.Night:
-                    if (now >= phaseEnds || game.NightReady())
-                    {
-                        game.ResolveNight();
-                        phaseEnds = now + Balance.MorningSeconds;
-                        changed = true;
-                    }
+                    if (expired || game.NightReady()) game.ResolveNight();
                     break;
                 case Phase.Morning:
-                    if (now >= phaseEnds)
-                    {
-                        game.BeginDiscussion();
-                        phaseEnds = now + Balance.DiscussionSeconds;
-                        changed = true;
-                    }
+                    if (expired) game.BeginDiscussion();
                     break;
                 case Phase.Discussion:
-                    if (now >= phaseEnds)
+                    if (expired)
                     {
-                        game.BeginVoting();
-                        phaseEnds = now + Balance.VotingSeconds;
-                        changed = true;
+                        if (game.IsFirstDay) game.EndFirstDay();
+                        else game.BeginVoting();
                     }
                     break;
                 case Phase.Voting:
-                    if (now >= phaseEnds)
-                    {
-                        game.ResolveVoting();
-                        phaseEnds = now + Balance.NightSeconds;
-                        changed = true;
-                    }
+                    if (expired) game.ResolveVoting();
+                    break;
+                case Phase.Defense:
+                    if (expired) game.BeginJudgement();
+                    break;
+                case Phase.Judgement:
+                    if (expired) game.ResolveJudgement();
+                    break;
+                case Phase.LastWords:
+                    if (expired) game.EndLastWords();
+                    break;
+                case Phase.Execution:
+                    if (expired) game.EndExecution();
                     break;
             }
-            if (changed) BroadcastViews(now);
+            if (SyncPhase(now)) BroadcastViews(now);
+        }
+
+        Phase shownPhase;
+        int shownRound;
+        float votingLeft;   // Yargılama başlayınca oylamanın kalan süresi saklanır.
+
+        // Aşama değiştiyse yeni aşamanın süresini başlatır. Değiştiyse true.
+        bool SyncPhase(float now)
+        {
+            if (game.Phase == shownPhase && game.Round == shownRound) return false;
+            var from = shownPhase;
+            shownPhase = game.Phase;
+            shownRound = game.Round;
+
+            if (from == Phase.Voting && game.Phase == Phase.Defense)
+                votingLeft = Math.Max(0f, phaseEnds - now);
+
+            if (from == Phase.Judgement && game.Phase == Phase.Voting)
+                phaseEnds = now + Math.Max(votingLeft, Balance.VotingResumeMinSeconds);
+            else
+                phaseEnds = now + PhaseDuration(game.Phase);
+            return true;
         }
 
         float PhaseDuration(Phase phase)
@@ -231,8 +254,12 @@ namespace FitneFesat.Game
             {
                 case Phase.Night: return Balance.NightSeconds;
                 case Phase.Morning: return Balance.MorningSeconds;
-                case Phase.Discussion: return Balance.DiscussionSeconds;
+                case Phase.Discussion: return game != null && game.IsFirstDay ? Balance.FirstDaySeconds : Balance.DiscussionSeconds;
                 case Phase.Voting: return Balance.VotingSeconds;
+                case Phase.Defense: return Balance.DefenseSeconds;
+                case Phase.Judgement: return Balance.JudgementSeconds;
+                case Phase.LastWords: return Balance.LastWordsSeconds;
+                case Phase.Execution: return Balance.ExecutionSeconds;
                 default: return 0f;
             }
         }

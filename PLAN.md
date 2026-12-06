@@ -26,5 +26,5 @@
 - [x] Arayüz atlası: tezhipli düğmeler, rol kartı panosu, taraf rozeti, süre çubuğu, gece simgeleri, gece arka planı
 - [x] Arayüz cilası, ilk adım: roller ansiklopedisi, ekran geçişleri, düğme animasyonu, kasaba halkı ızgarası ve tematik ölüm efekti (`TASARIM.md` 12. bölüm)
 - [ ] Arayüz cilası: özgün yazı tipi, sesler
-- [ ] Oyun döngüsü önerisi (yapımcının kararı bekleniyor): ilk gündüz (oylamasız), uzun süreler, idamdan sonra "son sözler" ve rol açıklaması aşaması
+- [x] Oyun döngüsü (yapımcının kararı: türün yerleşik döngüsü): ilk gün tanışma, gündüz yargılama (divan, savunma, hüküm, son sözler, idam), yeni süreler (`TASARIM.md` 5. bölüm)
 - [ ] Reklam entegrasyonu

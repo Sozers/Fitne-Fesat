@@ -250,10 +250,16 @@ namespace FitneFesat.Game
                 host = new HostSession();
                 if (fast)
                 {
+                    host.Balance.FirstDaySeconds = 2f;
                     host.Balance.NightSeconds = 3f;
                     host.Balance.MorningSeconds = 1f;
                     host.Balance.DiscussionSeconds = 2f;
                     host.Balance.VotingSeconds = 3f;
+                    host.Balance.DefenseSeconds = 1.5f;
+                    host.Balance.JudgementSeconds = 2.5f;
+                    host.Balance.LastWordsSeconds = 1.5f;
+                    host.Balance.ExecutionSeconds = 2f;
+                    host.Balance.VotingResumeMinSeconds = 2f;
                 }
                 host.Start($"{playerName} odası");
                 ConnectClient("127.0.0.1", host.Port, host.Token);
@@ -353,7 +359,8 @@ namespace FitneFesat.Game
                         LogPhase();
                         if (autoPlay)
                         {
-                            if (!IsInvoking(nameof(AutoAct))) Invoke(nameof(AutoAct), 0.8f);
+                            // Tepki süresi kopyadan kopyaya değişir; sonra gelenler öncekilerin oylarını görür.
+                            if (!IsInvoking(nameof(AutoAct))) Invoke(nameof(AutoAct), 0.3f + (float)autoRng.NextDouble() * 1.8f);
                         }
                         if (key != viewKey || page != Page.Game)
                         {
@@ -391,8 +398,10 @@ namespace FitneFesat.Game
         void AutoAct()
         {
             var v = view;
+            if (v == null) return;   // Bu arada lobiye dönülmüş olabilir.
             T Pick<T>(List<T> list) => list[autoRng.Next(list.Count)];
-            string key = $"{v.round}-{v.phase}";
+            // Beraatten sonra oylama yeniden açılır; kalan yargılama hakkı anahtarı ayırır.
+            string key = $"{v.round}-{v.phase}-{v.trialsLeft}";
 
             if (v.over)
             {
@@ -438,7 +447,19 @@ namespace FitneFesat.Game
             else if (v.phase == (int)Phase.Voting)
             {
                 autoActed = key;
-                if (v.voteOptions.Count > 0 && autoRng.Next(10) < 7) Send(Commands.Vote, Pick(v.voteOptions));
+                // Kalabalığa uyar: çoğunlukla en çok oy alana, yoksa rastgele birine; böylece yargılamalar da sınanır.
+                if (v.voteOptions.Count > 0 && autoRng.Next(10) < 8)
+                {
+                    var leader = v.players.Where(p => v.voteOptions.Contains(p.id) && p.votes > 0).OrderByDescending(p => p.votes).FirstOrDefault();
+                    Send(Commands.Vote, leader != null && autoRng.Next(10) < 8 ? leader.id : Pick(v.voteOptions));
+                }
+            }
+            else if (v.phase == (int)Phase.Judgement && v.canJudge)
+            {
+                autoActed = key;
+                int roll = autoRng.Next(10);
+                if (roll < 6) Send(Commands.Judge, 1);
+                else if (roll < 9) Send(Commands.Judge, 0);
             }
         }
 
@@ -798,17 +819,17 @@ namespace FitneFesat.Game
             }
         }
 
-        // Telefonda aşama değişince kısa titreşim: gece, oylama ve oyun sonu.
+        // Telefonda aşama değişince kısa titreşim: gece, oylama, hüküm ve oyun sonu.
         static void Buzz(int phase)
         {
 #if UNITY_ANDROID || UNITY_IOS
-            if (phase == (int)Phase.Night || phase == (int)Phase.Voting || phase == (int)Phase.GameOver)
+            if (phase == (int)Phase.Night || phase == (int)Phase.Voting || phase == (int)Phase.Judgement || phase == (int)Phase.GameOver)
                 Handheld.Vibrate();
 #endif
         }
 
         bool Night => view != null && view.phase == (int)Phase.Night;
-        bool Day => view != null && (view.phase == (int)Phase.Morning || view.phase == (int)Phase.Discussion || view.phase == (int)Phase.Voting);
+        bool Day => view != null && view.phase != (int)Phase.Night && view.phase != (int)Phase.GameOver;
         Color TextColor => Day ? Ui.Murekkep : Ui.Krem;
         Color AccentColor => Day ? Ui.Kirmizi : Ui.Altin;
 
@@ -842,6 +863,10 @@ namespace FitneFesat.Game
                 case Phase.Morning: RenderMorning(); break;
                 case Phase.Discussion: RenderDiscussion(); break;
                 case Phase.Voting: RenderVoting(); break;
+                case Phase.Defense: RenderDefense(); break;
+                case Phase.Judgement: RenderJudgement(); break;
+                case Phase.LastWords: RenderLastWords(); break;
+                case Phase.Execution: RenderExecution(); break;
                 default: RenderGameOver(); break;
             }
 
@@ -997,17 +1022,8 @@ namespace FitneFesat.Game
 
             foreach (var e in view.players)
             {
-                Role? known = !e.alive ? RoleByName(e.role)
-                    : e.you ? (view.myRole >= 0 ? (Role?)view.myRole : null)
-                    : e.teammate ? RoleByName(e.role)
-                    : e.agaRevealed ? Role.Aga
-                    : (Role?)null;
-                Sprite sprite = null;
-                if (art != null)
-                {
-                    sprite = art.Portrait(known ?? Role.Ahali);
-                    if (sprite == null) sprite = art.Portrait(Role.Ahali);   // Portresi henüz olmayan rol (Müneccim).
-                }
+                Role? known = KnownRole(e);
+                Sprite sprite = PortraitSprite(known);
 
                 var cell = Ui.Rect("Oyuncu", grid);
                 var pic = Ui.Panel(cell, Color.white, "Portre");
@@ -1037,36 +1053,90 @@ namespace FitneFesat.Game
 
                 if (!e.alive)
                 {
-                    // Örtü portrenin kendi şeklinde çizilir (aynı resim, kızıl ton).
-                    var shade = Ui.Panel(pic.transform, Color.clear, "Ortu");
-                    shade.sprite = sprite;
-                    shade.preserveAspect = true;
-                    Ui.Fill(shade.rectTransform);
-
-                    var blades = Ui.Rect("Hancerler", pic.transform);
-                    blades.anchorMin = blades.anchorMax = new Vector2(0.5f, 0.5f);
-                    blades.sizeDelta = new Vector2(150, 170);
-                    for (int k = 0; k < 2; k++)
-                    {
-                        var blade = Ui.Panel(blades, new Color(1f, 0.72f, 0.66f, 1f), "Hancer");
-                        blade.sprite = art != null ? art.iconKama : null;
-                        blade.preserveAspect = true;
-                        Ui.Fill(blade.rectTransform);
-                        blade.rectTransform.localEulerAngles = new Vector3(0, 0, k == 0 ? 35f : -35f);
-                    }
-
-                    // Adın üstündeki çizgi, yazının genişliği kadar.
-                    var strike = Ui.Panel(name.transform, new Color(0.5f, 0.1f, 0.08f, 0.9f), "Cizgi");
-                    var srt = strike.rectTransform;
-                    srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f);
-                    srt.sizeDelta = new Vector2(Mathf.Min(name.preferredWidth + 12f, 236f), 4f);
-
                     bool animate = !knownDead.Contains(e.id);
                     if (animate) newlyDead.Add(e.id);
-                    pic.gameObject.AddComponent<DeathMark>().Setup(pic, shade, blades, animate);
+                    AddDeathMark(pic, sprite, new Vector2(150, 170), animate);
+                    StrikeThrough(name, 236f);
+                }
+                else if (e.id == view.accused)
+                {
+                    // Divandaki oyuncunun hücresi kızıl çerçeveyle belirtilir.
+                    var outline = pic.gameObject.AddComponent<Outline>();
+                    outline.effectColor = Ui.KumpasRengi;
+                    outline.effectDistance = new Vector2(5, -5);
                 }
             }
             foreach (int id in newlyDead) knownDead.Add(id);
+        }
+
+        // Oyuncunun bu telefonda bilinen rolü: ölü, kendisi, Kumpas arkadaşı, açıklanmış Ağa.
+        Role? KnownRole(PlayerEntry e)
+        {
+            return !e.alive ? RoleByName(e.role)
+                : e.you ? (view.myRole >= 0 ? (Role?)view.myRole : null)
+                : e.teammate ? RoleByName(e.role)
+                : e.agaRevealed ? Role.Aga
+                : (Role?)null;
+        }
+
+        // Rolü bilinmeyen herkes Ahali portresiyle görünür. Portresi henüz olmayan rol (Müneccim) de öyle.
+        Sprite PortraitSprite(Role? known)
+        {
+            if (art == null) return null;
+            var sprite = art.Portrait(known ?? Role.Ahali);
+            return sprite != null ? sprite : art.Portrait(Role.Ahali);
+        }
+
+        // Ölüm işareti: sepya portre, portrenin kendi şeklinde kızıl örtü, çapraz iki hançer.
+        void AddDeathMark(Image pic, Sprite sprite, Vector2 bladeSize, bool animate)
+        {
+            var shade = Ui.Panel(pic.transform, Color.clear, "Ortu");
+            shade.sprite = sprite;
+            shade.preserveAspect = true;
+            Ui.Fill(shade.rectTransform);
+
+            var blades = Ui.Rect("Hancerler", pic.transform);
+            blades.anchorMin = blades.anchorMax = new Vector2(0.5f, 0.5f);
+            blades.sizeDelta = bladeSize;
+            for (int k = 0; k < 2; k++)
+            {
+                var blade = Ui.Panel(blades, new Color(1f, 0.72f, 0.66f, 1f), "Hancer");
+                blade.sprite = art != null ? art.iconKama : null;
+                blade.preserveAspect = true;
+                Ui.Fill(blade.rectTransform);
+                blade.rectTransform.localEulerAngles = new Vector3(0, 0, k == 0 ? 35f : -35f);
+            }
+            pic.gameObject.AddComponent<DeathMark>().Setup(pic, shade, blades, animate);
+        }
+
+        // Adın üstündeki çizgi, yazının genişliği kadar.
+        static void StrikeThrough(Text name, float maxWidth)
+        {
+            var strike = Ui.Panel(name.transform, new Color(0.5f, 0.1f, 0.08f, 0.9f), "Cizgi");
+            var srt = strike.rectTransform;
+            srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f);
+            srt.sizeDelta = new Vector2(Mathf.Min(name.preferredWidth + 12f, maxWidth), Mathf.Max(4f, name.fontSize / 9f));
+        }
+
+        // Divandaki ya da idam edilen oyuncunun büyük portresi ve adı.
+        Image BigPortrait(int id, float height, bool deathMark)
+        {
+            var e = view.players.FirstOrDefault(p => p.id == id);
+            if (e == null) return null;
+            var known = KnownRole(e);
+            var sprite = PortraitSprite(known);
+            var pic = Ui.Picture(body, sprite, height);
+            var name = Ui.Label(body, e.name + (e.you ? " (sen)" : ""), 56, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
+            if (deathMark)
+            {
+                bool animate = !knownDead.Contains(e.id);
+                knownDead.Add(e.id);
+                AddDeathMark(pic, sprite, new Vector2(height * 0.45f, height * 0.5f), animate);
+                StrikeThrough(name, 900f);
+            }
+            if (known.HasValue && (deathMark || e.you || e.teammate || e.agaRevealed))
+                Ui.Label(body, RoleInfo.Name(known.Value), 44, Ui.FactionColor(RoleInfo.FactionOf(known.Value)), TextAnchor.MiddleCenter, FontStyle.Italic);
+            return pic;
         }
 
         // Hücrenin alt şeridine tek satır yazı; sığmazsa küçülür.
@@ -1105,21 +1175,35 @@ namespace FitneFesat.Game
             }
         }
 
+        bool FirstDay => view != null && view.phase == (int)Phase.Discussion && view.round == 1;
+
         void RenderDiscussion()
         {
-            Banner(body, "Yüz yüze tartışın!", 60, 220);
-            Ui.Label(body, "Kimden şüpheleniyorsunuz? Süre bitince oylama başlar.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
-            if (view.alive) RenderDayActions();
+            if (FirstDay)
+            {
+                Banner(body, "İlk gün", 64, 220);
+                Ui.Label(body, "Tanışın, ilk şüphelerinizi paylaşın. Bugün oylama yok; gece birazdan çökecek.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+                Ui.Label(body, "Rolüne bakmayı unutma: üstteki \"Rolüm\" düğmesi.", 34, Ui.Gri, TextAnchor.MiddleCenter, FontStyle.Italic);
+            }
+            else
+            {
+                Banner(body, "Yüz yüze tartışın!", 60, 220);
+                Ui.Label(body, "Kimden şüpheleniyorsunuz? Süre bitince oylama başlar.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+                if (view.alive) RenderDayActions();
+            }
             Ui.Space(body, 10);
             RenderTown();
         }
 
         void RenderVoting()
         {
-            Ui.Label(body, $"İdam için {view.votesNeeded} oy gerekli (toplam oy gücü {view.votePowerTotal}).", 42, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
+            if (!string.IsNullOrEmpty(view.dayNotice))
+                Ui.Label(body, view.dayNotice, 40, Ui.KasabaRengi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(body, $"Divana çıkarmak için {view.votesNeeded} oy gerekli (toplam oy gücü {view.votePowerTotal}).", 40, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(body, $"Bugün kalan yargılama: {view.trialsLeft}", 34, Ui.Gri, TextAnchor.MiddleCenter, FontStyle.Italic);
             if (view.alive)
             {
-                Ui.Label(body, "Birini seç. Seçimini süre bitene kadar değiştirebilirsin.", 36, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+                Ui.Label(body, "Divana çıkmasını istediğin kişiyi seç. Biri yeterli oyu alınca yargılama hemen başlar.", 34, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
                 foreach (int id in view.voteOptions)
                 {
                     int target = id;
@@ -1134,6 +1218,60 @@ namespace FitneFesat.Game
                 foreach (var e in view.players.Where(p => p.alive))
                     Ui.Label(body, $"{e.name}: {e.votes} oy", 44, Ui.Murekkep);
             }
+        }
+
+        string AccusedName => view.accused >= 0 ? NameOf(view.accused) : "?";
+        bool IAmAccused => view.accused >= 0 && view.accused == view.you;
+
+        void RenderDefense()
+        {
+            Banner(body, "Divan", 64, 220);
+            BigPortrait(view.accused, 480, false);
+            if (IAmAccused)
+                Ui.Label(body, "Divandasın! Kendini yüksek sesle savun; herkes seni dinliyor.", 42, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            else
+                Ui.Label(body, $"{AccusedName} divana çıkarıldı. Savunmasını dinleyin; birazdan hüküm vereceksiniz.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+            if (view.alive) RenderDayActions();
+        }
+
+        void RenderJudgement()
+        {
+            Banner(body, "Hüküm", 64, 220);
+            BigPortrait(view.accused, 380, false);
+            if (view.canJudge)
+            {
+                Ui.Label(body, $"{AccusedName} suçlu mu? Hükmün gizlidir; süre bitene kadar değiştirebilirsin.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+                var row = Ui.Row(body, 20, 150);
+                Ui.Button(row, "Suçlu", () => Send(Commands.Judge, view.myVerdict == 1 ? -1 : 1), view.myVerdict == 1 ? Ui.Look.Danger : Ui.Look.Normal, 50, 150);
+                Ui.Button(row, "Masum", () => Send(Commands.Judge, view.myVerdict == 0 ? -1 : 0), view.myVerdict == 0 ? Ui.Look.Confirm : Ui.Look.Normal, 50, 150);
+                Ui.Label(body, view.myVerdict == 1 ? "Hükmün: Suçlu" : view.myVerdict == 0 ? "Hükmün: Masum" : "Henüz hüküm vermedin (çekimser sayılırsın).",
+                    36, view.myVerdict >= 0 ? Ui.Kirmizi : Ui.Gri, TextAnchor.MiddleCenter, FontStyle.Bold);
+            }
+            else if (IAmAccused)
+                Ui.Label(body, "Kasaba hükmünü veriyor. Bekle.", 42, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            else
+                Ui.Label(body, $"Kasaba {AccusedName} için hükmünü veriyor.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+            if (view.alive) RenderDayActions();
+        }
+
+        void RenderLastWords()
+        {
+            Banner(body, "Son sözler", 64, 220);
+            BigPortrait(view.accused, 480, false);
+            if (!string.IsNullOrEmpty(view.dayNotice))
+                Ui.Label(body, view.dayNotice, 40, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(body, IAmAccused ? "Suçlu bulundun. Son sözlerini söyle." : "Son sözleri dinleniyor…", 40, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+            if (view.alive) RenderDayActions();
+        }
+
+        void RenderExecution()
+        {
+            Banner(body, "İdam", 64, 220);
+            BigPortrait(view.executed, 560, true);
+            var e = view.players.FirstOrDefault(p => p.id == view.executed);
+            if (e != null)
+                Ui.Label(body, $"{e.name} idam edildi. Rolü: {e.role}.", 42, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(body, "Gece birazdan çökecek.", 36, Ui.Gri, TextAnchor.MiddleCenter, FontStyle.Italic);
         }
 
         void RenderGameOver()

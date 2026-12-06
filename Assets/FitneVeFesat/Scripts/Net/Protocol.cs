@@ -9,7 +9,8 @@ namespace FitneFesat.Net
         public const int DiscoveryPort = 47777;
         public const string DiscoveryAsk = "FITNEFESAT?";
         public const string DiscoveryReply = "FITNEFESAT!";
-        public const int ProtocolVersion = 1;
+        // Aşamalar ya da görünüm değişince artar; farklı sürümler aynı odada oynayamaz.
+        public const int ProtocolVersion = 2;
     }
 
     // Kablodaki her ileti: tür + JSON gövde.
@@ -66,6 +67,7 @@ namespace FitneFesat.Net
         public const string Reveal = "day.reveal";
         public const string Jail = "day.jail";              // a: hedef, -1 boşalt
         public const string Vote = "vote";                  // a: hedef, -1 geri çek
+        public const string Judge = "judge";                // a: 1 Suçlu, 0 Masum, -1 çekimser
     }
 
     [Serializable]
