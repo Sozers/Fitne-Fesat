@@ -15,10 +15,20 @@ namespace FitneFesat.Core
         public int HekimSelfHeals = 1;
         public int NoDeathRoundsForDraw = 3;
 
-        public float NightSeconds = 20f;
+        // Döngü (TASARIM.md 5. bölüm)
+        public float FirstDaySeconds = 60f;
+        public float NightSeconds = 45f;
         public float MorningSeconds = 10f;
-        public float DiscussionSeconds = 60f;
-        public float VotingSeconds = 15f;
+        public float DiscussionSeconds = 110f;
+        public float VotingSeconds = 45f;
+        public float DefenseSeconds = 25f;
+        public float JudgementSeconds = 20f;
+        public float LastWordsSeconds = 15f;
+        public float ExecutionSeconds = 6f;
+
+        // Beraatten sonra oylama kalan süresiyle sürer, ama en az bu kadar.
+        public float VotingResumeMinSeconds = 10f;
+        public int MaxTrialsPerDay = 3;
     }
 
     public static class Questions

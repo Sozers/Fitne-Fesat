@@ -156,17 +156,30 @@ Araştırma yalnız iki sonuç verir; gerçek rol hiçbir zaman doğrudan öğre
 
 ## 5. Oyun döngüsü
 
+Yapımcının kararı: türün yerleşik döngüsü (gündüz yargılama ile). Oyun ilk gün ile başlar; sonra gece ve gündüz sırayla gelir.
+
 | Aşama | Süre | Ne olur |
 | --- | --- | --- |
-| Gece | 20 sn | Gizli rol yetenekleri kullanılır. |
-| Sabah | 10 sn | Ölümler ve kişisel sonuçlar açıklanır. |
-| Tartışma | 60 sn | Oyuncular yüz yüze tartışır. |
-| Oylama | 15 sn | Oyuncular idam edilecek kişiyi seçer. |
-| **Toplam tur** | **105 sn** | |
+| 1. Gün — Tanışma | 60 sn | Yalnız ilk gün. Oyuncular yüz yüze konuşur; oylama, kimlik açıklama ve zindan seçimi yoktur. |
+| Gece | 45 sn | Gizli rol yetenekleri kullanılır. Herkes onaylarsa erken biter. |
+| Sabah | 10 sn | Ölümler, rolleri ve kişisel sonuçlar açıklanır. |
+| Tartışma | 110 sn | Oyuncular yüz yüze tartışır. |
+| Oylama | 45 sn | Oyuncular divana çıkarılacak kişiyi seçer. Biri salt çoğunluğa ulaştığı an yargılama başlar; oylamanın süresi durur. |
+| Savunma | 25 sn | Divana çıkarılan oyuncu yüz yüze kendini savunur. |
+| Hüküm | 20 sn | Öteki yaşayanlar gizlice Suçlu ya da Masum der (ya da çekimser kalır). |
+| Son sözler | 15 sn | Yalnız suçlu bulunursa: oyuncu son sözlerini söyler. |
+| İdam | 6 sn | Oyuncu idam edilir, rolü herkese açıklanır; ardından gece çöker. |
+
+**Yargılama**
+- Oylamada bir oyuncunun aldığı oy gücü, yaşayanların toplam oy gücünün yarısını geçince o oyuncu divana çıkar.
+- Hüküm: Suçlu oy gücü Masum oy gücünden fazlaysa suçlu bulunur; eşitlikte ya da azsa beraat eder. Sanık hüküm veremez. Açıklanmış Ağa'nın oyu hükümde de iki sayılır.
+- Beraat edilirse oylama, kalan süresiyle (en az 10 sn) kaldığı yerden sürer; oylar sıfırlanır. Bir günde en çok 3 yargılama yapılır; üçüncüsü de beraatle biterse gün biter.
+- Suçlu bulunan idam edilince gün biter, gece başlar. Oylama süresi yargılamasız biterse de gün biter.
+- Hükümde kimin ne dediği gizlidir; sonuçta yalnız Suçlu ve Masum toplamları açıklanır.
 
 ## 6. Gece işlem sırası
 
-Bütün oyuncular kararlarını aynı 20 saniyede verir; oyun motoru kararları aşağıdaki sırayla çözer.
+Bütün oyuncular kararlarını aynı gece süresinde verir; oyun motoru kararları aşağıdaki sırayla çözer.
 
 | Öncelik | Rol | İşlem |
 | --- | --- | --- |
@@ -242,7 +255,7 @@ Kumpas en çok 3 kişidir. Yalnız Ahali ve Fedai birden fazla çıkabilir; öte
 - Ölen oyuncunun rolü herkese açıklanır.
 - Ölen oyuncu yetenek kullanamaz, tartışmaya ve oylamaya katılamaz.
 - Oyuncular çekimser kalabilir.
-- İdam için yaşayan oyuncuların toplam oy gücünün salt çoğunluğu gerekir. Eşitlikte kimse idam edilmez.
+- İdam yargılamayla olur: oylamada salt çoğunluğu alan divana çıkar, savunma ve hükümden sonra Suçlu oyları Masum oylarını geçerse idam edilir (5. bölüm).
 - Tarafsızların kişisel zaferleri ana oyunu bitirmez.
 
 ## 10. Denge ayarları (başlangıç önerisi)
@@ -261,7 +274,9 @@ Oyun testlerinden sonra değişebilir. Kodda bu değerler tek bir ayar yerinde t
 | Derviş'in kişisel koruması | Yok |
 | Maskara'nın ölüm sonrası intikamı | Yok |
 | Kanlı'nın hedefi idam dışında ölürse | Maskara'ya dönüşür |
-| İdam için gereken oy | Yaşayan oyuncuların oy gücünün salt çoğunluğu |
+| Divana çıkarmak için gereken oy | Yaşayan oyuncuların oy gücünün salt çoğunluğu |
+| İdam için hüküm | Suçlu oy gücü > Masum oy gücü (eşitlikte beraat) |
+| Bir günde en çok yargılama | 3 |
 | Kimse ölmeden geçen tur sayısı (beraberlik) | 3 |
 | Kabadayı'nın ilk gece saldırması | Yasak |
 | Yamyam'ı ziyaret eden Çengi | Ölür |
@@ -272,9 +287,9 @@ Oyun testlerinden sonra değişebilir. Kodda bu değerler tek bir ayar yerinde t
 Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıldı; oyun testlerinden sonra değişebilir.
 
 **Akış ve zamanlama**
-1. Oyun gece başlar. İlk gece Kadı hapsedemez (önünde gündüz yoktur); öteki roller yeteneklerini kullanabilir.
-2. Kadı hapis hedefini ve Ağa kimlik açıklamasını gündüz, tartışma ya da oylama sırasında telefondan yapar. Kadı'nın seçimi gündüz bitene kadar değişebilir.
-3. Oyuncu kendine oy veremez. Oy, oylama süresi bitene kadar değiştirilebilir ya da geri çekilebilir.
+1. Oyun ilk gün (tanışma) ile başlar; ilk gün oylama, Ağa kimlik açıklaması ve Kadı zindan seçimi yoktur. Bu yüzden ilk gece Kadı hapsedemez; öteki roller yeteneklerini kullanabilir.
+2. Kadı hapis hedefini ve Ağa kimlik açıklamasını gündüz (tartışma, oylama, savunma, hüküm ve son sözler sırasında) telefondan yapar. Kadı'nın seçimi gündüz bitene kadar değişebilir.
+3. Oyuncu kendine oy veremez. Oy, yargılama başlayana ya da oylama süresi bitene kadar değiştirilebilir ya da geri çekilebilir. Hüküm oyu da hüküm süresi bitene kadar değiştirilebilir.
 4. Ölen oyuncu telefonda oyunun akışını (aşamalar, ölümler, açıklanan roller) izler; yaşayanların gizli rollerini ve gece sonuçlarını göremez. Yüz yüze tartışmada susar. Gece Müneccim'in sorusunu telefondan yanıtlayabilir.
 
 **Yüz yüze oyuna özgü**
@@ -290,7 +305,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 12. Kanlı'nın hedefi Ağa ya da Kadı olamaz. Hedef gündüz idamı dışında herhangi bir yolla ölürse Kanlı Maskara'ya dönüşür.
 13. Kanlı hedefini idam ettirince kazanır ve oyunda kalmaya devam eder; sonradan ölse de zaferi geçerlidir. Hedef idam edildiğinde Kanlı'nın hayatta olması gerekir.
 14. Ölümler sabah, nedeniyle birlikte açıklanır: "Kumpas tarafından öldürüldü", "Kabadayı'nın kurşunuyla öldü", "Yamyam tarafından parçalandı", "Kadı tarafından infaz edildi", "vicdan azabıyla canına kıydı".
-15. Oylamada oylar herkese açıktır: her oyuncunun aldığı oy gücü canlı görünür, kimin kime oy verdiği görünmez.
+15. Oylamada oylar herkese açıktır: her oyuncunun aldığı oy gücü canlı görünür, kimin kime oy verdiği görünmez. Hükümde ise yalnız sonuçtaki Suçlu ve Masum toplamları açıklanır.
 
 
 ## 12. Arayüz
@@ -300,3 +315,5 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Roller ansiklopedisi: lobide ve rol kartından açılır. Bütün roller taraflarına göre portre, ad ve yetenekle listelenir; oyun sırasında bu oyunda bulunan roller işaretlenir. "Anladım" ile kapanır.
 - Kasaba halkı ızgarası (sabah ve tartışma): rolü bilinmeyen herkes Ahali portresiyle görünür. Oyuncu kendi rolünü, Kumpas üyeleri birbirini, herkes kimliğini açıklamış Ağa'yı görür.
 - Ölüm: ölenin gerçek rol portresi açılır. Düz gri kullanılmaz: portre sepyaya döner, üstüne yarı saydam kızıl örtü ve çapraz iki hançer gelir, adının üstü çizilir. Ölüm o telefonda ilk kez gösterilirken canlandırılır.
+- Divan ekranları: savunma, hüküm ve son sözlerde sanığın büyük portresi (rolü bilinmiyorsa Ahali) gösterilir; kasaba ızgarasında sanığın portresi kızıl çerçevelidir. Hükümde "Suçlu" ve "Masum" düğmeleri vardır; seçim yeniden basılınca geri alınır. İdam ekranında idam edilenin gerçek rol portresi ölüm efektiyle açılır.
+- İlk gün ekranı oylama içermez; oyuncuya rolüne bakmasını hatırlatır.
