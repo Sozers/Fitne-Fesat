@@ -10,7 +10,7 @@ namespace FitneFesat.Net
         public const string DiscoveryAsk = "FITNEFESAT?";
         public const string DiscoveryReply = "FITNEFESAT!";
         // Aşamalar ya da görünüm değişince artar; farklı sürümler aynı odada oynayamaz.
-        public const int ProtocolVersion = 2;
+        public const int ProtocolVersion = 3;
     }
 
     // Kablodaki her ileti: tür + JSON gövde.
@@ -59,11 +59,9 @@ namespace FitneFesat.Net
         public const string Start = "lobby.start";
         public const string Restart = "restart";
         public const string NightTarget = "night.target";   // a: hedef
-        public const string Muneccim = "night.muneccim";    // a: ölü, b: soru
         public const string Claim = "night.claim";          // a: rol
         public const string Execute = "night.execute";      // a: 1/0
         public const string Confirm = "night.confirm";
-        public const string Answer = "dead.answer";         // a: oyuncu, b: Masum 0 / Şüpheli 1
         public const string Reveal = "day.reveal";
         public const string Jail = "day.jail";              // a: hedef, -1 boşalt
         public const string Vote = "vote";                  // a: hedef, -1 geri çek

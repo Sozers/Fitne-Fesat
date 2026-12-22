@@ -30,21 +30,4 @@ namespace FitneFesat.Core
         public float VotingResumeMinSeconds = 10f;
         public int MaxTrialsPerDay = 3;
     }
-
-    public static class Questions
-    {
-        // Müneccim'in hazır soruları. Yanıt her zaman bir oyuncu; son soruda ayrıca Masum/Şüpheli.
-        public static readonly string[] All =
-        {
-            "Seni kim öldürdü sence?",
-            "En çok kimden şüpheleniyordun?",
-            "Kime güveniyordun?",
-            "Öldüğün gece ne öğrendin?"
-        };
-
-        public static bool WantsVerdict(int questionIndex)
-        {
-            return questionIndex == 3;
-        }
-    }
 }

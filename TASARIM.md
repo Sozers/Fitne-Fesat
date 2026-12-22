@@ -15,7 +15,7 @@ Durum: ilk sürüm. Kaynak: yapımcının roller ve mekanikler belgesi; boşlukl
 
 ## 2. Taraflar ve kazanma koşulları
 
-Oyunda 3 taraf ve 16 rol vardır: Kasaba 9, Kumpas 3, Tarafsız 4.
+Oyunda 3 taraf ve 15 rol vardır: Kasaba 8, Kumpas 3, Tarafsız 4.
 
 | Taraf | Kazanma koşulu |
 | --- | --- |
@@ -81,15 +81,6 @@ Kumpas üyeleri birbirini tanır. Grup olarak her gece yalnız bir ortak saldır
 - Engellediği oyuncu "biri seni oyaladı, yeteneğini kullanamadın" bildirimini alır.
 - Hak: sınırsız.
 
-**Müneccim** — Kasaba, ruhani
-- Gece ölülerle konuşur. Ölü yoksa (örneğin ilk gece) yalnız geceyi onaylar.
-- Konuşma yazışma değil, seçimle yapılır; böylece Müneccim'in telefon hareketi öteki gece eylemlerinden ayırt edilmez. Müneccim her gece ölülerden birini ve hazır sorulardan birini seçer; ölü, yanıtını yine seçerek verir (bir oyuncu adı, "Masum/Şüpheli" ya da bir rol).
-- Hazır sorular (başlangıç önerisi): "Seni kim öldürdü sence?", "En çok kimden şüpheleniyordun?", "Kime güveniyordun?", "Öldüğün gece ne öğrendin?".
-- Ölüler Müneccim'in kim olduğunu görmez; soruyu "Müneccim" adıyla alır. Ölü yalan söyleyebilir (örneğin ölü bir Kumpas üyesi).
-- Soru ve yanıt gece içinde verilir; Müneccim yanıtı sabah, kişisel sonuçlarla birlikte görür. Yanıt vermeyen ölü için "yanıt gelmedi" görür.
-- Kimseyi ziyaret etmez; Gözcü onu görmez. Çengi onu engellerse ya da Kadı hapsederse o gecenin yanıtı ona iletilmez.
-- Hak: sınırsız (gecede bir soru).
-
 **Ahali** — Kasaba, sivil
 - Özel yeteneği yoktur. Tartışma, çıkarım ve oylamayla Kasaba'ya yardım eder.
 - Gece telefonda geceyi onaylar; böylece öteki oyuncular onun yeteneği olmadığını anlayamaz.
@@ -147,7 +138,7 @@ Araştırma yalnız iki sonuç verir; gerçek rol hiçbir zaman doğrudan öğre
 
 | Rol | Sonuç |
 | --- | --- |
-| Ağa, Kadı, Subaşı, Kabadayı, Hekim, Gözcü, Çengi, Müneccim, Ahali | Masum |
+| Ağa, Kadı, Subaşı, Kabadayı, Hekim, Gözcü, Çengi, Ahali | Masum |
 | Zorba | Masum |
 | Fedai, Müfteri | Şüpheli |
 | Derviş, Kanlı, Maskara | Masum |
@@ -190,7 +181,7 @@ Bütün oyuncular kararlarını aynı gece süresinde verir; oyun motoru kararla
 | 5 | Subaşı | Araştırma |
 | 6 | Zorba | Saldırı emrinin işlenmesi |
 | 7 | Fedai, Kabadayı, Yamyam, Kadı | Saldırı ve infaz |
-| 8 | Gözcü, Müneccim | Ziyaretlerin tespiti; ölülerin yanıtının iletilmesi |
+| 8 | Gözcü | Ziyaretlerin tespiti |
 | 9 | Sistem | Ölümlerin ve kişisel sonuçların açıklanması |
 
 Saldırılar aynı anda gerçekleşmiş sayılır. Örneğin Kabadayı ile Yamyam birbirine saldırırsa ikisi de ölebilir.
@@ -221,7 +212,6 @@ Saldırılar aynı anda gerçekleşmiş sayılır. Örneğin Kabadayı ile Yamya
 | Saldırıdan kurtulan oyuncu | Saldırıya uğradığını ve kurtarıldığını öğrenir. |
 | Çengi'nin ya da Kadı'nın hedefi | Engellendiğini ya da hapsedildiğini öğrenir. |
 | Çengi → Gözcü | Gözcü o gece kimseyi göremez. |
-| Müneccim → ölü oyuncu | Ölü, seçimle yanıt verir; Müneccim'in kim olduğunu bilmez. |
 
 ## 8. Oyuncu dağılımları
 
@@ -241,7 +231,7 @@ Saldırılar aynı anda gerçekleşmiş sayılır. Örneğin Kabadayı ile Yamya
 Kumpas en çok 3 kişidir. Yalnız Ahali ve Fedai birden fazla çıkabilir; öteki roller bir oyunda en çok bir kez bulunur.
 
 **Rol seçimi: rastgele.** Taraf sayıları yukarıdaki tablodan gelir; her taraftaki roller rastgele seçilir.
-- Kasaba: Subaşı her oyunda bulunur. Kalan her yer için 7 özel rol (Ağa, Kadı, Kabadayı, Hekim, Gözcü, Çengi, Müneccim) ile Ahali arasından rastgele seçilir. Özel roller birer kez çıkabilir, Ahali birden fazla çıkabilir.
+- Kasaba: Subaşı her oyunda bulunur. Kalan her yer için 6 özel rol (Ağa, Kadı, Kabadayı, Hekim, Gözcü, Çengi) ile Ahali arasından rastgele seçilir. Özel roller birer kez çıkabilir, Ahali birden fazla çıkabilir.
 - Kumpas: her yer için Zorba, Fedai ve Müfteri arasından rastgele seçilir. Zorba ve Müfteri birer kez çıkabilir, Fedai birden fazla çıkabilir. Kumpas'ta en az bir saldırgan (Zorba ya da Fedai) hep bulunur; Müfteri her oyunda olmayabilir.
 - Tarafsız: 4 rolden rastgele, birbirinden farklı seçilir.
 - Oyun başında oyunda hangi rollerin bulunduğu herkese gösterilir.
@@ -290,7 +280,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 1. Oyun ilk gün (tanışma) ile başlar; ilk gün oylama, Ağa kimlik açıklaması ve Kadı zindan seçimi yoktur. Bu yüzden ilk gece Kadı hapsedemez; öteki roller yeteneklerini kullanabilir.
 2. Kadı hapis hedefini ve Ağa kimlik açıklamasını gündüz (tartışma, oylama, savunma, hüküm ve son sözler sırasında) telefondan yapar. Kadı'nın seçimi gündüz bitene kadar değişebilir.
 3. Oyuncu kendine oy veremez. Oy, yargılama başlayana ya da oylama süresi bitene kadar değiştirilebilir ya da geri çekilebilir. Hüküm oyu da hüküm süresi bitene kadar değiştirilebilir.
-4. Ölen oyuncu telefonda oyunun akışını (aşamalar, ölümler, açıklanan roller) izler; yaşayanların gizli rollerini ve gece sonuçlarını göremez. Yüz yüze tartışmada susar. Gece Müneccim'in sorusunu telefondan yanıtlayabilir.
+4. Ölen oyuncu telefonda oyunun akışını (aşamalar, ölümler, açıklanan roller) izler; yaşayanların gizli rollerini ve gece sonuçlarını göremez. Yüz yüze tartışmada susar.
 
 **Yüz yüze oyuna özgü**
 5. Kumpas gece telefonda birbirinin hedef önerisini görür; son kararı Zorba verir. Zorba yoksa ya da seçim yapmazsa kıdemli Fedai'nin seçimi geçerlidir.
@@ -311,9 +301,40 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 ## 12. Arayüz
 
 - Renkler: zemin koyu lacivert (#0B1021), panolar parşömen (#F4EBD0), çerçeve ve vurgular Osmanlı altını (#D4AF37). Taraf renkleri: Kasaba zeytin yeşili (#4A5D23), Kumpas Osmanlı kızılı (#800000), Tarafsız mürdüm (#4A148C).
-- Geçişler: sayfa ya da aşama değişince ekran kısa bir süre kararır, yeni ekran aydınlanarak gelir. Düğmeye basılınca düğme hafifçe küçülür. Panolar (rol kartı, günlük, ansiklopedi) belirerek açılır.
-- Roller ansiklopedisi: lobide ve rol kartından açılır. Bütün roller taraflarına göre portre, ad ve yetenekle listelenir; oyun sırasında bu oyunda bulunan roller işaretlenir. "Anladım" ile kapanır.
+- Geçişler: sayfa ya da aşama değişince ekran kısa bir süre kararır, yeni ekran aydınlanarak gelir. Düğmeye basılınca düğme hafifçe küçülür. Pencereler (not, onay, zindan seçimi, lobideki ansiklopedi) belirerek açılır.
+- Roller ansiklopedisi: lobide pencere olarak, oyunda Roller sekmesinde açılır. Bütün roller taraflarına göre portre, ad ve yetenekle listelenir; oyun sırasında bu oyunda bulunan roller işaretlenir. "Anladım" ile kapanır.
 - Kasaba halkı ızgarası (sabah ve tartışma): rolü bilinmeyen herkes Ahali portresiyle görünür. Oyuncu kendi rolünü, Kumpas üyeleri birbirini, herkes kimliğini açıklamış Ağa'yı görür.
 - Ölüm: ölenin gerçek rol portresi açılır. Düz gri kullanılmaz: portre sepyaya döner, üstüne yarı saydam kızıl örtü ve çapraz iki hançer gelir, adının üstü çizilir. Ölüm o telefonda ilk kez gösterilirken canlandırılır.
 - Divan ekranları: savunma, hüküm ve son sözlerde sanığın büyük portresi (rolü bilinmiyorsa Ahali) gösterilir; kasaba ızgarasında sanığın portresi kızıl çerçevelidir. Hükümde "Suçlu" ve "Masum" düğmeleri vardır; seçim yeniden basılınca geri alınır. İdam ekranında idam edilenin gerçek rol portresi ölüm efektiyle açılır.
-- İlk gün ekranı oylama içermez; oyuncuya rolüne bakmasını hatırlatır.
+- İlk gün ekranı oylama içermez; oyun Rolüm sekmesiyle açılır, oyuncu rolünü basılı tutarak görür.
+
+## 13. Telefon arayüzü
+
+Türün mobil oyunları ve yüz yüze parti uygulamaları incelenerek telefonda tek elle oynanacak biçimde düzenlendi.
+
+**Ekran düzeni (oyun boyunca aynı)**
+- Üstte ince bilgi şeridi: aşamanın adı, kalan süre ve süre çubuğu.
+- Ortada kaydırılan içerik: önce ne yapılacağını söyleyen tek, büyük bir yönerge; altında oyuncu ızgarası.
+- Altta, başparmağın eriştiği yerde, sabit **eylem çubuğu**: aşamanın asıl düğmesi ("Geceyi onayla", "Oyumu geri çek", "Suçlu" / "Masum", "Yeni oyun") ve role özgü gündüz eylemi (Ağa'nın açıklaması, Kadı'nın zindan seçimi). Kaydırmadan hep görünür.
+- En altta **sekmeler**: Kasaba (oyun), Rolüm, Günlük, Roller. Aşama değişince Kasaba sekmesine dönülür.
+- Ekran telefonun güvenli alanına sığar: çentik, kamera deliği ve alttaki ev çubuğu bölgeleri boş kalır.
+
+**Oyuncu ızgarası**
+- Bütün aşamalarda seçim aynı biçimde yapılır: oyuncunun portresine dokunulur (gece hedefi, divan oyu, Kadı'nın zindan seçimi). Seçilen karo altın renkle belirir ve altına "seçimin" yazar; yeniden dokununca oy geri alınır.
+- Seçilemeyen oyuncular soluk görünür. Oylamada her karonun köşesinde aldığı oy sayısı yazar. Divandaki oyuncu kızıl çerçevelidir; ölüler sepya ve çapraz hançerle gösterilir.
+- 15 oyuncu 4 sütunda kaydırmadan sığar.
+
+**Gizlilik (yüz yüze oyun için)**
+- Rol kartı kapalı durur; **basılı tutulduğu sürece** açılır, parmak kalkınca kapanır. Yanındakiler göremez. Oyunun ilk ekranı Rolüm sekmesidir.
+- Kumpas arkadaşları, Kanlı'nın hedefi gibi gizli bilgiler de kartın içindedir.
+
+**Oyuncu notları**
+- Bir oyuncunun portresine uzun basınca (seçim yokken dokununca da) not penceresi açılır: "Şüpheli", "Güvenilir", "Kumpas olabilir", "Yalan söylüyor" ya da söylediği rol ("Hekim?").
+- Not portrenin üstünde yazar; yalnız o telefonda tutulur, ağdan gönderilmez, oyun bitince silinir.
+
+**Onay ve geri tuşu**
+- Geri alınamayan işlemler onay ister: Ağa'nın kimliğini açıklaması, odadan ya da oyundan çıkmak.
+- Android geri tuşu: açık pencereyi kapatır, sonra Kasaba sekmesine döner, oyunda ve lobide çıkış onayı sorar, menüde uygulamayı kapatır.
+
+**Lobi**
+- Oyuncular iki sütunda; "Oyunu başlat" (oda sahibinde) ve "Odadan çık" altta sabit. Oyuncu yetmezse başlat düğmesinde kaç kişi daha gerektiği yazar.
