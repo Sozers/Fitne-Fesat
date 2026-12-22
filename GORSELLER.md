@@ -1,8 +1,23 @@
 # Fitne&Fesat — görseller
 
-Bütün görseller yapımcının özgün çizimleridir. PNG ve JPG dosyaları Git LFS ile tutulur (`.gitattributes`); depoyu çekenlerde `git lfs` kurulu olmalıdır.
+Rol portreleri ve mevcut arayüz atlası yapımcının özgün çizimleridir. Depoda PNG ve JPG dosyaları için Git LFS kullanılır (`.gitattributes`). Depoyu çekerken `git lfs` kurulu olmalıdır.
 
-Unity projesi deponun kökünde kurulacağı için görseller şimdiden `Assets/FitneVeFesat/` altına konmuştur.
+Unity'nin kullandığı görseller `Assets/FitneVeFesat/` altındadır. Yeni arayüz paketi `Gorseller/Arayuz/` altında ayrı tutulur.
+
+## Dikey ekran için arayüz paketi
+
+[`GORSEL_PROMPTLARI.md`](GORSEL_PROMPTLARI.md) belgesinin 2. sürümüne göre ImageGen ile 63 ayrı PNG üretildi. Üslup için mevcut ana menü, Ağa portresi ve atlas örnekleri kullanıldı. Oyundaki yazılar Unity'de eklenecek.
+
+| Klasör | Adet | İçerik |
+| --- | ---: | --- |
+| [ArkaPlanlar](Gorseller/Arayuz/ArkaPlanlar/) | 8 | Ana menü, gece, sabah, gündüz ve dört oyun sonu. Her biri 1024 × 1792 piksel. |
+| [Parcalar](Gorseller/Arayuz/Parcalar/) | 16 | Üç oyuncu plakası, üç taraf rozeti, kartın iki yüzü, dört yatay düğme, yuvarlak düğme, parşömen, sayaç halkası ve logo çerçevesi. |
+| [Simgeler](Gorseller/Arayuz/Simgeler/) | 35 | Oyun olayları, durumlar ve menü işlemleri için 1024 × 1024 piksel simgeler. Mevcut atlasın sekiz eşya simgesi ayrıca kullanılabilir. |
+| [Uygulama](Gorseller/Arayuz/Uygulama/) | 4 | Uygulama simgesi, Android için ön ve arka katmanlar ve dikey açılış ekranı. |
+
+[`bg_menu.png`](Gorseller/Arayuz/ArkaPlanlar/bg_menu.png) görselinde altı rol Boğaz kıyısında ateşin çevresinde oturur. Üstteki gece göğünde başlık ve menü için yer bırakıldı. Müneccim görsel listesinde yer almıyor.
+
+Arayüz parçaları, simgeler ve Android ön planı şeffaf zeminlidir. `ui_card_front.png` içindeki kemerli pencere rol portresini, `ui_timer_ring.png` içindeki açıklık süreyi göstermek için şeffaf bırakıldı. Paket henüz Unity'ye aktarılmadı.
 
 ## Rol portreleri
 
@@ -37,9 +52,7 @@ Oyunda kullanım (atlastan, "Projeyi Hazırla" komutu dilimler ve kenar dilimler
 
 `Assets/FitneVeFesat/Editor/FitneFesatAtlasImporter.cs`: Unity'de **Tools → Fitne ve Fesat → Import UI Atlas** komutu atlası JSON'a göre 15 sprite'a böler. 2D Sprite paketi gerekir. "Projeyi Hazırla" bu betiği çağırır, ardından 9-slice kenarlarını ve mobil sıkıştırmayı ekler (Unity 6000.6'da denendi). Düğme durumları ayrı sprite değil, renk tonuyla yapılır.
 
-## Eksikler ve notlar
+## Portrelerle ilgili notlar
 
-- **Müneccim portresi yok.** Rol tasarıma sonradan eklendi; oyunda rol kartında boş görünür. Eklenince `Portreler/Kasaba/Muneccim.png` olarak konur ve Unity'de **Fitne ve Fesat → Projeyi Hazırla** çalıştırılır.
-- **Ana menü arka planı ve çerçevesi yatay** (1672 × 941). Oyun dikey ekranda oynanacağı için dikey bir ana menü görseli gerekecek ya da bu görsel dikey ekrana kırpılarak kullanılacak.
 - Portreler RGB'dir (şeffaflık yok); kart içinde çerçeveli kare olarak kullanılır. Mobil için Unity'de en büyük boyut 512 ya da 1024 ile içe aktarılmalı.
 - Alternatif portreler (yapımcının `02_Alternatif_Portreler` klasörü) depoya alınmadı.

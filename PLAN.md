@@ -14,7 +14,8 @@
 - [x] Mobil arayüz, ilk sürüm: menü, lobi, rol kartı, gece eylemi, sabah sonuçları, tartışma sayacı, oylama, oyun sonu
 - [x] Windows deneme sürümü: telefon gibi dikey pencereler (`Araclar/deneme.bat`)
 - [ ] Yapımcının Windows'ta denemesi ve geri bildirimi
-- [ ] Müneccim portresi; dikey ana menü görseli
+- [x] `GORSEL_PROMPTLARI.md` 2. sürümündeki 63 PNG hazır. Dikey ana menü dahil 8 arka plan, 16 arayüz parçası, 35 simge ve 4 uygulama görseli `Gorseller/Arayuz/` altında.
+- [ ] Yeni arayüz görsellerini Unity'ye aktarıp dikey telefon ekranlarında deneme
 - [x] Android derlemesi (APK)
 - [x] Telefonların birbirini bulması: Android çoklu yayın kilidi ve izni, alt ağ yayınıyla oda arama, Windows denemesinde keşifle katılma
 - [ ] Gerçek telefonlarda LAN denemesi (en az iki Android telefon; aynı Wi-Fi ve hotspot)
