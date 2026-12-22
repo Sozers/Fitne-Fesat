@@ -301,9 +301,40 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 ## 12. Arayüz
 
 - Renkler: zemin koyu lacivert (#0B1021), panolar parşömen (#F4EBD0), çerçeve ve vurgular Osmanlı altını (#D4AF37). Taraf renkleri: Kasaba zeytin yeşili (#4A5D23), Kumpas Osmanlı kızılı (#800000), Tarafsız mürdüm (#4A148C).
-- Geçişler: sayfa ya da aşama değişince ekran kısa bir süre kararır, yeni ekran aydınlanarak gelir. Düğmeye basılınca düğme hafifçe küçülür. Panolar (rol kartı, günlük, ansiklopedi) belirerek açılır.
-- Roller ansiklopedisi: lobide ve rol kartından açılır. Bütün roller taraflarına göre portre, ad ve yetenekle listelenir; oyun sırasında bu oyunda bulunan roller işaretlenir. "Anladım" ile kapanır.
+- Geçişler: sayfa ya da aşama değişince ekran kısa bir süre kararır, yeni ekran aydınlanarak gelir. Düğmeye basılınca düğme hafifçe küçülür. Pencereler (not, onay, zindan seçimi, lobideki ansiklopedi) belirerek açılır.
+- Roller ansiklopedisi: lobide pencere olarak, oyunda Roller sekmesinde açılır. Bütün roller taraflarına göre portre, ad ve yetenekle listelenir; oyun sırasında bu oyunda bulunan roller işaretlenir. "Anladım" ile kapanır.
 - Kasaba halkı ızgarası (sabah ve tartışma): rolü bilinmeyen herkes Ahali portresiyle görünür. Oyuncu kendi rolünü, Kumpas üyeleri birbirini, herkes kimliğini açıklamış Ağa'yı görür.
 - Ölüm: ölenin gerçek rol portresi açılır. Düz gri kullanılmaz: portre sepyaya döner, üstüne yarı saydam kızıl örtü ve çapraz iki hançer gelir, adının üstü çizilir. Ölüm o telefonda ilk kez gösterilirken canlandırılır.
 - Divan ekranları: savunma, hüküm ve son sözlerde sanığın büyük portresi (rolü bilinmiyorsa Ahali) gösterilir; kasaba ızgarasında sanığın portresi kızıl çerçevelidir. Hükümde "Suçlu" ve "Masum" düğmeleri vardır; seçim yeniden basılınca geri alınır. İdam ekranında idam edilenin gerçek rol portresi ölüm efektiyle açılır.
-- İlk gün ekranı oylama içermez; oyuncuya rolüne bakmasını hatırlatır.
+- İlk gün ekranı oylama içermez; oyun Rolüm sekmesiyle açılır, oyuncu rolünü basılı tutarak görür.
+
+## 13. Telefon arayüzü
+
+Türün mobil oyunları ve yüz yüze parti uygulamaları incelenerek telefonda tek elle oynanacak biçimde düzenlendi.
+
+**Ekran düzeni (oyun boyunca aynı)**
+- Üstte ince bilgi şeridi: aşamanın adı, kalan süre ve süre çubuğu.
+- Ortada kaydırılan içerik: önce ne yapılacağını söyleyen tek, büyük bir yönerge; altında oyuncu ızgarası.
+- Altta, başparmağın eriştiği yerde, sabit **eylem çubuğu**: aşamanın asıl düğmesi ("Geceyi onayla", "Oyumu geri çek", "Suçlu" / "Masum", "Yeni oyun") ve role özgü gündüz eylemi (Ağa'nın açıklaması, Kadı'nın zindan seçimi). Kaydırmadan hep görünür.
+- En altta **sekmeler**: Kasaba (oyun), Rolüm, Günlük, Roller. Aşama değişince Kasaba sekmesine dönülür.
+- Ekran telefonun güvenli alanına sığar: çentik, kamera deliği ve alttaki ev çubuğu bölgeleri boş kalır.
+
+**Oyuncu ızgarası**
+- Bütün aşamalarda seçim aynı biçimde yapılır: oyuncunun portresine dokunulur (gece hedefi, divan oyu, Kadı'nın zindan seçimi). Seçilen karo altın renkle belirir ve altına "seçimin" yazar; yeniden dokununca oy geri alınır.
+- Seçilemeyen oyuncular soluk görünür. Oylamada her karonun köşesinde aldığı oy sayısı yazar. Divandaki oyuncu kızıl çerçevelidir; ölüler sepya ve çapraz hançerle gösterilir.
+- 15 oyuncu 4 sütunda kaydırmadan sığar.
+
+**Gizlilik (yüz yüze oyun için)**
+- Rol kartı kapalı durur; **basılı tutulduğu sürece** açılır, parmak kalkınca kapanır. Yanındakiler göremez. Oyunun ilk ekranı Rolüm sekmesidir.
+- Kumpas arkadaşları, Kanlı'nın hedefi gibi gizli bilgiler de kartın içindedir.
+
+**Oyuncu notları**
+- Bir oyuncunun portresine uzun basınca (seçim yokken dokununca da) not penceresi açılır: "Şüpheli", "Güvenilir", "Kumpas olabilir", "Yalan söylüyor" ya da söylediği rol ("Hekim?").
+- Not portrenin üstünde yazar; yalnız o telefonda tutulur, ağdan gönderilmez, oyun bitince silinir.
+
+**Onay ve geri tuşu**
+- Geri alınamayan işlemler onay ister: Ağa'nın kimliğini açıklaması, odadan ya da oyundan çıkmak.
+- Android geri tuşu: açık pencereyi kapatır, sonra Kasaba sekmesine döner, oyunda ve lobide çıkış onayı sorar, menüde uygulamayı kapatır.
+
+**Lobi**
+- Oyuncular iki sütunda; "Oyunu başlat" (oda sahibinde) ve "Odadan çık" altta sabit. Oyuncu yetmezse başlat düğmesinde kaç kişi daha gerektiği yazar.
