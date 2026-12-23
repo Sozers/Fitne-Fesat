@@ -35,6 +35,10 @@ namespace FitneFesat.Game
             }
         }
 
+        static Font BodyFont => Art != null ? Art.bodyFont : null;
+        // Alegreya'nın küçük harfleri aynı puntoda daha küçük durur; okunurluk için biraz büyütülür.
+        const float BodyScale = 1.08f;
+
         public static RectTransform Rect(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -66,9 +70,9 @@ namespace FitneFesat.Game
             var rt = Rect("Yazi", parent);
             var t = rt.gameObject.AddComponent<Text>();
             bool heading = style == FontStyle.Bold && size >= 40 && Art != null && Art.headingFont != null;
-            t.font = heading ? Art.headingFont : Font;
+            t.font = heading ? Art.headingFont : (BodyFont != null ? BodyFont : Font);
             t.text = text;
-            t.fontSize = size;
+            t.fontSize = heading || BodyFont == null ? size : Mathf.RoundToInt(size * BodyScale);
             t.color = color;
             t.alignment = align;
             t.fontStyle = heading ? FontStyle.Normal : style;
@@ -174,6 +178,7 @@ namespace FitneFesat.Game
             if (icon != null)
             {
                 var glyph = Decoration(img.transform, icon, 0, 0.5f, 0, 0.5f).rectTransform;
+                glyph.name = "Simge";
                 glyph.sizeDelta = new Vector2(height * 0.88f, height * 0.88f);
                 glyph.anchoredPosition = new Vector2(height * 1.02f, 0);
             }

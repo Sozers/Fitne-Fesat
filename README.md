@@ -12,7 +12,7 @@ Oyuncular gizli rollerle bir kasabada yaşar: geceleri roller gizlice eylem yapa
 
 - Unity projesi deponun kökündedir (Unity 6000.6.9f1, 2D URP). Git LFS gerekir.
 - `Assets/FitneVeFesat/Scripts/Core`: kurallar çekirdeği; saf C#, Unity'ye ve ağa bağlı değil.
-- `Assets/FitneVeFesat/Scripts/Net`: yerel ağ: oda kuran telefon sunucudur (TCP), odalar UDP yayınıyla bulunur.
+- `Assets/FitneVeFesat/Scripts/Net` yerel ağ bağlantısını yönetir. Oda kuran telefon TCP sunucusudur. iPhone Bonjour, Android NSD kullanır. Android ve Windows ayrıca UDP ile oda bulur.
 - `Assets/FitneVeFesat/Scripts/Game`: Unity tarafı: oda yönetimi, süreler, ekranlar (arayüz koddan kurulur).
 - `Assets/FitneVeFesat/Editor/ProjectSetup.cs` proje ayarlarını, 15 rol portresini ve [arayüz paketini](GORSELLER.md) bağlar. Windows, Android ve iOS için derleme komutlarını içerir.
 - `Tests/FitneFesat.Core.Tests`: kurallar çekirdeğinin testleri.
@@ -32,7 +32,7 @@ dotnet test Tests/FitneFesat.Core.Tests
 2. `Araclar/deneme.bat` dosyasını çalıştırın. Ekranda 6 dikey pencere açılır; her biri bir telefondur. İlki odayı kurar, ötekiler telefondaki gibi odayı yerel ağda bulup kendiliğinden katılır. Oyuncu sayısı için: `Araclar\deneme.bat 8`.
 3. Ali'nin penceresinde (oda sahibi) **Oyunu başlat**'a basın.
 
-Menü ekranlarını oda kurmadan kaydetmek için Windows deneme sürümünü `-menu-deneme -ekran-goruntusu <klasör>` seçenekleriyle başlatın. Pencere boyutunu `-screen-width 405 -screen-height 900` gibi değerlerle seçebilirsiniz. Bu sınama ana menüyü, Oyna, Ayarlar, Nasıl oynanır ve Roller ekranlarını kaydedip kapanır.
+Menü ekranlarını oda kurmadan kaydetmek için Windows deneme sürümünü `-menu-deneme -ekran-goruntusu <klasör>` seçenekleriyle başlatın. Pencere boyutunu `-screen-width 405 -screen-height 900` gibi değerlerle seçebilirsiniz. `-gorsel-genislik 1080` seçeneği görüntüyü pencerenin oranını koruyarak 1080 piksel genişliğinde kaydeder. Bu sınama ana menüyü, Oyna, Ayarlar, Nasıl oynanır ve Roller ekranlarını kaydedip kapanır.
 
 İlk açılışta Windows Güvenlik Duvarı ağ izni sorabilir; yerel ağda oynamak için izin verin.
 
@@ -46,6 +46,12 @@ Pencereler elle de açılabilir: `FitneFesat.exe -ad Ali -oda-kur`, `FitneFesat.
 - Diğer oyuncular **Yakındaki odalar** listesinden odanın adına dokunur.
 - Oda görünmezse **IP adresiyle katıl** düğmesine basın. Oda sahibinin ekranında yazan adresi girin ve **Bağlan**'a dokunun. Bazı misafir ağlarında telefonlar birbirini göremeyebilir.
 - Android'de oda bulmak için uygulama Wi-Fi çoklu yayın kilidi alır (`CHANGE_WIFI_MULTICAST_STATE` izni; kullanıcıya sorulmaz).
+
+Oda sahibi adresin yanında bir bağlantı noktası görüyorsa onu da yazın. Örneğin `192.168.43.1:47779`. Kayıtlı ad ve son adres Ayarlar'dan silinebilir.
+
+## Deneme ve mağaza hazırlığı
+
+[Telefon kontrol listesi](DENEME.md) iki cihazla bağlantıyı ve 6–15 kişilik bir turu ayrı ele alır. [Mağaza hazırlığı](Magaza/README.md) Android APK, deneme AAB'si ve mağaza imzası adımlarını içerir. [Gizlilik sayfası](Magaza/gizlilik.html) henüz taslaktır.
 
 ## iOS
 

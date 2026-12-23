@@ -57,12 +57,16 @@ namespace FitneFesat.Net
         }
 
         volatile UdpClient udp;
+        bool searching;
         readonly object roomLock = new object();
         readonly Dictionary<string, Room> rooms = new Dictionary<string, Room>();
 
         public void Start()
         {
-            if (udp != null) return;
+            if (searching) return;
+            searching = true;
+            ServiceDiscovery.Browse();
+#if !UNITY_IOS || UNITY_EDITOR
             LanSupport.AcquireBroadcast();
             try
             {
@@ -76,6 +80,7 @@ namespace FitneFesat.Net
             {
                 LanSupport.ReleaseBroadcast();
             }
+#endif
         }
 
         void AskLoop(UdpClient socket)
@@ -104,7 +109,8 @@ namespace FitneFesat.Net
                     var from = new IPEndPoint(IPAddress.Any, 0);
                     string msg = Encoding.UTF8.GetString(socket.Receive(ref from));
                     var parts = msg.Split('|');
-                    if (parts.Length == 3 && parts[0] == NetConfig.DiscoveryReply && int.TryParse(parts[2], out int port))
+                    if (parts.Length == 3 && parts[0] == NetConfig.DiscoveryReply && int.TryParse(parts[2], out int port)
+                        && port >= NetConfig.TcpPort && port < NetConfig.TcpPort + NetConfig.PortCount)
                     {
                         string address = from.Address.ToString();
                         lock (roomLock)
@@ -127,17 +133,24 @@ namespace FitneFesat.Net
 
         public List<Room> Rooms()
         {
+            var list = new List<Room>();
             lock (roomLock)
             {
-                var list = new List<Room>();
                 foreach (var r in rooms.Values)
                     if ((DateTime.UtcNow - r.LastSeen).TotalSeconds < 4) list.Add(r);
-                return list;
             }
+            if (searching)
+                foreach (var row in ServiceDiscovery.Snapshot().Split('\n'))
+                    if (RoomAddress.ReadService(row, out var address, out var port, out var name)
+                        && !list.Exists(r => r.Address == address && r.Port == port))
+                        list.Add(new Room { Address = address, Port = port, Name = name });
+            return list;
         }
 
         public void Stop()
         {
+            if (searching) ServiceDiscovery.StopBrowse();
+            searching = false;
             var socket = udp;
             udp = null;
             if (socket != null) LanSupport.ReleaseBroadcast();

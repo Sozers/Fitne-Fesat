@@ -6,6 +6,7 @@ namespace FitneFesat.Net
     public static class NetConfig
     {
         public const int TcpPort = 47778;
+        public const int PortCount = 10;
         public const int DiscoveryPort = 47777;
         public const string DiscoveryAsk = "FITNEFESAT?";
         public const string DiscoveryReply = "FITNEFESAT!";

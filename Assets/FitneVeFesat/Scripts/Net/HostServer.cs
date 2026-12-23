@@ -37,7 +37,7 @@ namespace FitneFesat.Net
             running = true;
             LanSupport.AcquireBroadcast();   // Stop() bırakır; aşağıda hata çıksa da Stop çağrılır.
 
-            for (int port = NetConfig.TcpPort; port < NetConfig.TcpPort + 10; port++)
+            for (int port = NetConfig.TcpPort; port < NetConfig.TcpPort + NetConfig.PortCount; port++)
             {
                 try
                 {
@@ -54,7 +54,9 @@ namespace FitneFesat.Net
             if (listener == null) throw new Exception("Oda açılamadı: ağ bağlantı noktaları dolu.");
 
             new Thread(AcceptLoop) { IsBackground = true, Name = "FitneFesat kabul" }.Start();
+            ServiceDiscovery.Publish(RoomName, Port);
 
+#if !UNITY_IOS || UNITY_EDITOR
             try
             {
                 discovery = new UdpClient();
@@ -67,6 +69,7 @@ namespace FitneFesat.Net
                 // Keşif çalışmazsa oyuncular adresi elle girerek katılabilir.
                 discovery = null;
             }
+#endif
         }
 
         void AcceptLoop()
@@ -154,6 +157,7 @@ namespace FitneFesat.Net
 
         public void Stop()
         {
+            if (running) ServiceDiscovery.StopPublish();
             if (running) LanSupport.ReleaseBroadcast();
             running = false;
             try { listener?.Stop(); } catch (Exception) { }

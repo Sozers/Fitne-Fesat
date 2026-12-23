@@ -53,6 +53,19 @@ MonoBehaviour:
   badgeTown: {fileID: 21300000, guid: 6ac384fdc693e384e99079e385e86fdc, type: 3}
   badgePlot: {fileID: 21300000, guid: 3a06993170aa45a4c9477c276e355839, type: 3}
   badgeNeutral: {fileID: 21300000, guid: 0364f979877419f47bab2dff840873fd, type: 3}
+  tabTown: {fileID: 1259379810, guid: b7903b5ddfd832845a220c8f4960c2fd, type: 3}
+  tabRole: {fileID: 1144428116, guid: 8529a799518832145b6c5e9bcbad15cc, type: 3}
+  tabLog: {fileID: 1867052088, guid: ad8937b1f0b33b34ba1c08ee46fbab57, type: 3}
+  tabCodex: {fileID: 860395234, guid: 651f583f7fce8e24fbf101649fbbc45d, type: 3}
+  phaseDay: {fileID: 1952140438, guid: 802f454b4883f94429524ee6f5c54ced, type: 3}
+  phaseNight: {fileID: 420289417, guid: 2c838bdbf733d244dba798b98e664190, type: 3}
+  smallButton: {fileID: 881051830, guid: 12fa636cafccee143b19ab5fb123107e, type: 3}
+  bottomBand: {fileID: 442901546, guid: 3b92792daf1ee204b8ff4b6457115bd9, type: 3}
+  dialog: {fileID: -2115413258, guid: 60f3e39855c131940a2564401273297e, type: 3}
+  selectFrame: {fileID: -1502121482, guid: a15178d822489a3438193750081f6a96, type: 3}
+  voteSeal: {fileID: 589904203, guid: 390d1714a19380646aac688ccc52ea21, type: 3}
+  noteRibbon: {fileID: 1766135659, guid: 09ed2ac7fa1ac37489ed6463d55f6e32, type: 3}
+  jailBars: {fileID: -1188051238, guid: 3ba571586f988e24cabd547ce995fa00, type: 3}
   iconDeathPlot: {fileID: 21300000, guid: 3c7d40bd3b69eb241bfc6525207dde3e, type: 3}
   iconDeathShot: {fileID: 21300000, guid: 693cdfcb9a96c1344b068af09fe36cd2, type: 3}
   iconDeathCannibal: {fileID: 21300000, guid: 44c4074e3ee927346a5d42ef6b6b4b00, type: 3}
@@ -98,3 +111,10 @@ MonoBehaviour:
   iconDrum: {fileID: 600519131, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
   iconKeys: {fileID: -1691919991, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
   iconDocument: {fileID: 1778924590, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
+  tezhipAtes: {fileID: 21300000, guid: e1acf2710a01ed04fa24e762d7f9015f, type: 3}
+  tezhipMektup: {fileID: 21300000, guid: a0eb4d16ef34e414f8e6334d279c4bce, type: 3}
+  tezhipHancer: {fileID: 21300000, guid: bd07e5da9e598d045aa6c2730b9e751e, type: 3}
+  tezhipHalka: {fileID: 21300000, guid: c6522ef4a1c8ef740860f98b40f84e11, type: 3}
+  tezhipKapi: {fileID: 21300000, guid: 0c52629fcc6864b4bad0caebe0c870aa, type: 3}
+  titleFont: {fileID: 12800000, guid: fb09da6a510093e47b1891f19086ea94, type: 3}
+  bodyFont: {fileID: 12800000, guid: e779a3c39b6a0444c90738bbcad56c41, type: 3}

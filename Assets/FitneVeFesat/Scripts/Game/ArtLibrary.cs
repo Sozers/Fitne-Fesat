@@ -40,6 +40,21 @@ namespace FitneFesat.Game
         public Sprite badgePlot;
         public Sprite badgeNeutral;
 
+        [Header("Telefon kontrolleri")]
+        public Sprite tabTown;
+        public Sprite tabRole;
+        public Sprite tabLog;
+        public Sprite tabCodex;
+        public Sprite phaseDay;
+        public Sprite phaseNight;
+        public Sprite smallButton;
+        public Sprite bottomBand;
+        public Sprite dialog;
+        public Sprite selectFrame;
+        public Sprite voteSeal;
+        public Sprite noteRibbon;
+        public Sprite jailBars;
+
         [Header("Olay ve menü simgeleri")]
         public Sprite iconDeathPlot;
         public Sprite iconDeathShot;
@@ -90,6 +105,17 @@ namespace FitneFesat.Game
         public Sprite iconDrum;
         public Sprite iconKeys;
         public Sprite iconDocument;
+
+        [Header("Tezhip simgeleri (Kaynak/Tezhip_Ikon_Seti.png'den kesilir)")]
+        public Sprite tezhipAtes;
+        public Sprite tezhipMektup;
+        public Sprite tezhipHancer;
+        public Sprite tezhipHalka;
+        public Sprite tezhipKapi;
+
+        [Header("Yazı tipleri (OFL)")]
+        public Font titleFont;
+        public Font bodyFont;
 
         public Sprite Badge(Faction faction)
         {

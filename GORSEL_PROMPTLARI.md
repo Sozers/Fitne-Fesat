@@ -1,4 +1,4 @@
-# Fitne&Fesat — arayüz görselleri için DALL·E prompt'ları (2. sürüm)
+# Fitne&Fesat — arayüz görselleri için DALL·E prompt'ları (3. sürüm)
 
 Var olan görsellerin (rol portreleri, `FitneFesat_UI_Atlas.png`, `main_menu_background.png`) üslubunu korumak için yazıldı. Üretilen dosyalar ve Unity bağlantıları [görsel kılavuzunda](GORSELLER.md) yer alır.
 
@@ -6,6 +6,8 @@ Var olan görsellerin (rol portreleri, `FitneFesat_UI_Atlas.png`, `main_menu_bac
 - Bayrak, sancak, flama yok. Hilal hiçbir amblemde yok; yalnız gece gökyüzünde ay olarak bulunabilir.
 - Her mesajda tek görsel; çoklu sayfa (simge sayfası, durum sayfası) kaldırıldı.
 - Prompt'lar kısaldı; minyatür perspektifi ve düz boya açıkça isteniyor, gravür taraması yasak.
+
+**3. sürümde eklenen:** telefon arayüzünün (`TASARIM.md` 13. bölüm) ihtiyacı olan parçalar; bölüm 6.
 
 ## Nasıl kullanılır
 
@@ -250,3 +252,82 @@ Google Fonts adayları Türkçe harflerle (ç ğ ı İ ö ş ü â î û ve &) t
 | Gövde (sade seçenek) | **Philosopher** | Daha modern, telefonda net. |
 
 Türkçe harfleri eksik, kullanılmamalı: Aref Ruqaa, Almendra Display, Jomhuria, Rakkas.
+
+---
+
+## 6. Telefon arayüzü için ek parçalar
+
+Telefon düzeni (`TASARIM.md` 13. bölüm) şu parçaları kullanır: alt sekmeler, sabit eylem çubuğu, ortak oyuncu ızgarası, basılı tutunca açılan rol kartı, oyuncu notları ve onay pencereleri. Bu bölüm o düzende şimdilik geçici çözümle duran yerler içindir.
+
+- Arayüz parçalarının (6.2–6.8) olumsuz bloğu **bölüm 2'ninkiyle aynıdır**; simgeler (6.1, 6.9) **bölüm 3'ün kalıbını ve olumsuz bloğunu** kullanır.
+- Esneyecek parçalarda (küçük düğme, alt şerit, onay penceresi, seçim çerçevesi, not şeridi) süsler yalnız köşelerde olmalı, kenarların ortası düz kalmalı; oyunda 9 dilimli kullanılır.
+- Bitince PNG'leri (şeffaf zeminli) bir klasöre koy; atlasa ekleme ve 9 dilim sınırlarını oyun tarafında yaparız.
+
+Zaten bu dosyada olup telefon düzeninde hemen kullanılacaklar:
+- `ui_card_back.png` (2.7): "Rolünü görmek için basılı tut" kapağı olur.
+- `ic_suspicious.png` ve `ic_innocent.png` (bölüm 3): oyuncu notlarında "Şüpheli" ve "Güvenilir" yazısının yerine küçük mühür.
+- `ui_timer_ring.png` (2.12): ileride düz süre çubuğunun yerine geçebilir; şart değil.
+
+### 6.1 Sekme simgeleri (bölüm 3 kalıbı, 1024×1024)
+
+Alt sekme çubuğunda yazının üstünde durur; telefonda yaklaşık 64 piksele küçülür. Bu yüzden tek, kalın, kolay seçilen bir biçim olmalı.
+
+| Dosya | Sekme | `[NESNE]` |
+| --- | --- | --- |
+| `tab_town` | Kasaba | three small Ottoman wooden houses with red tiled roofs standing side by side, a small dome behind the middle one |
+| `tab_role` | Rolüm | a single upright card seen from the back, cobalt blue with one gold tezhip medallion in the middle |
+| `tab_log` | Günlük | a rolled parchment scroll tied with a red cord, slightly unrolled at the bottom |
+| `tab_codex` | Roller | an open red book with gold floral covers and two blank cream pages |
+
+### 6.2 Küçük düğme / sekme çerçevesi — `btn_small.png` (1024×1024)
+```
+One single game UI element on a transparent background, 1024x1024, centered with space around it, flat front view, Ottoman tezhip style with ink outlines and gold leaf. A small button about 1.4 times wider than tall: flat cream parchment center left empty, thin gold frame with a thin cobalt inner line, tiny gold flourishes only in the four corners. All four edges between the corners are plain straight lines.
+```
+Seçili sekme oyunda renk tonuyla gösterilir; ayrı görsel gerekmez.
+
+### 6.3 Alt çubuk şeridi — `ui_bottom_bar.png` (1792×1024)
+```
+One single game UI element on a transparent background, 1792x1024, flat front view, Ottoman tezhip style. A long horizontal band about 6 times wider than tall: flat deep cobalt blue center left empty, a thin gold line along the top edge with a narrow border of tiny repeating gold tulips above it, the bottom edge a plain thin gold line. Both short ends plain and square.
+```
+Sekmelerin ve eylem çubuğunun zemini olur; tulip sırası yatayda tekrarlandığı için uzayınca bozulmaz.
+
+### 6.4 Onay penceresi — `ui_dialog.png` (1792×1024)
+```
+One single game UI element on a transparent background, 1792x1024, centered with space around it, flat front view, Ottoman tezhip style with ink outlines and gold leaf. A horizontal ornate panel about 1.6 times wider than tall: large empty flat cream parchment center, cobalt and gold tezhip border with a small red tulip in each corner and a small gold medallion at the top center. The long edges between the corners are plain straight bands.
+```
+"Ağa olduğumu açıkla", "Oyundan çık" gibi kısa sorular için; şu an boy boyu dikey pano açılıyor.
+
+### 6.5 Seçim çerçevesi — `ui_select_frame.png` (1024×1024)
+```
+One single game UI element on a transparent background, 1024x1024, flat front view, Ottoman tezhip style. Only a square frame with slightly rounded corners: a thick bright gold border with a soft warm golden glow on its outer edge and a small red tulip bud at each of the four corners. The whole inside of the frame is empty and fully transparent. The four edges between the corners are plain straight gold bands.
+```
+Oyuncu ızgarasında seçilen portrenin çevresine konur.
+
+### 6.6 Oy mührü — `ui_vote_seal.png` (1024×1024)
+```
+One single game UI element on a transparent background, 1024x1024, centered, filling about 70% of the canvas, flat front view, Ottoman miniature style with ink outlines. A round deep crimson wax seal with soft irregular melted edges and a thin gold ring inside the edge. The middle of the seal is flat and completely plain, with no symbol and no letters.
+```
+Oylamada portrenin köşesine konur; oy sayısı oyunda üstüne yazılır.
+
+### 6.7 Not şeridi — `ui_note_tag.png` (1792×1024)
+```
+One single game UI element on a transparent background, 1792x1024, centered with space around it, flat front view, Ottoman miniature style. A small horizontal cream parchment ribbon label about 4 times wider than tall, with forked swallow-tail cuts at both short ends and a thin crimson line along both long edges. The center is plain and empty. Long edges straight.
+```
+Oyuncunun kendi notu ("Şüpheli", "Hekim?") portrenin üstünde bu şeritte yazar.
+
+### 6.8 Zindan parmaklığı — `ui_jail_bars.png` (1024×1024)
+```
+One single game UI element on a fully transparent background, 1024x1024, flat front view, Ottoman miniature style with ink outlines. Only dark iron prison bars: five vertical iron bars evenly spaced across the whole square, two horizontal iron bands across them, and a heavy iron padlock hanging from the middle bar. Nothing behind the bars; the gaps between the bars are fully transparent.
+```
+Bir portrenin üstüne bindirilir: Kadı'nın zindan seçiminde ve hapsedilen oyuncunun kendi ekranında.
+
+### 6.9 Gece ve gündüz simgeleri (bölüm 3 kalıbı, 1024×1024)
+
+Üst şeritte aşamanın adının yanında durur.
+
+| Dosya | Anlamı | `[NESNE]` |
+| --- | --- | --- |
+| `ic_phase_night` | Gece | a full round gold moon above three tiny gold stars and a low silhouette of Ottoman rooftops with one small dome |
+| `ic_phase_day` | Gündüz | a gold sun with short wavy rays and a small red tulip at its center |
+
+Gece simgesinde ay dolunaydır; hilal kullanılmaz.

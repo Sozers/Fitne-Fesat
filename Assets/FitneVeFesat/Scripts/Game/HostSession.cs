@@ -37,6 +37,7 @@ namespace FitneFesat.Game
             roomName = room;
             server.Start(room);
             Address = HostServer.LocalAddress();
+            if (server.Port != NetConfig.TcpPort) Address += ":" + server.Port;
         }
 
         public void Stop()
