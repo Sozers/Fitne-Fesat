@@ -39,6 +39,7 @@ namespace FitneFesat.Core
         public int Round { get; private set; } = 1;
 
         public string ResultTitle { get; private set; } = "";
+        public Outcome Result { get; private set; }
         public readonly List<int> Winners = new List<int>();
 
         // Gece seçimleri
@@ -58,10 +59,10 @@ namespace FitneFesat.Core
         string dayNotice = "";
 
         // Bildirimler
-        readonly List<string> publicLog = new List<string>();
-        readonly Dictionary<int, List<string>> privateLog = new Dictionary<int, List<string>>();
-        readonly List<string> morningPublic = new List<string>();
-        readonly Dictionary<int, List<string>> morningPrivate = new Dictionary<int, List<string>>();
+        readonly List<Notice> publicLog = new List<Notice>();
+        readonly Dictionary<int, List<Notice>> privateLog = new Dictionary<int, List<Notice>>();
+        readonly List<Notice> morningPublic = new List<Notice>();
+        readonly Dictionary<int, List<Notice>> morningPrivate = new Dictionary<int, List<Notice>>();
         readonly List<string> rolesInGame = new List<string>();
 
         int roundsWithoutDeath;
@@ -94,8 +95,8 @@ namespace FitneFesat.Core
                 p.Executions = game.Balance.KadiExecutions;
                 p.SelfHeals = game.Balance.HekimSelfHeals;
                 game.Players.Add(p);
-                game.privateLog[i] = new List<string>();
-                game.morningPrivate[i] = new List<string>();
+                game.privateLog[i] = new List<Notice>();
+                game.morningPrivate[i] = new List<Notice>();
             }
 
             // Fedai kıdemi rastgele.
@@ -128,15 +129,15 @@ namespace FitneFesat.Core
 
         IEnumerable<Player> Alive => Players.Where(p => p.Alive);
 
-        void Note(int playerId, string text)
+        void Note(int playerId, string text, NoticeKind kind = NoticeKind.Plain)
         {
-            morningPrivate[playerId].Add(text);
-            privateLog[playerId].Add($"{Round}. gece: {text}");
+            morningPrivate[playerId].Add(new Notice(text, kind));
+            privateLog[playerId].Add(new Notice($"{Round}. gece: {text}", kind));
         }
 
-        void Public(string text)
+        void Public(string text, NoticeKind kind = NoticeKind.Plain)
         {
-            publicLog.Add(text);
+            publicLog.Add(new Notice(text, kind));
         }
 
         // ---------------------------------------------------------------- Aşamalar
@@ -368,7 +369,7 @@ namespace FitneFesat.Core
                 if (!l.Contains(who)) l.Add(who);
             };
 
-            if (jailed >= 0) Note(jailed, "Geceyi Kadı'nın zindanında geçirdin.");
+            if (jailed >= 0) Note(jailed, "Geceyi Kadı'nın zindanında geçirdin.", NoticeKind.Jailed);
 
             // 2. Çengi (engellenemez; zindandaysa çalışmaz)
             var cengi = Alive.FirstOrDefault(p => p.Role == Role.Cengi);
@@ -390,7 +391,7 @@ namespace FitneFesat.Core
                     else if (tp.Role != Role.Kadi)
                     {
                         blocked.Add(t);
-                        Note(t, "Biri seni oyaladı; bu gece yeteneğini kullanamadın.");
+                        Note(t, "Biri seni oyaladı. Bu gece yeteneğini kullanamadın.", NoticeKind.Distracted);
                     }
                 }
             }
@@ -428,7 +429,8 @@ namespace FitneFesat.Core
                 {
                     visit(subasi.Id, t);
                     bool suspicious = RoleInfo.LooksSuspicious(P(t).Role) || framed == t;
-                    Note(subasi.Id, $"{P(t).Name} araştırmanın sonucu: {(suspicious ? "Şüpheli" : "Masum")}.");
+                    Note(subasi.Id, $"{P(t).Name} araştırmanın sonucu: {(suspicious ? "Şüpheli" : "Masum")}.",
+                        suspicious ? NoticeKind.Suspicious : NoticeKind.Innocent);
                 }
             }
 
@@ -516,12 +518,12 @@ namespace FitneFesat.Core
                 bool healedDied = deaths.ContainsKey(healed);
                 if (savedByHekim && !healedDied)
                 {
-                    Note(hekim.Id, healed == hekim.Id ? "Gece saldırıya uğradın; kendini korudun." : $"{P(healed).Name} gece saldırıya uğradı; onu kurtardın.");
-                    if (healed != hekim.Id) Note(healed, "Gece saldırıya uğradın ama bir hekim seni kurtardı.");
+                    Note(hekim.Id, healed == hekim.Id ? "Gece saldırıya uğradın ve kendini korudun." : $"{P(healed).Name} gece saldırıya uğradı. Onu kurtardın.", NoticeKind.Protected);
+                    if (healed != hekim.Id) Note(healed, "Gece saldırıya uğradın ama bir hekim seni kurtardı.", NoticeKind.Protected);
                 }
                 else if (!healedDied)
                 {
-                    Note(hekim.Id, $"Koruduğun {P(healed).Name} bu gece saldırıya uğramadı.");
+                    Note(hekim.Id, $"Koruduğun {P(healed).Name} bu gece saldırıya uğramadı.", NoticeKind.Protected);
                 }
             }
 
@@ -529,16 +531,16 @@ namespace FitneFesat.Core
             {
                 if (a.Kind == AttackKind.Kabadayi && deaths.ContainsKey(a.Target))
                 {
-                    Note(kabadayi.Id, $"{P(a.Target).Name} kurşununla öldü.");
+                    Note(kabadayi.Id, $"{P(a.Target).Name} kurşununla öldü.", NoticeKind.Shot);
                     if (P(a.Target).Faction == Faction.Kasaba && !deaths.ContainsKey(kabadayi.Id))
                     {
                         kabadayi.SuicidePending = true;
-                        Note(kabadayi.Id, "Öldürdüğün kişi Kasaba'dandı. Vicdan azabı seni ertesi gece bitirecek.");
+                        Note(kabadayi.Id, "Öldürdüğün kişi Kasaba'dandı. Vicdan azabı seni ertesi gece bitirecek.", NoticeKind.Remorse);
                     }
                 }
                 if (a.Kind == AttackKind.Execution)
                 {
-                    Note(kadi.Id, $"{P(a.Target).Name} kişisini infaz ettin.");
+                    Note(kadi.Id, $"{P(a.Target).Name} kişisini infaz ettin.", NoticeKind.Execution);
                     if (P(a.Target).Faction == Faction.Kasaba)
                     {
                         kadi.ExecutionLost = true;
@@ -556,8 +558,8 @@ namespace FitneFesat.Core
                 {
                     var seen = visits.TryGetValue(t, out var l) ? l.Where(v => v != gozcu.Id).Select(v => P(v).Name).ToList() : new List<string>();
                     Note(gozcu.Id, seen.Count == 0
-                        ? $"{P(t).Name} kişisini gözetledin; kimse ziyaret etmedi."
-                        : $"{P(t).Name} kişisini gözetledin. Ziyaret edenler: {string.Join(", ", seen)}.");
+                        ? $"{P(t).Name} kişisini gözetledin. Kimse ziyaret etmedi."
+                        : $"{P(t).Name} kişisini gözetledin. Ziyaret edenler: {string.Join(", ", seen)}.", NoticeKind.Visitor);
                 }
             }
 
@@ -568,13 +570,14 @@ namespace FitneFesat.Core
                 dp.Alive = false;
                 dp.DeathText = $"{Round}. gece: {CauseText(kv.Value)}";
                 string line = $"{dp.Name} öldü ({CauseText(kv.Value)}). Rolü: {RoleInfo.Name(dp.Role)}.";
-                morningPublic.Add(line);
-                Public($"{Round}. gece: {line}");
+                var kind = DeathNotice(kv.Value);
+                morningPublic.Add(new Notice(line, kind));
+                Public($"{Round}. gece: {line}", kind);
                 if (dp.Role == Role.Maskara) Note(dp.Id, "Gece öldün; Maskara olarak kaybettin.");
             }
             if (deaths.Count == 0)
             {
-                morningPublic.Add("Bu gece kimse ölmedi.");
+                morningPublic.Add(new Notice("Bu gece kimse ölmedi."));
                 Public($"{Round}. gece: kimse ölmedi.");
             }
             else deathThisRound = true;
@@ -590,6 +593,19 @@ namespace FitneFesat.Core
             Accused = -1;
             Executed = -1;
             Phase = Phase.Morning;
+        }
+
+        static NoticeKind DeathNotice(List<AttackKind> causes)
+        {
+            if (causes.Count != 1) return NoticeKind.Death;
+            switch (causes[0])
+            {
+                case AttackKind.Kumpas: return NoticeKind.Plot;
+                case AttackKind.Kabadayi: return NoticeKind.Shot;
+                case AttackKind.Yamyam: return NoticeKind.Cannibal;
+                case AttackKind.Execution: return NoticeKind.Execution;
+                default: return NoticeKind.Remorse;
+            }
         }
 
         static string CauseText(List<AttackKind> kinds)
@@ -629,7 +645,7 @@ namespace FitneFesat.Core
             if (p == null || !p.Alive || p.Role != Role.Aga || p.Revealed) return false;
             if (!DayActionPhase) return false;
             p.Revealed = true;
-            Public($"{Round}. gün: {p.Name} kendini Ağa olarak açıkladı. Oyu artık {Balance.AgaVotePower} sayılır.");
+            Public($"{Round}. gün: {p.Name} kendini Ağa olarak açıkladı. Oyu artık {Balance.AgaVotePower} sayılır.", NoticeKind.DoubleVote);
             return true;
         }
 
@@ -681,7 +697,7 @@ namespace FitneFesat.Core
             trialsToday++;
             verdicts.Clear();
             dayNotice = "";
-            Public($"{Round}. gün: {P(target).Name} divana çıkarıldı.");
+            Public($"{Round}. gün: {P(target).Name} divana çıkarıldı.", NoticeKind.Vote);
             Phase = Phase.Defense;
         }
 
@@ -689,7 +705,7 @@ namespace FitneFesat.Core
         public void ResolveVoting()
         {
             if (Phase != Phase.Voting) return;
-            if (trialsToday == 0) Public($"{Round}. gün: kimse divana çıkarılmadı.");
+            if (trialsToday == 0) Public($"{Round}. gün: kimse divana çıkarılmadı.", NoticeKind.Abstain);
             EndDay();
         }
 
@@ -723,13 +739,13 @@ namespace FitneFesat.Core
             if (guilty > innocent)
             {
                 dayNotice = $"{ap.Name} suçlu bulundu (Suçlu {guilty} – Masum {innocent}).";
-                Public($"{Round}. gün: {dayNotice}");
+                Public($"{Round}. gün: {dayNotice}", NoticeKind.Sentence);
                 Phase = Phase.LastWords;
                 return;
             }
 
             dayNotice = $"{ap.Name} beraat etti (Suçlu {guilty} – Masum {innocent}).";
-            Public($"{Round}. gün: {dayNotice}");
+            Public($"{Round}. gün: {dayNotice}", guilty == innocent ? NoticeKind.Tie : NoticeKind.Innocent);
             Accused = -1;
             if (TrialsLeft == 0)
             {
@@ -756,7 +772,7 @@ namespace FitneFesat.Core
             Executed = id;
             Accused = -1;
             deathThisRound = true;
-            Public($"{Round}. gün: {ep.Name} idam edildi. Rolü: {RoleInfo.Name(ep.Role)}.");
+            Public($"{Round}. gün: {ep.Name} idam edildi. Rolü: {RoleInfo.Name(ep.Role)}.", NoticeKind.Death);
             if (ep.Role == Role.Maskara)
             {
                 ep.PersonalWin = true;
@@ -765,7 +781,7 @@ namespace FitneFesat.Core
             foreach (var kanli in Alive.Where(k => k.Role == Role.Kanli && k.KanliTarget == id))
             {
                 kanli.PersonalWin = true;
-                privateLog[kanli.Id].Add($"{Round}. gün: hedefin idam edildi, kazandın!");
+                privateLog[kanli.Id].Add(new Notice($"{Round}. gün: hedefin idam edildi, kazandın!", NoticeKind.Sentence));
                 Public($"Bir Kanlı, hedefi {ep.Name} idam edildiği için kazandı!");
             }
         }
@@ -803,9 +819,9 @@ namespace FitneFesat.Core
             Func<Player, bool> mainWinner = null;
             if (groups == 1)
             {
-                if (kasaba > 0) { title = "Kasaba kazandı!"; mainWinner = p => p.Faction == Faction.Kasaba; }
-                else if (kumpas > 0) { title = "Kumpas kazandı!"; mainWinner = p => p.Faction == Faction.Kumpas; }
-                else { title = "Yamyam kazandı!"; mainWinner = p => p.Role == Role.Yamyam; }
+                if (kasaba > 0) { Result = Outcome.Town; title = "Kasaba kazandı!"; mainWinner = p => p.Faction == Faction.Kasaba; }
+                else if (kumpas > 0) { Result = Outcome.Plot; title = "Kumpas kazandı!"; mainWinner = p => p.Faction == Faction.Kumpas; }
+                else { Result = Outcome.Cannibal; title = "Yamyam kazandı!"; mainWinner = p => p.Role == Role.Yamyam; }
             }
             else if (groups == 0)
             {
@@ -818,6 +834,7 @@ namespace FitneFesat.Core
 
             if (title == null) return false;
 
+            if (mainWinner == null) Result = Outcome.Draw;
             ResultTitle = title;
             Winners.Clear();
             foreach (var p in Players)
@@ -860,6 +877,7 @@ namespace FitneFesat.Core
                 round = Round,
                 phaseTitle = PhaseTitle(Phase, Round),
                 over = Phase == Phase.GameOver,
+                outcome = Result,
                 resultTitle = ResultTitle
             };
             v.rolesInGame.AddRange(rolesInGame);

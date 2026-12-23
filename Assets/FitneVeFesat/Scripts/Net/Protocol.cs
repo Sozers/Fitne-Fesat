@@ -10,7 +10,7 @@ namespace FitneFesat.Net
         public const string DiscoveryAsk = "FITNEFESAT?";
         public const string DiscoveryReply = "FITNEFESAT!";
         // Aşamalar ya da görünüm değişince artar; farklı sürümler aynı odada oynayamaz.
-        public const int ProtocolVersion = 3;
+        public const int ProtocolVersion = 4;
     }
 
     // Kablodaki her ileti: tür + JSON gövde.

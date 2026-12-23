@@ -14,8 +14,9 @@
 - [x] Mobil arayüz, ilk sürüm: menü, lobi, rol kartı, gece eylemi, sabah sonuçları, tartışma sayacı, oylama, oyun sonu
 - [x] Windows deneme sürümü: telefon gibi dikey pencereler (`Araclar/deneme.bat`)
 - [ ] Yapımcının Windows'ta denemesi ve geri bildirimi
-- [x] `GORSEL_PROMPTLARI.md` 2. sürümündeki 63 PNG hazır. Dikey ana menü dahil 8 arka plan, 16 arayüz parçası, 35 simge ve 4 uygulama görseli `Gorseller/Arayuz/` altında.
-- [ ] Yeni arayüz görsellerini Unity'ye aktarıp dikey telefon ekranlarında deneme
+- [x] `GORSEL_PROMPTLARI.md` 2. sürümündeki 63 PNG Unity'ye bağlandı. Dikey ana menü dahil 8 arka plan, 16 arayüz parçası, 35 simge ve 4 uygulama görseli `Assets/FitneVeFesat/UI/Arayuz/` altında.
+- [x] 15 rolün dağıtımı, portreleri ve gece eylemleri güncellendi. Gece yalnızca yaşayan oyuncuların onayını bekliyor.
+- [x] Ana menü, Oyna ve Ayarlar ekranları ayrıldı. Windows'ta 9:16 ve 9:20 ekranlar ile 6 ve 15 kişilik yerel oyunlar denendi.
 - [x] Android derlemesi (APK)
 - [x] Telefonların birbirini bulması: Android çoklu yayın kilidi ve izni, alt ağ yayınıyla oda arama, Windows denemesinde keşifle katılma
 - [ ] Gerçek telefonlarda LAN denemesi (en az iki Android telefon; aynı Wi-Fi ve hotspot)
@@ -27,6 +28,6 @@
 - [x] Arayüz atlası: tezhipli düğmeler, rol kartı panosu, taraf rozeti, süre çubuğu, gece simgeleri, gece arka planı
 - [x] Arayüz cilası, ilk adım: roller ansiklopedisi, ekran geçişleri, düğme animasyonu, kasaba halkı ızgarası ve tematik ölüm efekti (`TASARIM.md` 12. bölüm)
 - [x] Telefon arayüzü: sabit eylem çubuğu, alt sekmeler, ortak oyuncu ızgarası, basılı tutunca açılan rol kartı, oyuncu notları, güvenli alan, geri tuşu, onay pencereleri (`TASARIM.md` 13. bölüm)
-- [ ] Arayüz cilası: özgün yazı tipi, sesler
+- [x] Başlıklarda El Messiri, aşama geçişlerinde isteğe bağlı ses ve titreşim
 - [x] Oyun döngüsü (yapımcının kararı: türün yerleşik döngüsü): ilk gün tanışma, gündüz yargılama (divan, savunma, hüküm, son sözler, idam), yeni süreler (`TASARIM.md` 5. bölüm)
 - [ ] Reklam entegrasyonu

@@ -310,7 +310,12 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 
 ## 13. Telefon arayüzü
 
-Türün mobil oyunları ve yüz yüze parti uygulamaları incelenerek telefonda tek elle oynanacak biçimde düzenlendi.
+**Ana menü ve oda arama**
+
+- Dikey menüde altı rol Boğaz kıyısında ateş başında oturur. Üstte oyun adı, altta kitap simgesiyle açılan Nasıl oynanır, Oyna ve dişli simgesiyle açılan Ayarlar bulunur. Menüde yazı alanı yoktur.
+- Oyuncu adını Oyna ekranında girer. Burada oda kurabilir, aynı ağdaki odaları görebilir veya IP adresiyle katılabilir. Yakındaki oda araması bu ekrandan çıkınca durur.
+- Ayarlar, desteklenen dili (Türkçe) gösterir. Aşama sesi, titreşim ve ekranın açık kalması tercihleri telefona kaydedilir.
+- Sabah ve günlükteki bildirimler olay türünün simgesiyle gösterilir. Özel bilgi ve simgesi yalnızca ilgili oyuncuya iletilir. Oyun sonu arka planı Kasaba, Kumpas, Yamyam veya beraberlik sonucuna göre belirlenir.
 
 **Ekran düzeni (oyun boyunca aynı)**
 - Üstte ince bilgi şeridi: aşamanın adı, kalan süre ve süre çubuğu.
@@ -322,7 +327,7 @@ Türün mobil oyunları ve yüz yüze parti uygulamaları incelenerek telefonda 
 **Oyuncu ızgarası**
 - Bütün aşamalarda seçim aynı biçimde yapılır: oyuncunun portresine dokunulur (gece hedefi, divan oyu, Kadı'nın zindan seçimi). Seçilen karo altın renkle belirir ve altına "seçimin" yazar; yeniden dokununca oy geri alınır.
 - Seçilemeyen oyuncular soluk görünür. Oylamada her karonun köşesinde aldığı oy sayısı yazar. Divandaki oyuncu kızıl çerçevelidir; ölüler sepya ve çapraz hançerle gösterilir.
-- 15 oyuncu 4 sütunda kaydırmadan sığar.
+- Altı oyuncu üç sütunda, daha kalabalık odalar dört sütunda gösterilir. Satırlar, yönergeden ve eylem çubuğundan kalan alana göre boyutlanır. Uzun metinler için sayfa kaydırılabilir.
 
 **Gizlilik (yüz yüze oyun için)**
 - Rol kartı kapalı durur; **basılı tutulduğu sürece** açılır, parmak kalkınca kapanır. Yanındakiler göremez. Oyunun ilk ekranı Rolüm sekmesidir.

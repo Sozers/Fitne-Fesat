@@ -2,22 +2,24 @@
 
 Rol portreleri ve mevcut arayüz atlası yapımcının özgün çizimleridir. Depoda PNG ve JPG dosyaları için Git LFS kullanılır (`.gitattributes`). Depoyu çekerken `git lfs` kurulu olmalıdır.
 
-Unity'nin kullandığı görseller `Assets/FitneVeFesat/` altındadır. Yeni arayüz paketi `Gorseller/Arayuz/` altında ayrı tutulur.
+Unity, [arayüz paketini](Assets/FitneVeFesat/UI/Arayuz/) ve 15 rol portresini doğrudan `Assets/FitneVeFesat/` altından yükler. **Fitne ve Fesat → Projeyi Hazırla** komutu `ArtLibrary.asset` bağlantılarını, uygulama simgelerini ve açılış ekranını günceller.
 
 ## Dikey ekran için arayüz paketi
 
-[`GORSEL_PROMPTLARI.md`](GORSEL_PROMPTLARI.md) belgesinin 2. sürümüne göre ImageGen ile 63 ayrı PNG üretildi. Üslup için mevcut ana menü, Ağa portresi ve atlas örnekleri kullanıldı. Oyundaki yazılar Unity'de eklenecek.
+[`GORSEL_PROMPTLARI.md`](GORSEL_PROMPTLARI.md) belgesinin 2. sürümüne göre ImageGen ile 63 ayrı PNG üretildi. Üslup için mevcut ana menü, Ağa portresi ve atlas örnekleri kullanıldı. Oyundaki yazılar Unity’de eklenir.
 
 | Klasör | Adet | İçerik |
 | --- | ---: | --- |
-| [ArkaPlanlar](Gorseller/Arayuz/ArkaPlanlar/) | 8 | Ana menü, gece, sabah, gündüz ve dört oyun sonu. Her biri 1024 × 1792 piksel. |
-| [Parcalar](Gorseller/Arayuz/Parcalar/) | 16 | Üç oyuncu plakası, üç taraf rozeti, kartın iki yüzü, dört yatay düğme, yuvarlak düğme, parşömen, sayaç halkası ve logo çerçevesi. |
-| [Simgeler](Gorseller/Arayuz/Simgeler/) | 35 | Oyun olayları, durumlar ve menü işlemleri için 1024 × 1024 piksel simgeler. Mevcut atlasın sekiz eşya simgesi ayrıca kullanılabilir. |
-| [Uygulama](Gorseller/Arayuz/Uygulama/) | 4 | Uygulama simgesi, Android için ön ve arka katmanlar ve dikey açılış ekranı. |
+| [ArkaPlanlar](Assets/FitneVeFesat/UI/Arayuz/ArkaPlanlar/) | 8 | Ana menü, gece, sabah, gündüz ve dört oyun sonu. Her biri 1024 × 1792 piksel. |
+| [Parcalar](Assets/FitneVeFesat/UI/Arayuz/Parcalar/) | 16 | Üç oyuncu plakası, üç taraf rozeti, kartın iki yüzü, dört yatay düğme, yuvarlak düğme, parşömen, sayaç halkası ve logo çerçevesi. |
+| [Simgeler](Assets/FitneVeFesat/UI/Arayuz/Simgeler/) | 35 | Oyun olayları, durumlar ve menü işlemleri için 1024 × 1024 piksel simgeler. Mevcut atlasın sekiz eşya simgesi ayrıca kullanılabilir. |
+| [Uygulama](Assets/FitneVeFesat/UI/Arayuz/Uygulama/) | 4 | Uygulama simgesi, Android için ön ve arka katmanlar ve dikey açılış ekranı. |
 
-[`bg_menu.png`](Gorseller/Arayuz/ArkaPlanlar/bg_menu.png) görselinde altı rol Boğaz kıyısında ateşin çevresinde oturur. Üstteki gece göğünde başlık ve menü için yer bırakıldı. Müneccim görsel listesinde yer almıyor.
+[`bg_menu.png`](Assets/FitneVeFesat/UI/Arayuz/ArkaPlanlar/bg_menu.png) görselinde altı rol Boğaz kıyısında ateşin çevresinde oturur. Uzun ekranlarda gökyüzü genişler. Gece, sabah, gündüz ve dört farklı oyun sonu kendi arka planlarıyla gösterilir.
 
-Arayüz parçaları, simgeler ve Android ön planı şeffaf zeminlidir. `ui_card_front.png` içindeki kemerli pencere rol portresini, `ui_timer_ring.png` içindeki açıklık süreyi göstermek için şeffaf bırakıldı. Paket henüz Unity'ye aktarılmadı.
+`Editor/MobileArt.cs` geniş düğmelerle plakaların şeffaf kenarlarını sprite alanından çıkarır ve dokuz dilimli kenarları tanımlar. Simge kaynakları 1024 × 1024 piksel olarak korunur. Unity bu simgeleri en fazla 256 piksel olarak içe aktarır. Kartın ön yüzündeki kemerli pencere, rol portresini gösterir. Kart kapalıyken yalnız arka yüz görünür.
+
+Başlıklarda [El Messiri Bold](https://github.com/googlefonts/El-Messiri/tree/553b98d8e374318694b50862849af666268fd278) kullanılır. [SIL Open Font License dosyası](Assets/FitneVeFesat/YaziTipleri/ElMessiri/OFL.txt) yazı tipiyle birlikte saklanır.
 
 ## Rol portreleri
 
@@ -36,21 +38,11 @@ Dosya adları rolün koddaki kimliğidir (Türkçe karakter yok, numara yok). Ma
 `Assets/FitneVeFesat/UI/`
 - `FitneFesat_UI_Atlas.png` + `.json`: 2048 × 2048 RGBA atlas, 15 sprite (çerçeveler, düğmeler, pano, rozet, ilerleme çubuğu, 8 eşya simgesi).
 - `Individual/`: aynı 15 sprite ayrı, şeffaf PNG olarak. Atlas ya da ayrı dosyalar kullanılır; ikisi birden gerekmez, kullanılmayan kopya build'den önce kaldırılabilir.
-- `main_menu_background.png`: ana menü arka planı (1672 × 941).
+- `main_menu_background.png` önceki yatay menü için hazırlanmış 1672 × 941 piksel referans çizimidir.
 - `Kaynak/Gizli_Meclis.png`: ana menü sahnesinin işlenmemiş hali (1672 × 941).
 - `Kaynak/Tezhip_Ikon_Seti.png`: 6 simgelik tek sayfa (ateş, hilal ve yıldız, mektup, hançer, tezhip halkası, kapı); beyaz zeminli, henüz kesilip şeffaflaştırılmadı.
 
-Oyunda kullanım (atlastan, "Projeyi Hazırla" komutu dilimler ve kenar dilimlerini tanımlar):
-- `ui_button_wide`: bütün düğmeler ve yazı kutuları; 9 dilimli (kenar 100/90 px), seçili, onay ve tehlikeli işlem için tonlanır.
-- `ui_panel_vertical`: rol kartı ve günlük panosu; 9 dilimli (kenar 80/215 px).
-- `ui_progress_frame`: başlıktaki kalan süre çubuğu; 9 dilimli (yan kenarlar 80 px).
-- `ui_title_banner`: menü başlığı, oda adı, "Sabah oldu", "Yüz yüze tartışın!", oyun sonucu.
-- `ui_badge_shield`: rol kartında taraf rozeti.
-- Simgeler: gece ekranında rolün eylemi (terazi: Ağa, Kadı; belge: Subaşı, Müfteri; hançer: saldıran roller; ilaç: Hekim; dürbün: Gözcü; def: Çengi, Maskara; sepet: Ahali, Derviş), zindan sorgusunda anahtar, infazda terazi.
-- `ui_main_menu_frame` ve `ui_button_circle` henüz kullanılmıyor (çerçeve yatay).
-- Gece, menü ve lobi arka planı: `main_menu_background` koyulaştırılarak.
-
-`Assets/FitneVeFesat/Editor/FitneFesatAtlasImporter.cs`: Unity'de **Tools → Fitne ve Fesat → Import UI Atlas** komutu atlası JSON'a göre 15 sprite'a böler. 2D Sprite paketi gerekir. "Projeyi Hazırla" bu betiği çağırır, ardından 9-slice kenarlarını ve mobil sıkıştırmayı ekler (Unity 6000.6'da denendi). Düğme durumları ayrı sprite değil, renk tonuyla yapılır.
+**Projeyi Hazırla** komutu atlası JSON’a göre 15 parçaya böler. Oyunda atlasın başlık şeridi, süre çubuğu ve sekiz gece simgesi kullanılır. Terazi Ağa ile Kadı’yı, belge Subaşı ile Müfteri’yi, hançer saldırganları, ilaç Hekim’i, dürbün Gözcü’yü, def Çengi ile Maskara’yı, sepet Ahali ile Derviş’i temsil eder. Zindan sorgusunda anahtar gösterilir. Düğmeler ve taraf rozetleri dikey ekran paketinden gelir.
 
 ## Portrelerle ilgili notlar
 
