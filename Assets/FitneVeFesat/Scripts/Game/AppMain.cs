@@ -61,7 +61,6 @@ namespace FitneFesat.Game
         string roomsKey;
         float nextRoomsCheck;
         Page builtPage = (Page)(-1);
-        int dayAnswerSelected = -1;
 
         // Geçişler: sayfa ya da aşama değişince ekran kararır, yeni ekran aydınlanarak gelir.
         Image curtain;
@@ -102,11 +101,14 @@ namespace FitneFesat.Game
                 Ui.ProgressSprite = art.progressFrame;
                 Ui.BadgeSprite = art.badgeShield;
                 Ui.BannerSprite = art.titleBanner;
+                Ui.TitleFont = art.titleFont;
+                Ui.BodyFont = art.bodyFont;
             }
             Application.targetFrameRate = 30;
             Application.runInBackground = true;
             UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
             playerName = PlayerPrefs.GetString(PrefName, "");
+            Sfx.Init(gameObject);
             BuildCanvas();
         }
 
@@ -182,6 +184,10 @@ namespace FitneFesat.Game
             }
 
             UpdateTimer();
+
+            // Android'de geri tuşu Esc olarak gelir.
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !transitioning) HandleBack();
         }
 
         // Ekranın kimliği: sayfa ve oyundaysa tur ile aşama. Değişince geçiş yapılır;
@@ -250,7 +256,7 @@ namespace FitneFesat.Game
                 host = new HostSession();
                 if (fast)
                 {
-                    host.Balance.FirstDaySeconds = 2f;
+                    host.Balance.FirstDaySeconds = 9f;   // Ekran görüntüsü sırası (rol kartı, roller, not) için yeterli süre.
                     host.Balance.NightSeconds = 3f;
                     host.Balance.MorningSeconds = 1f;
                     host.Balance.DiscussionSeconds = 2f;
@@ -317,6 +323,9 @@ namespace FitneFesat.Game
             lobby = null;
             view = null;
             isHost = false;
+            notes.Clear();
+            renderedPhase = "";
+            tab = Tab.Kasaba;
             finder.Start();
             ShowMenu(why);
         }
@@ -335,6 +344,9 @@ namespace FitneFesat.Game
                         lobby = JsonUtility.FromJson<LobbyView>(p.body);
                         view = null;
                         knownDead.Clear();
+                        notes.Clear();
+                        renderedPhase = "";
+                        tab = Tab.Kasaba;
                         page = Page.Lobby;
                         dirty = true;
                         if (autoPlay && isHost && !autoStarted && lobby.players.Count >= autoStartCount)
@@ -352,8 +364,10 @@ namespace FitneFesat.Game
                         viewAt = Time.realtimeSinceStartup;
                         if (view == null || view.phase != v.phase || view.round != v.round)
                         {
-                            dayAnswerSelected = -1;
                             Buzz(v.phase);
+                            // Aşama sesleri yalnız oda sahibinin telefonunda (anlatıcı gibi).
+                            var cue = Sfx.CueFor(v.phase, v.round);
+                            if (isHost && cue.HasValue) Sfx.Play(cue.Value);
                         }
                         view = v;
                         LogPhase();
@@ -424,15 +438,8 @@ namespace FitneFesat.Game
                         case PromptModes.Target: if (v.options.Count > 0) Send(Commands.NightTarget, Pick(v.options)); break;
                         case PromptModes.Claim: Send(Commands.Claim, autoRng.Next(v.choices2.Count)); break;
                         case PromptModes.Execute: Send(Commands.Execute, autoRng.Next(2)); break;
-                        case PromptModes.Muneccim:
-                            Send(Commands.Muneccim, Pick(v.options), autoRng.Next(v.choices2.Count));
-                            break;
                     }
                     Send(Commands.Confirm);
-                }
-                else if (!v.alive && v.promptMode == PromptModes.Answer && !v.confirmed && v.options.Count > 0)
-                {
-                    Send(Commands.Answer, Pick(v.options), autoRng.Next(2));
                 }
                 return;
             }
@@ -479,27 +486,44 @@ namespace FitneFesat.Game
             if (page == Page.Game && view != null && !roleShotTaken)
             {
                 roleShotTaken = true;
-                ShowRoleCard();
-                Invoke(nameof(TakeRoleShot), 0.5f);
+                StartCoroutine(ShotSequence());
             }
         }
 
-        void TakeRoleShot()
+        // Bir kez: açık ve kapalı rol kartı, Roller sekmesi, not penceresi.
+        System.Collections.IEnumerator ShotSequence()
         {
-            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shotDir, $"{playerName}_{shotIndex++:00}_Rol_karti.png"));
-            Invoke(nameof(OpenCodexForShot), 0.3f);
+            tab = Tab.Rolum;
+            revealForShot = true;
+            Render();
+            yield return Snap("Rol_karti");
+            revealForShot = false;
+            Render();
+            yield return Snap("Rol_kapali");
+            tab = Tab.Roller;
+            Render();
+            yield return Snap("Roller");
+            tab = Tab.Kasaba;
+            var other = view?.players.FirstOrDefault(p => !p.you);
+            if (other != null) notes[other.id] = "Şüpheli";
+            Render();
+            if (other != null)
+            {
+                OpenNotes(other.id);
+                yield return Snap("Not");
+            }
+            Ui.Clear(overlayRoot);
+            dirty = true;
         }
 
-        void OpenCodexForShot()
+        // Kare bitince o anki ekranı kaydeder; ardından ekran değişse de kayıt doğru kalır.
+        System.Collections.IEnumerator Snap(string label)
         {
-            ShowRoleCodex();
-            Invoke(nameof(TakeCodexShot), 0.6f);
-        }
-
-        void TakeCodexShot()
-        {
-            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shotDir, $"{playerName}_{shotIndex++:00}_Roller.png"));
-            Invoke(nameof(CloseOverlay), 0.3f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return new WaitForEndOfFrame();
+            var tex = ScreenCapture.CaptureScreenshotAsTexture();
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(shotDir, $"{playerName}_{shotIndex++:00}_{label}.png"), tex.EncodeToPNG());
+            Destroy(tex);
         }
 
         void CloseOverlay()
@@ -553,10 +577,14 @@ namespace FitneFesat.Game
             sceneShade = Ui.Panel(root, new Color(0.05f, 0.07f, 0.15f, 0.8f), "SahneOrtusu");
             Ui.Fill(sceneShade.rectTransform);
 
+            // Sayfa ve pencereler telefonun güvenli alanında durur (çentik, kamera deliği, ev çubuğu dışında);
+            // arka plan bütün ekranı kaplar.
             pageRoot = Ui.Rect("Sayfa", root);
             Ui.Fill(pageRoot);
+            pageRoot.gameObject.AddComponent<SafeArea>();
             overlayRoot = Ui.Rect("Ustkatman", root);
             Ui.Fill(overlayRoot);
+            overlayRoot.gameObject.AddComponent<SafeArea>();
 
             // Geçiş perdesi her şeyin üstündedir; açıkken dokunuşları da tutar.
             curtain = Ui.Panel(root, new Color(Ui.Gece.r, Ui.Gece.g, Ui.Gece.b, 0f), "Perde");
@@ -677,6 +705,9 @@ namespace FitneFesat.Game
             Ui.Button(col, "Adrese bağlan", () => JoinRoom(addressInput.text, NetConfig.TcpPort), Ui.Look.Normal, 46, 130);
 
             menuMessage = Ui.Label(col, message, 42, new Color32(0xFF, 0xB4, 0xA8, 0xFF), TextAnchor.MiddleCenter);
+            Ui.Space(col, 20);
+            SoundToggle(col, "Anlatıcı sesleri");
+            Ui.Label(col, "Oda kurarsan aşama sesleri (gece gongu, sabah çanı, divan davulu) senin telefonundan çalar.", 30, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
         }
 
         void RefreshRooms()
@@ -704,95 +735,203 @@ namespace FitneFesat.Game
         void BuildBodyPage()
         {
             SetBackdrop(true, 0.3f, Ui.Gece);
-            bodyScroll = Ui.Scroll(pageRoot, out body, 24, 48);
-            Ui.Fill((RectTransform)bodyScroll.transform);
+            BuildFrame(false, false);
         }
 
+        // Lobi: oyuncular, roller; "Oyunu başlat" ve "Odadan çık" altta sabit.
         void RenderLobby()
         {
             if (lobby == null) return;
             Ui.Clear(body);
-            Ui.Space(body, 30);
-            Banner(body, lobby.room, 70, 260);
+            Ui.Space(body, 20);
+            Banner(body, lobby.room, 70, 240);
             if (isHost)
-                Ui.Label(body, $"Oda adresi: <b>{lobby.hostAddress}</b>\nArkadaşların aynı Wi-Fi ağında odayı listede görür ya da bu adresi yazar.", 38, Ui.Krem, TextAnchor.MiddleCenter);
-            Ui.Space(body, 10);
+                Ui.Label(body, $"Oda adresi: <b>{lobby.hostAddress}</b>\nArkadaşların aynı Wi-Fi ağında odayı listede görür ya da bu adresi yazar.", 36, Ui.Krem, TextAnchor.MiddleCenter);
 
             int count = lobby.players.Count;
-            Ui.Label(body, $"Oyuncular ({count}/{lobby.maxPlayers})", 48, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
-            foreach (var p in lobby.players)
-            {
-                string line = p.name + (p.isHost ? "  <color=#9E2B25>(oda sahibi)</color>" : "") + (p.name == playerName ? "  <i>(sen)</i>" : "");
-                Ui.Button(body, line, null, p.name == playerName ? Ui.Look.Primary : Ui.Look.Normal, 46, 120);
-            }
-            Ui.Space(body, 20);
-            Ui.Label(body, "Roller", 48, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
-            Ui.Button(body, "Bütün rolleri tanı", ShowRoleCodex, Ui.Look.Normal, 44, 130);
-            Ui.Space(body, 20);
+            Ui.Label(body, $"Oyuncular: {count}  <size=32>(en az {lobby.minPlayers}, en çok {lobby.maxPlayers})</size>", 46, Ui.Altin, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var items = lobby.players.Select(p => (p.name + (p.isHost ? "  <size=28><color=#9E2B25>oda sahibi</color></size>" : ""),
+                (Action)(() => { }), p.name == playerName ? Ui.Look.Primary : Ui.Look.Normal)).ToList();
+            ButtonRows(body, items, 2, 116, 40);
 
+            Ui.Button(body, "Bütün rolleri tanı", ShowRoleCodex, Ui.Look.Normal, 42, 126);
+            if (!isHost) Ui.Label(body, "Oda sahibinin oyunu başlatması bekleniyor…", 40, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
+
+            string msg = !string.IsNullOrEmpty(message) ? message : lobby.message;
+            if (!string.IsNullOrEmpty(msg)) Ui.Label(body, msg, 38, new Color32(0xFF, 0xB4, 0xA8, 0xFF), TextAnchor.MiddleCenter);
+
+            ActionButton(isHost ? "Odayı kapat" : "Odadan çık", () => Confirm(isHost ? "Odayı kapat?" : "Odadan çık?",
+                isHost ? "Odadaki herkesin bağlantısı kopar." : "İstersen yeniden katılabilirsin.", "Evet", () => Leave(), art != null ? art.tezhipKapi : null), Ui.Look.Danger);
+            if (isHost) SoundToggle(body, "Anlatıcı sesleri");
             if (isHost)
             {
                 bool ok = count >= lobby.minPlayers && count <= lobby.maxPlayers;
-                Ui.Button(body, ok ? "Oyunu başlat" : $"En az {lobby.minPlayers} oyuncu gerekli", () => Send(Commands.Start),
-                    ok ? Ui.Look.Confirm : Ui.Look.Muted, 54, 170, ok);
+                ActionButton(ok ? "Oyunu başlat" : $"{lobby.minPlayers - count} kişi daha", () => Send(Commands.Start), ok ? Ui.Look.Confirm : Ui.Look.Muted, ok);
             }
-            else
-            {
-                Ui.Label(body, "Oda sahibinin oyunu başlatması bekleniyor…", 42, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
-            }
-
-            string msg = !string.IsNullOrEmpty(message) ? message : lobby.message;
-            if (!string.IsNullOrEmpty(msg)) Ui.Label(body, msg, 40, new Color32(0xFF, 0xB4, 0xA8, 0xFF), TextAnchor.MiddleCenter);
-
-            Ui.Space(body, 40);
-            Ui.Button(body, isHost ? "Odayı kapat" : "Odadan çık", () => Leave(), Ui.Look.Danger, 44, 130);
+            FlushActions();
         }
 
-        // ------------------------------------------------------------ Oyun
+        // ------------------------------------------------------------ Oyun ekranının iskeleti
+        //
+        // Telefona göre düzen (TASARIM.md 13. bölüm):
+        //   üstte ince bilgi şeridi (aşama, süre, süre çubuğu),
+        //   ortada kaydırılan içerik (yönerge ve oyuncu ızgarası),
+        //   altta başparmağın eriştiği sabit eylem çubuğu ve sekmeler (Kasaba, Rolüm, Günlük, Roller).
 
-        const float HeaderHeight = 340f;
+        enum Tab { Kasaba, Rolum, Gunluk, Roller }
+
+        const float TopHeight = 190f;
+        const float TabHeight = 150f;
+        const float ActionHeight = 176f;
+
+        Tab tab = Tab.Kasaba;
+        RectTransform actionBar;
+        RectTransform tabBar;
+        bool frameHasTop;
+        bool frameHasTabs;
+        bool revealForShot;
+        readonly List<(string label, Action act, Ui.Look look, bool enabled)> actions = new List<(string, Action, Ui.Look, bool)>();
+
+        // Oyuncuların kendi notları (yalnız bu telefonda; oyun bitince silinir).
+        readonly Dictionary<int, string> notes = new Dictionary<int, string>();
+
+        void BuildFrame(bool withTop, bool withTabs)
+        {
+            frameHasTop = withTop;
+            frameHasTabs = withTabs;
+
+            if (withTop)
+            {
+                var header = Ui.Panel(pageRoot, new Color(0, 0, 0, 0.35f), "Baslik");
+                var hrt = header.rectTransform;
+                hrt.anchorMin = new Vector2(0, 1);
+                hrt.anchorMax = new Vector2(1, 1);
+                hrt.pivot = new Vector2(0.5f, 1);
+                hrt.sizeDelta = new Vector2(0, TopHeight);
+                hrt.anchoredPosition = Vector2.zero;
+
+                phaseText = Ui.Label(header.transform, "", 52, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
+                Place(phaseText.rectTransform, 36, 8, 300, 116);
+                phaseText.resizeTextForBestFit = true;
+                phaseText.resizeTextMinSize = 28;
+                phaseText.resizeTextMaxSize = 52;
+                phaseText.verticalOverflow = VerticalWrapMode.Truncate;
+
+                timerText = Ui.Label(header.transform, "", 76, Ui.Krem, TextAnchor.MiddleRight, FontStyle.Bold);
+                Place(timerText.rectTransform, 760, 8, 36, 116);
+
+                var frame = Ui.Panel(header.transform, Ui.Krem, "SureCercevesi");
+                if (Ui.ProgressSprite != null)
+                {
+                    Ui.Skin(frame, Ui.ProgressSprite, 52);
+                    frame.color = Color.white;
+                }
+                Place(frame.rectTransform, 36, 126, 36, 52);
+                timerFrame = frame.gameObject;
+                var inner = Ui.Rect("SureIc", frame.transform);
+                Ui.Fill(inner, 38, 11, 38, 11);
+                var fill = Ui.Panel(inner, new Color(0.62f, 0.17f, 0.15f, 0.8f), "SureDolgu");
+                timerFill = fill.rectTransform;
+                timerFill.anchorMin = Vector2.zero;
+                timerFill.anchorMax = Vector2.one;
+                timerFill.offsetMin = Vector2.zero;
+                timerFill.offsetMax = Vector2.zero;
+            }
+
+            bodyScroll = Ui.Scroll(pageRoot, out body, 26, 40);
+
+            actionBar = Ui.Rect("EylemCubugu", pageRoot);
+            var abg = actionBar.gameObject.AddComponent<Image>();
+            abg.color = new Color(0, 0, 0, 0.28f);
+            var layout = actionBar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 20;
+            layout.padding = new RectOffset(32, 32, 18, 18);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
+
+            if (withTabs)
+            {
+                tabBar = Ui.Rect("Sekmeler", pageRoot);
+                var tbg = tabBar.gameObject.AddComponent<Image>();
+                tbg.color = new Color(0.03f, 0.04f, 0.09f, 0.92f);
+                var tl = tabBar.gameObject.AddComponent<HorizontalLayoutGroup>();
+                tl.spacing = 12;
+                tl.padding = new RectOffset(18, 18, 16, 16);
+                tl.childControlWidth = true;
+                tl.childControlHeight = true;
+                tl.childForceExpandWidth = true;
+                tl.childForceExpandHeight = true;
+                var trt = tabBar;
+                trt.anchorMin = new Vector2(0, 0);
+                trt.anchorMax = new Vector2(1, 0);
+                trt.pivot = new Vector2(0.5f, 0);
+                trt.sizeDelta = new Vector2(0, TabHeight);
+                trt.anchoredPosition = Vector2.zero;
+            }
+            else tabBar = null;
+        }
+
+        // Eylem çubuğuna düğme ekler; RenderGame/RenderLobby sonunda FlushActions ile çizilir.
+        void ActionButton(string label, Action act, Ui.Look look, bool enabled = true)
+        {
+            actions.Add((label, act, look, enabled));
+        }
+
+        void FlushActions()
+        {
+            Ui.Clear(actionBar);
+            bool any = actions.Count > 0;
+            actionBar.gameObject.SetActive(any);
+            foreach (var a in actions)
+            {
+                var act = a.act;
+                Ui.Button(actionBar, a.label, act == null ? null : new UnityEngine.Events.UnityAction(act), a.look, actions.Count > 2 ? 38 : 46, ActionHeight - 36, a.enabled);
+            }
+            actions.Clear();
+
+            float bottom = frameHasTabs ? TabHeight : 0f;
+            actionBar.anchorMin = new Vector2(0, 0);
+            actionBar.anchorMax = new Vector2(1, 0);
+            actionBar.pivot = new Vector2(0.5f, 0);
+            actionBar.sizeDelta = new Vector2(0, ActionHeight);
+            actionBar.anchoredPosition = new Vector2(0, bottom);
+            Ui.Fill((RectTransform)bodyScroll.transform, 0, frameHasTop ? TopHeight : 0f, 0, bottom + (any ? ActionHeight : 0f));
+        }
+
+        void BuildTabs()
+        {
+            if (tabBar == null) return;
+            Ui.Clear(tabBar);
+            // Sekme: üstte simge, altta kısa ad.
+            void TabButton(string label, Tab t, Sprite icon)
+            {
+                var b = Ui.Button(tabBar, label, () => { if (tab != t) { tab = t; dirty = true; } }, tab == t ? Ui.Look.Selected : Ui.Look.Normal, 30, TabHeight - 32);
+                if (icon == null) return;
+                var trt = Ui.ButtonText(b).rectTransform;
+                trt.anchorMin = new Vector2(0, 0.04f);
+                trt.anchorMax = new Vector2(1, 0.42f);
+                trt.offsetMin = new Vector2(10, 0);
+                trt.offsetMax = new Vector2(-10, 0);
+                var ic = Ui.Panel(b.transform, Color.white, "Simge");
+                ic.sprite = icon;
+                ic.preserveAspect = true;
+                ic.raycastTarget = false;
+                var irt = ic.rectTransform;
+                irt.anchorMin = new Vector2(0.2f, 0.42f);
+                irt.anchorMax = new Vector2(0.8f, 0.94f);
+                irt.offsetMin = irt.offsetMax = Vector2.zero;
+            }
+            TabButton("Kasaba", Tab.Kasaba, art != null ? art.tezhipAtes : null);
+            TabButton("Rolüm", Tab.Rolum, art != null ? art.iconKeys : null);
+            TabButton("Günlük", Tab.Gunluk, art != null ? art.tezhipMektup : null);
+            TabButton("Roller", Tab.Roller, art != null ? art.tezhipHalka : null);
+        }
 
         void BuildGamePage()
         {
-            var header = Ui.Panel(pageRoot, new Color(0, 0, 0, 0.35f), "Baslik");
-            var hrt = header.rectTransform;
-            hrt.anchorMin = new Vector2(0, 1);
-            hrt.anchorMax = new Vector2(1, 1);
-            hrt.pivot = new Vector2(0.5f, 1);
-            hrt.sizeDelta = new Vector2(0, HeaderHeight);
-            hrt.anchoredPosition = Vector2.zero;
-
-            phaseText = Ui.Label(header.transform, "", 58, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
-            Place(phaseText.rectTransform, 40, 10, 330, 130);
-
-            timerText = Ui.Label(header.transform, "", 80, Ui.Krem, TextAnchor.MiddleRight, FontStyle.Bold);
-            Place(timerText.rectTransform, 750, 10, 40, 130);
-
-            // Kalan süre çubuğu: atlas çerçevesi, içinde azalan dolgu.
-            var frame = Ui.Panel(header.transform, Ui.Krem, "SureCercevesi");
-            if (Ui.ProgressSprite != null)
-            {
-                Ui.Skin(frame, Ui.ProgressSprite, 64);
-                frame.color = Color.white;
-            }
-            Place(frame.rectTransform, 40, 140, 40, 64);
-            timerFrame = frame.gameObject;
-            var inner = Ui.Rect("SureIc", frame.transform);
-            Ui.Fill(inner, 46, 13, 46, 13);
-            var fill = Ui.Panel(inner, new Color(0.62f, 0.17f, 0.15f, 0.8f), "SureDolgu");
-            timerFill = fill.rectTransform;
-            timerFill.anchorMin = Vector2.zero;
-            timerFill.anchorMax = Vector2.one;
-            timerFill.offsetMin = Vector2.zero;
-            timerFill.offsetMax = Vector2.zero;
-
-            var buttons = Ui.Row(header.transform, 24, 110);
-            Place(buttons, 40, 216, 40, 110);
-            Ui.Button(buttons, "Rolüm", ShowRoleCard, Ui.Look.Primary, 44, 110);
-            Ui.Button(buttons, "Günlük", ShowLog, Ui.Look.Normal, 44, 110);
-
-            bodyScroll = Ui.Scroll(pageRoot, out body, 24, 48);
-            Ui.Fill((RectTransform)bodyScroll.transform, 0, HeaderHeight, 0, 0);
+            BuildFrame(true, true);
         }
 
         // Üst kenara göre konum: soldan, üstten, sağdan boşluk ve yükseklik.
@@ -828,9 +967,37 @@ namespace FitneFesat.Game
 #endif
         }
 
+        // Android geri tuşu (Windows'ta Esc): önce açık pencere kapanır, sonra Kasaba sekmesine dönülür,
+        // oyunda ya da lobideyse çıkış onayı sorulur, menüde uygulama kapanır.
+        void HandleBack()
+        {
+            if (overlayRoot.childCount > 0)
+            {
+                Ui.Clear(overlayRoot);
+                return;
+            }
+            if (page == Page.Game && tab != Tab.Kasaba)
+            {
+                tab = Tab.Kasaba;
+                dirty = true;
+                return;
+            }
+            if (page == Page.Game || page == Page.Lobby)
+            {
+                Confirm(page == Page.Lobby && isHost ? "Odayı kapat?" : "Oyundan çık?",
+                    isHost ? "Oda sahibisin; çıkarsan oyun herkes için biter." : "Aynı adla yeniden katılabilirsin.",
+                    "Çık", () => Leave(), art != null ? art.tezhipKapi : null);
+                return;
+            }
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Application.Quit();
+#endif
+        }
+
         bool Night => view != null && view.phase == (int)Phase.Night;
         bool Day => view != null && view.phase != (int)Phase.Night && view.phase != (int)Phase.GameOver;
         Color TextColor => Day ? Ui.Murekkep : Ui.Krem;
+        Color SoftColor => Day ? new Color(0.36f, 0.3f, 0.24f) : new Color(0.8f, 0.76f, 0.66f);
         Color AccentColor => Day ? Ui.Kirmizi : Ui.Altin;
 
         string NameOf(int id)
@@ -842,9 +1009,12 @@ namespace FitneFesat.Game
         void RenderGame()
         {
             if (view == null) return;
-            // Aşama değişince sayfa başa döner; aynı aşamada kaydırma yeri korunur.
+            // Aşama değişince Kasaba sekmesine dönülür ve sayfa başa kayar; aynı aşamada kaydırma yeri korunur.
+            // Oyunun ilk ekranında oyuncu rolünü görsün diye Rolüm sekmesi açılır.
             string phaseKey = $"{view.round}-{view.phase}";
-            float scroll = bodyScroll != null && phaseKey == renderedPhase ? bodyScroll.verticalNormalizedPosition : 1f;
+            bool newPhase = phaseKey != renderedPhase;
+            if (newPhase) tab = renderedPhase == "" && view.round == 1 && !view.over ? Tab.Rolum : Tab.Kasaba;
+            float scroll = bodyScroll != null && !newPhase ? bodyScroll.verticalNormalizedPosition : 1f;
             renderedPhase = phaseKey;
 
             if (Day) SetBackdrop(false, 0f, Ui.Parsomen);
@@ -854,8 +1024,28 @@ namespace FitneFesat.Game
             timerText.color = TextColor;
 
             Ui.Clear(body);
+            BuildTabs();
+
+            switch (tab)
+            {
+                case Tab.Rolum: RenderRoleTab(); break;
+                case Tab.Gunluk: RenderLogTab(); break;
+                case Tab.Roller: BuildCodex(body, TextColor); break;
+                default: RenderPhase(); break;
+            }
+
+            if (!string.IsNullOrEmpty(message))
+                Ui.Label(body, message, 38, Ui.Kirmizi, TextAnchor.MiddleCenter);
+
+            FlushActions();
+            Canvas.ForceUpdateCanvases();
+            if (bodyScroll != null) bodyScroll.verticalNormalizedPosition = scroll;
+        }
+
+        void RenderPhase()
+        {
             if (!view.alive && !view.over)
-                Ui.Label(body, "Öldün. Oyunu izliyorsun; tartışmada konuşma.", 38, Day ? Ui.Kirmizi : new Color32(0xFF, 0xB4, 0xA8, 0xFF), TextAnchor.MiddleCenter, FontStyle.Italic);
+                Ui.Label(body, "Öldün. Oyunu izliyorsun; tartışmada konuşma.", 36, Day ? Ui.Kirmizi : new Color32(0xFF, 0xB4, 0xA8, 0xFF), TextAnchor.MiddleCenter, FontStyle.Italic);
 
             switch ((Phase)view.phase)
             {
@@ -869,59 +1059,63 @@ namespace FitneFesat.Game
                 case Phase.Execution: RenderExecution(); break;
                 default: RenderGameOver(); break;
             }
-
-            if (!string.IsNullOrEmpty(message))
-                Ui.Label(body, message, 38, Ui.Kirmizi, TextAnchor.MiddleCenter);
-
-            Canvas.ForceUpdateCanvases();
-            if (bodyScroll != null) bodyScroll.verticalNormalizedPosition = scroll;
         }
 
-        Button PlayerButton(Transform parent, int id, string extra, bool selected, Action onClick, bool interactable = true)
+        // Ekranın yönergesi: ne yapılacağını söyleyen tek, büyük cümle.
+        void Hint(string text, int size = 44)
         {
-            string label = NameOf(id) + (string.IsNullOrEmpty(extra) ? "" : $"  <size=34>{extra}</size>");
-            return Ui.Button(parent, label, onClick == null ? null : new UnityEngine.Events.UnityAction(onClick),
-                selected ? Ui.Look.Selected : Ui.Look.Normal, 46, 130, interactable);
+            Ui.Label(body, text, size, AccentColor, TextAnchor.MiddleCenter, FontStyle.Bold);
         }
+
+        void Note(string text, int size = 34)
+        {
+            Ui.Label(body, text, size, SoftColor, TextAnchor.MiddleCenter, FontStyle.Italic);
+        }
+
+        // Parşömen çerçeveli kutu; içeriği yüksekliğine göre büyür.
+        RectTransform Box(Transform parent)
+        {
+            var img = Ui.Panel(parent, Ui.Krem, "Kutu");
+            if (Ui.ButtonSprite != null) { Ui.Skin(img, Ui.ButtonSprite, 150); img.color = Color.white; }
+            var l = img.gameObject.AddComponent<VerticalLayoutGroup>();
+            l.padding = new RectOffset(70, 70, 44, 44);
+            l.spacing = 12;
+            l.childControlWidth = true;
+            l.childControlHeight = true;
+            l.childForceExpandWidth = true;
+            l.childForceExpandHeight = false;
+            return img.rectTransform;
+        }
+
+        // Ekranda yan yana düğmeler (seçenekler); her satırda en çok `columns` düğme.
+        void ButtonRows(Transform parent, IList<(string label, Action act, Ui.Look look)> items, int columns, float height = 120, int size = 40)
+        {
+            for (int i = 0; i < items.Count; i += columns)
+            {
+                var row = Ui.Row(parent, 16, height);
+                for (int k = 0; k < columns; k++)
+                {
+                    if (i + k < items.Count)
+                    {
+                        var it = items[i + k];
+                        Ui.Button(row, it.label, () => it.act(), it.look, size, height);
+                    }
+                    else Ui.Rect("Bos", row).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------ Aşamalar
 
         void RenderNight()
         {
             if (!view.alive)
             {
-                if (view.promptMode == PromptModes.Answer)
-                {
-                    Ui.Label(body, view.promptText, 46, Ui.Krem);
-                    bool verdict = view.choices2.Count > 0;
-                    foreach (int id in view.options)
-                    {
-                        int target = id;
-                        PlayerButton(body, id, "", view.selected == id, () =>
-                        {
-                            dayAnswerSelected = target;
-                            Send(Commands.Answer, target, verdict ? Math.Max(0, view.selected2) : -1);
-                        });
-                    }
-                    if (verdict)
-                    {
-                        var row = Ui.Row(body, 20, 130);
-                        for (int i = 0; i < view.choices2.Count; i++)
-                        {
-                            int choice = i;
-                            int chosen = view.selected >= 0 ? view.selected : dayAnswerSelected;
-                            Ui.Button(row, view.choices2[i], () => { if (chosen >= 0) Send(Commands.Answer, chosen, choice); },
-                                view.selected2 == i ? Ui.Look.Selected : Ui.Look.Normal, 44, 130);
-                        }
-                    }
-                    if (view.confirmed) Ui.Label(body, "Yanıtın iletildi. Gece bitene kadar değiştirebilirsin.", 38, Ui.Altin, TextAnchor.MiddleCenter, FontStyle.Italic);
-                }
-                else
-                {
-                    Ui.Label(body, "Gece sürüyor. Yaşayanlar seçimlerini yapıyor…", 44, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
-                }
+                Hint("Gece sürüyor");
+                Note("Yaşayanlar seçimlerini yapıyor.");
+                PlayerGrid(body, null, -1, null);
                 return;
             }
-
-            Ui.Label(body, "Gece çöktü. Kimse konuşmasın; herkes telefonuna baksın.", 36, Ui.Altin, TextAnchor.MiddleCenter, FontStyle.Italic);
 
             Sprite icon = null;
             if (art != null)
@@ -930,77 +1124,198 @@ namespace FitneFesat.Game
                 else if (view.promptMode == PromptModes.Execute) icon = art.iconScale;
                 else if (view.myRole >= 0) icon = art.Icon((Role)view.myRole);
             }
-            Icon(body, icon, 180);
-            Ui.Label(body, view.promptText, 46, Ui.Krem, TextAnchor.MiddleCenter);
+            Icon(body, icon, 130);
+
+            // promptText ilk satırı soru, kalanı ek bilgidir (Kumpas'ın seçimleri gibi).
+            string prompt = view.promptText ?? "";
+            int br = prompt.IndexOf('\n');
+            Hint(br > 0 ? prompt.Substring(0, br) : prompt, 42);
+            if (br > 0) Note(prompt.Substring(br + 1), 32);
 
             switch (view.promptMode)
             {
                 case PromptModes.Target:
-                    foreach (int id in view.options)
-                    {
-                        int target = id;
-                        var e = view.players.First(p => p.id == id);
-                        string extra = e.teammate ? $"<color=#9E2B25>[{e.role}]</color>" : (e.you ? "(sen)" : "");
-                        PlayerButton(body, id, extra, view.selected == id, () => Send(Commands.NightTarget, target));
-                    }
+                    Note("Seçmek için oyuncuya dokun. Gece bitene kadar değiştirebilirsin.", 30);
+                    PlayerGrid(body, view.options, view.selected, id => Send(Commands.NightTarget, id));
                     break;
 
                 case PromptModes.Claim:
-                    var grid = Ui.Grid(body, 2, 120);
+                    var items = new List<(string, Action, Ui.Look)>();
                     for (int i = 0; i < view.choices2.Count; i++)
                     {
                         int role = i;
-                        Ui.Button(grid, view.choices2[i], () => Send(Commands.Claim, role), view.selected2 == i ? Ui.Look.Selected : Ui.Look.Normal, 42, 120);
+                        items.Add((view.choices2[i], () => Send(Commands.Claim, role), view.selected2 == i ? Ui.Look.Selected : Ui.Look.Normal));
                     }
+                    ButtonRows(body, items, 2, 116, 40);
                     break;
 
                 case PromptModes.Execute:
-                    var row = Ui.Row(body, 20, 140);
-                    Ui.Button(row, "İnfaz et", () => Send(Commands.Execute, 1), view.executeOn ? Ui.Look.Danger : Ui.Look.Normal, 46, 140);
-                    Ui.Button(row, "Bağışla", () => Send(Commands.Execute, 0), !view.executeOn ? Ui.Look.Selected : Ui.Look.Normal, 46, 140);
+                    var row = Ui.Row(body, 20, 150);
+                    Ui.Button(row, "İnfaz et", () => Send(Commands.Execute, 1), view.executeOn ? Ui.Look.Danger : Ui.Look.Normal, 46, 150);
+                    Ui.Button(row, "Bağışla", () => Send(Commands.Execute, 0), !view.executeOn ? Ui.Look.Selected : Ui.Look.Normal, 46, 150);
                     break;
 
-                case PromptModes.Muneccim:
-                    Ui.Label(body, "Ölüler", 42, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
-                    foreach (int id in view.options)
-                    {
-                        int dead = id;
-                        var e = view.players.First(p => p.id == id);
-                        PlayerButton(body, id, $"({e.role})", view.selected == id, () => Send(Commands.Muneccim, dead, -1));
-                    }
-                    Ui.Label(body, "Soru", 42, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
-                    for (int i = 0; i < view.choices2.Count; i++)
-                    {
-                        int q = i;
-                        Ui.Button(body, view.choices2[i], () => Send(Commands.Muneccim, -1, q), view.selected2 == i ? Ui.Look.Selected : Ui.Look.Normal, 40, 120);
-                    }
+                default:
+                    PlayerGrid(body, null, -1, null);
                     break;
             }
 
-            Ui.Space(body, 20);
-            if (view.confirmed)
-                Ui.Button(body, "Onaylandı ✓  Ötekiler bekleniyor", null, Ui.Look.Muted, 44, 150, false);
-            else
-                Ui.Button(body, "Geceyi onayla", () => Send(Commands.Confirm), Ui.Look.Confirm, 50, 160);
+            if (view.confirmed) ActionButton("Onaylandı. Ötekiler bekleniyor", null, Ui.Look.Muted, false);
+            else ActionButton("Geceyi onayla", () => Send(Commands.Confirm), Ui.Look.Confirm);
         }
 
         void RenderMorning()
         {
-            Banner(body, "Sabah oldu", 64, 220);
-            foreach (var line in view.morningPublic) Ui.Label(body, "• " + line, 46, Ui.Murekkep);
+            Banner(body, "Sabah oldu", 60, 180);
+            var news = Box(body);
+            if (art != null && view.morningPublic.Any(l => l.Contains("öldü"))) Icon(news, art.tezhipHancer, 110);
+            foreach (var line in view.morningPublic) Ui.Label(news, line, 40, Ui.Murekkep, TextAnchor.MiddleCenter);
             if (view.morningPrivate.Count > 0)
             {
-                Ui.Space(body, 20);
-                Ui.Label(body, "Yalnız sana", 44, Ui.Kirmizi, TextAnchor.MiddleLeft, FontStyle.Bold);
-                foreach (var line in view.morningPrivate) Ui.Label(body, "• " + line, 44, Ui.Murekkep);
+                var letter = Box(body);
+                Icon(letter, art != null ? art.tezhipMektup : null, 90);
+                Ui.Label(letter, "Yalnız sana", 38, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+                foreach (var line in view.morningPrivate) Ui.Label(letter, line, 38, Ui.Murekkep, TextAnchor.MiddleCenter);
             }
-            Ui.Space(body, 20);
-            Ui.Label(body, "Notlarını oku; tartışma birazdan başlıyor.", 36, Ui.Gri, TextAnchor.MiddleCenter, FontStyle.Italic);
-            Ui.Space(body, 10);
-            RenderTown();
+            Note("Tartışma birazdan başlıyor.");
+            PlayerGrid(body, null, -1, null);
         }
 
-        // ------------------------------------------------------------ Kasaba halkı
+        bool FirstDay => view != null && view.phase == (int)Phase.Discussion && view.round == 1;
+
+        void RenderDiscussion()
+        {
+            if (FirstDay)
+            {
+                Icon(body, art != null ? art.tezhipAtes : null, 120);
+                Hint("İlk gün: tanışın");
+                Note("Bugün oylama yok; gece birazdan çökecek. Rolüne Rolüm sekmesinden bak.");
+            }
+            else
+            {
+                Icon(body, art != null ? art.tezhipAtes : null, 120);
+                Hint("Yüz yüze tartışın!");
+                Note("Süre bitince oylama başlar. Bir oyuncuya not düşmek için portresine dokun.");
+                if (view.alive) DayActions();
+            }
+            PlayerGrid(body, null, -1, null);
+        }
+
+        void RenderVoting()
+        {
+            if (!string.IsNullOrEmpty(view.dayNotice))
+                Ui.Label(body, view.dayNotice, 38, Ui.KasabaRengi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            if (view.alive)
+            {
+                Hint("Divana çıkmasını istediğin kişiye dokun");
+                Note($"Divana çıkmak için {view.votesNeeded} oy gerekir. Bugün kalan yargılama: {view.trialsLeft}.", 30);
+                PlayerGrid(body, view.voteOptions, view.myVote, id => Send(Commands.Vote, id == view.myVote ? -1 : id), e => e.votes);
+                ActionButton(view.myVote >= 0 ? "Oyumu geri çek" : "Çekimser kalıyorum", () => Send(Commands.Vote, -1), Ui.Look.Muted, view.myVote >= 0);
+                DayActions();
+            }
+            else
+            {
+                Hint("Oylama sürüyor");
+                Note($"Divana çıkmak için {view.votesNeeded} oy gerekir.", 30);
+                PlayerGrid(body, null, -1, null, e => e.votes);
+            }
+        }
+
+        string AccusedName => view.accused >= 0 ? NameOf(view.accused) : "?";
+        bool IAmAccused => view.accused >= 0 && view.accused == view.you;
+
+        void RenderDefense()
+        {
+            Banner(body, "Divan", 60, 180);
+            BigPortrait(view.accused, 460, false);
+            if (IAmAccused) Hint("Divandasın! Kendini yüksek sesle savun.");
+            else Note($"{AccusedName} divana çıkarıldı. Savunmasını dinleyin; birazdan hüküm vereceksiniz.", 36);
+            if (view.alive) DayActions();
+        }
+
+        void RenderJudgement()
+        {
+            Banner(body, "Hüküm", 60, 180);
+            BigPortrait(view.accused, 380, false);
+            if (view.canJudge)
+            {
+                Hint($"{AccusedName} suçlu mu?");
+                Note("Hükmün gizlidir; süre bitene kadar değiştirebilirsin. Vermezsen çekimser sayılırsın.", 30);
+                if (view.myVerdict >= 0)
+                    Ui.Label(body, view.myVerdict == 1 ? "Hükmün: Suçlu" : "Hükmün: Masum", 40, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+                ActionButton("Suçlu", () => Send(Commands.Judge, view.myVerdict == 1 ? -1 : 1), view.myVerdict == 1 ? Ui.Look.Danger : Ui.Look.Normal);
+                ActionButton("Masum", () => Send(Commands.Judge, view.myVerdict == 0 ? -1 : 0), view.myVerdict == 0 ? Ui.Look.Confirm : Ui.Look.Normal);
+            }
+            else if (IAmAccused) Hint("Kasaba hükmünü veriyor. Bekle.");
+            else Note($"Kasaba {AccusedName} için hükmünü veriyor.", 36);
+            if (view.alive) DayActions();
+        }
+
+        void RenderLastWords()
+        {
+            Banner(body, "Son sözler", 60, 180);
+            BigPortrait(view.accused, 460, false);
+            if (!string.IsNullOrEmpty(view.dayNotice))
+                Ui.Label(body, view.dayNotice, 38, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            if (IAmAccused) Hint("Suçlu bulundun. Son sözlerini söyle.");
+            else Note("Son sözleri dinleniyor…", 36);
+            if (view.alive) DayActions();
+        }
+
+        void RenderExecution()
+        {
+            Banner(body, "İdam", 60, 180);
+            BigPortrait(view.executed, 520, true);
+            var e = view.players.FirstOrDefault(p => p.id == view.executed);
+            if (e != null) Hint($"{e.name} idam edildi. Rolü: {e.role}.", 40);
+            Note("Gece birazdan çökecek.");
+        }
+
+        void RenderGameOver()
+        {
+            // Sonuç başlığı şeride kısa hâliyle yazılır, açıklaması altına.
+            string result = view.resultTitle ?? "";
+            int colon = result.IndexOf(':');
+            Banner(body, colon > 0 ? result.Substring(0, colon) : result, 62, 240);
+            if (colon > 0) Note(result.Substring(colon + 1).Trim(), 40);
+            if (view.winners.Count > 0)
+                Ui.Label(body, "Kazananlar: " + string.Join(", ", view.winners), 42, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Bold);
+            PlayerGrid(body, null, -1, null);
+            Ui.Label(body, "Roller", 44, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
+            foreach (var line in view.finalRoles) Ui.Label(body, line, 38, Ui.Krem);
+
+            if (isHost) ActionButton("Yeni oyun", () => Send(Commands.Restart), Ui.Look.Confirm);
+            ActionButton("Ana menü", () => Leave(), Ui.Look.Danger);
+        }
+
+        // Ağa'nın açıklaması ve Kadı'nın zindan seçimi: gündüzün bütün aşamalarında eylem çubuğunda.
+        void DayActions()
+        {
+            if (view.canReveal)
+                ActionButton("Ağa olduğumu açıkla", () => Confirm("Kimliğini açıkla?",
+                    "Herkes Ağa olduğunu öğrenir, oyun iki sayılır; ama Hekim artık seni koruyamaz. Geri alınamaz.",
+                    "Açıkla", () => Send(Commands.Reveal), art != null ? art.iconScale : null), Ui.Look.Danger);
+
+            if (view.canJail)
+            {
+                string label = view.jailSelected >= 0 ? $"Zindan: {NameOf(view.jailSelected)}" : "Zindana atacağını seç";
+                ActionButton(label, OpenJailSheet, view.jailSelected >= 0 ? Ui.Look.Selected : Ui.Look.Primary);
+            }
+        }
+
+        void OpenJailSheet()
+        {
+            OpenOverlay(out var col);
+            Ui.Label(col, "Bu gece kimi zindana atacaksın?", 42, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(col, "Seçimin gizlidir; gündüz bitene kadar değiştirebilirsin.", 30, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+            PlayerGrid(col, view.jailOptions, view.jailSelected, id =>
+            {
+                Send(Commands.Jail, id == view.jailSelected ? -1 : id);
+                Ui.Clear(overlayRoot);
+            }, null, 3, 280f, false);
+        }
+
+        // ------------------------------------------------------------ Kasaba halkı (oyuncu ızgarası)
 
         static Role? RoleByName(string name)
         {
@@ -1010,63 +1325,174 @@ namespace FitneFesat.Game
             return null;
         }
 
-        // Oyuncu ızgarası. Rolü bilinmeyen herkes Ahali portresiyle görünür; oyuncu kendi rolünü,
-        // Kumpas üyeleri birbirini, herkes kimliğini açıklamış Ağa'yı görür.
-        // Ölenin gerçek rolü açılır: portre sepyaya döner, kızıl örtü ve çapraz hançerler gelir, adının üstü çizilir.
-        // O ekranda ilk kez görülen ölüm canlandırılır.
-        void RenderTown()
+        // Bütün aşamalarda aynı ızgara: seçim portreye dokunarak yapılır.
+        //   selectable: seçilebilen oyuncular (null: yalnız gösterim; dokunuş not menüsünü açar)
+        //   selected: seçili oyuncu (altın çerçeve), badge: karoda gösterilecek sayı (oy)
+        // Rolü bilinmeyen herkes Ahali portresiyle görünür; ölen portre sepyaya döner, hançerler belirir.
+        void PlayerGrid(Transform parent, IList<int> selectable, int selected, Action<int> onTap,
+            Func<PlayerEntry, int> badge = null, int columns = 4, float cellHeight = 320f, bool notesOnTap = true)
         {
-            Ui.Label(body, "Kasaba halkı", 44, Ui.Kirmizi, TextAnchor.MiddleLeft, FontStyle.Bold);
-            var grid = Ui.Grid(body, 4, 340, 16);
+            var list = view.players;
             var newlyDead = new List<int>();
+            Color nameBase = parent == body ? TextColor : Ui.Murekkep;
 
-            foreach (var e in view.players)
+            for (int i = 0; i < list.Count; i += columns)
             {
-                Role? known = KnownRole(e);
-                Sprite sprite = PortraitSprite(known);
-
-                var cell = Ui.Rect("Oyuncu", grid);
-                var pic = Ui.Panel(cell, Color.white, "Portre");
-                pic.sprite = sprite;
-                pic.preserveAspect = true;
-                if (sprite == null) pic.color = new Color(1, 1, 1, 0.15f);
-                var prt = pic.rectTransform;
-                prt.anchorMin = new Vector2(0, 0.25f);
-                prt.anchorMax = Vector2.one;
-                prt.offsetMin = prt.offsetMax = Vector2.zero;
-
-                Color nameColor = e.alive ? Ui.Murekkep : new Color(0.42f, 0.33f, 0.25f);
-                var name = Ui.Label(cell, e.name, 30, nameColor, TextAnchor.MiddleCenter, e.you ? FontStyle.Bold : FontStyle.Normal);
-                Band(name, 0.12f, 0.25f, 30);
-
-                string sub = !e.alive ? e.role
-                    : e.you ? (known.HasValue ? RoleInfo.Name(known.Value) + " (sen)" : "sen")
-                    : known.HasValue ? RoleInfo.Name(known.Value) + (e.agaRevealed ? " (açıkladı)" : "")
-                    : "";
-                if (!e.connected) sub = (sub.Length > 0 ? sub + " · " : "") + "bağlantı yok";
-                if (sub.Length > 0)
+                var row = Ui.Row(parent, 14, cellHeight);
+                row.GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
+                for (int k = 0; k < columns; k++)
                 {
-                    Color subColor = known.HasValue ? Ui.FactionColor(RoleInfo.FactionOf(known.Value)) : Ui.Gri;
-                    var subLabel = Ui.Label(cell, sub, 24, subColor, TextAnchor.MiddleCenter, FontStyle.Italic);
-                    Band(subLabel, 0f, 0.12f, 24);
-                }
-
-                if (!e.alive)
-                {
-                    bool animate = !knownDead.Contains(e.id);
-                    if (animate) newlyDead.Add(e.id);
-                    AddDeathMark(pic, sprite, new Vector2(150, 170), animate);
-                    StrikeThrough(name, 236f);
-                }
-                else if (e.id == view.accused)
-                {
-                    // Divandaki oyuncunun hücresi kızıl çerçeveyle belirtilir.
-                    var outline = pic.gameObject.AddComponent<Outline>();
-                    outline.effectColor = Ui.KumpasRengi;
-                    outline.effectDistance = new Vector2(5, -5);
+                    if (i + k >= list.Count)
+                    {
+                        Ui.Rect("Bos", row).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                        continue;
+                    }
+                    var e = list[i + k];
+                    bool canPick = selectable != null && selectable.Contains(e.id);
+                    Tile(row, e, canPick, e.id == selected, badge != null && e.alive ? badge(e) : 0, nameBase,
+                        selectable != null && !canPick && e.alive, newlyDead,
+                        canPick && onTap != null ? () => onTap(e.id) : (notesOnTap ? () => OpenNotes(e.id) : (Action)null),
+                        () => OpenNotes(e.id));
                 }
             }
             foreach (int id in newlyDead) knownDead.Add(id);
+        }
+
+        void Tile(Transform row, PlayerEntry e, bool canPick, bool isSelected, int badgeCount, Color nameBase, bool dim,
+            List<int> newlyDead, Action tap, Action hold)
+        {
+            Role? known = KnownRole(e);
+            Sprite sprite = PortraitSprite(known);
+
+            var cell = Ui.Rect("Oyuncu", row);
+            cell.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            var hit = cell.gameObject.AddComponent<Image>();
+            hit.color = isSelected ? new Color(0.83f, 0.69f, 0.22f, 0.85f) : new Color(0, 0, 0, 0);
+
+            var pic = Ui.Panel(cell, Color.white, "Portre");
+            pic.sprite = sprite;
+            pic.preserveAspect = true;
+            pic.raycastTarget = false;
+            if (sprite == null) pic.color = new Color(1, 1, 1, 0.15f);
+            var prt = pic.rectTransform;
+            prt.anchorMin = new Vector2(0, 0.24f);
+            prt.anchorMax = Vector2.one;
+            prt.offsetMin = new Vector2(6, 0);
+            prt.offsetMax = new Vector2(-6, -6);
+
+            Color nameColor = isSelected ? Ui.Murekkep : e.alive ? nameBase : new Color(nameBase.r, nameBase.g, nameBase.b, 0.55f);
+            var name = Ui.Label(cell, e.name, 32, nameColor, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Band(name, 0.115f, 0.24f, 32);
+
+            string sub = isSelected ? "seçimin"
+                : !e.alive ? e.role
+                : e.you ? (known.HasValue ? RoleInfo.Name(known.Value) + " (sen)" : "sen")
+                : known.HasValue ? RoleInfo.Name(known.Value) + (e.agaRevealed ? " (açıkladı)" : "")
+                : "";
+            if (!e.connected) sub = (sub.Length > 0 ? sub + " · " : "") + "bağlantı yok";
+            if (sub.Length > 0)
+            {
+                Color subColor = isSelected ? Ui.Kirmizi : known.HasValue ? Ui.FactionColor(RoleInfo.FactionOf(known.Value)) : Ui.Gri;
+                if (!Day && !isSelected && known.HasValue) subColor = Color.Lerp(subColor, Color.white, 0.55f);
+                var subLabel = Ui.Label(cell, sub, 26, subColor, TextAnchor.MiddleCenter, isSelected ? FontStyle.Bold : FontStyle.Italic);
+                Band(subLabel, 0f, 0.115f, 26);
+            }
+
+            // Oyuncunun kendi notu: portrenin üstünde küçük şerit.
+            if (notes.TryGetValue(e.id, out var note))
+            {
+                var chip = Ui.Panel(cell, new Color(0.96f, 0.92f, 0.8f, 0.95f), "Not");
+                chip.raycastTarget = false;
+                var crt = chip.rectTransform;
+                crt.anchorMin = new Vector2(0, 1);
+                crt.anchorMax = new Vector2(1, 1);
+                crt.pivot = new Vector2(0.5f, 1);
+                crt.sizeDelta = new Vector2(-12, 46);
+                crt.anchoredPosition = new Vector2(0, -6);
+                var nt = Ui.Label(chip.transform, note, 26, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+                Ui.Fill(nt.rectTransform, 4, 0, 4, 0);
+                nt.resizeTextForBestFit = true;
+                nt.resizeTextMinSize = 14;
+                nt.resizeTextMaxSize = 26;
+            }
+
+            // Oy sayısı: sağ üstte yuvarlak rozet.
+            if (badgeCount > 0)
+            {
+                var b = Ui.Panel(cell, Ui.Kirmizi, "Oy");
+                b.raycastTarget = false;
+                if (art != null && art.buttonCircle != null) { b.sprite = art.buttonCircle; b.color = Color.white; b.preserveAspect = true; }
+                var brt = b.rectTransform;
+                brt.anchorMin = brt.anchorMax = new Vector2(1, 1);
+                brt.pivot = new Vector2(1, 1);
+                brt.sizeDelta = new Vector2(86, 86);
+                brt.anchoredPosition = new Vector2(2, 2);
+                var bt = Ui.Label(b.transform, badgeCount.ToString(), 40, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+                Ui.Fill(bt.rectTransform);
+            }
+
+            if (!e.alive)
+            {
+                bool animate = !knownDead.Contains(e.id);
+                if (animate) newlyDead.Add(e.id);
+                AddDeathMark(pic, sprite, new Vector2(140, 160), animate);
+                StrikeThrough(name, 236f);
+            }
+            else if (e.id == view.accused)
+            {
+                // Divandaki oyuncunun portresi kızıl çerçeveyle belirtilir.
+                var outline = pic.gameObject.AddComponent<Outline>();
+                outline.effectColor = Ui.KumpasRengi;
+                outline.effectDistance = new Vector2(6, -6);
+            }
+
+            if (dim)
+            {
+                var g = cell.gameObject.AddComponent<CanvasGroup>();
+                g.alpha = 0.42f;
+            }
+
+            if (tap != null || hold != null)
+            {
+                cell.gameObject.AddComponent<PressAndHold>().Setup(tap, hold);
+                if (canPick) cell.gameObject.AddComponent<PressScale>();
+            }
+            else hit.raycastTarget = false;
+        }
+
+        // Oyuncuya kendi notunu düşme: uzun basınca ya da seçim yokken dokununca açılır. Yalnız bu telefonda tutulur.
+        void OpenNotes(int id)
+        {
+            var e = view?.players.FirstOrDefault(p => p.id == id);
+            if (e == null) return;
+            OpenOverlay(out var col);
+            Ui.Label(col, $"{e.name} için notun", 46, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(col, "Yalnız sen görürsün. Portresinin üstünde yazar.", 30, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+
+            void SetNote(string text)
+            {
+                if (string.IsNullOrEmpty(text)) notes.Remove(id); else notes[id] = text;
+                Ui.Clear(overlayRoot);
+                dirty = true;
+            }
+
+            var quick = new List<(string, Action, Ui.Look)>();
+            foreach (var t in new[] { "Şüpheli", "Güvenilir", "Kumpas olabilir", "Yalan söylüyor" })
+            {
+                string text = t;
+                quick.Add((text, () => SetNote(text), notes.TryGetValue(id, out var cur) && cur == text ? Ui.Look.Selected : Ui.Look.Normal));
+            }
+            ButtonRows(col, quick, 2, 116, 36);
+
+            Ui.Label(col, "Söylediği rol", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var roles = new List<(string, Action, Ui.Look)>();
+            foreach (var r in RoleInfo.All)
+            {
+                string text = RoleInfo.Name(r) + "?";
+                roles.Add((RoleInfo.Name(r), () => SetNote(text), notes.TryGetValue(id, out var cur) && cur == text ? Ui.Look.Selected : Ui.Look.Normal));
+            }
+            ButtonRows(col, roles, 2, 108, 34);
+            if (notes.ContainsKey(id)) Ui.Button(col, "Notu sil", () => SetNote(null), Ui.Look.Danger, 38, 116);
         }
 
         // Oyuncunun bu telefonda bilinen rolü: ölü, kendisi, Kumpas arkadaşı, açıklanmış Ağa.
@@ -1079,7 +1505,7 @@ namespace FitneFesat.Game
                 : (Role?)null;
         }
 
-        // Rolü bilinmeyen herkes Ahali portresiyle görünür. Portresi henüz olmayan rol (Müneccim) de öyle.
+        // Rolü bilinmeyen herkes Ahali portresiyle görünür.
         Sprite PortraitSprite(Role? known)
         {
             if (art == null) return null;
@@ -1093,6 +1519,7 @@ namespace FitneFesat.Game
             var shade = Ui.Panel(pic.transform, Color.clear, "Ortu");
             shade.sprite = sprite;
             shade.preserveAspect = true;
+            shade.raycastTarget = false;
             Ui.Fill(shade.rectTransform);
 
             var blades = Ui.Rect("Hancerler", pic.transform);
@@ -1103,6 +1530,7 @@ namespace FitneFesat.Game
                 var blade = Ui.Panel(blades, new Color(1f, 0.72f, 0.66f, 1f), "Hancer");
                 blade.sprite = art != null ? art.iconKama : null;
                 blade.preserveAspect = true;
+                blade.raycastTarget = false;
                 Ui.Fill(blade.rectTransform);
                 blade.rectTransform.localEulerAngles = new Vector3(0, 0, k == 0 ? 35f : -35f);
             }
@@ -1113,6 +1541,7 @@ namespace FitneFesat.Game
         static void StrikeThrough(Text name, float maxWidth)
         {
             var strike = Ui.Panel(name.transform, new Color(0.5f, 0.1f, 0.08f, 0.9f), "Cizgi");
+            strike.raycastTarget = false;
             var srt = strike.rectTransform;
             srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f);
             srt.sizeDelta = new Vector2(Mathf.Min(name.preferredWidth + 12f, maxWidth), Mathf.Max(4f, name.fontSize / 9f));
@@ -1126,7 +1555,7 @@ namespace FitneFesat.Game
             var known = KnownRole(e);
             var sprite = PortraitSprite(known);
             var pic = Ui.Picture(body, sprite, height);
-            var name = Ui.Label(body, e.name + (e.you ? " (sen)" : ""), 56, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var name = Ui.Label(body, e.name + (e.you ? " (sen)" : ""), 56, TextColor, TextAnchor.MiddleCenter, FontStyle.Bold);
             if (deathMark)
             {
                 bool animate = !knownDead.Contains(e.id);
@@ -1136,6 +1565,8 @@ namespace FitneFesat.Game
             }
             if (known.HasValue && (deathMark || e.you || e.teammate || e.agaRevealed))
                 Ui.Label(body, RoleInfo.Name(known.Value), 44, Ui.FactionColor(RoleInfo.FactionOf(known.Value)), TextAnchor.MiddleCenter, FontStyle.Italic);
+            if (notes.TryGetValue(e.id, out var note))
+                Ui.Label(body, "Notun: " + note, 34, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Italic);
             return pic;
         }
 
@@ -1154,146 +1585,74 @@ namespace FitneFesat.Game
             label.resizeTextMaxSize = maxSize;
         }
 
-        void RenderDayActions()
+        // ------------------------------------------------------------ Sekmeler
+
+        // Rol kartı kapalı durur; basılı tutulunca açılır. Yüz yüze oyunda yanındakiler görmesin diye.
+        void RenderRoleTab()
         {
-            if (view.canReveal)
+            var card = Ui.Panel(body, Ui.Krem, "RolKarti");
+            card.gameObject.AddComponent<LayoutElement>().preferredHeight = 1180;
+            float side = 60, top = 60, bottom = 60;
+            if (Ui.PanelSprite != null)
             {
-                Icon(body, art != null ? art.iconScale : null, 140);
-                Ui.Button(body, "Kimliğimi açıkla: Ben Ağa'yım", () => Send(Commands.Reveal), Ui.Look.Danger, 46, 150);
+                card.sprite = Ui.PanelSprite;
+                card.type = Image.Type.Sliced;
+                card.pixelsPerUnitMultiplier = 0.8f;
+                card.color = Color.white;
+                side = 110; top = 175; bottom = 175;
             }
 
-            if (view.canJail)
-            {
-                Icon(body, art != null ? art.iconKeys : null, 140);
-                Ui.Label(body, "Bu gece kimi zindana atacaksın? (Gizli; yalnız sen görürsün)", 40, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
-                foreach (int id in view.jailOptions)
-                {
-                    int target = id;
-                    bool sel = view.jailSelected == id;
-                    PlayerButton(body, id, "", sel, () => Send(Commands.Jail, sel ? -1 : target));
-                }
-            }
+            var cover = Ui.Column(card.transform, 24, 0, "Ortu");
+            Ui.Fill(cover, side, top, side, bottom);
+            cover.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+            Ui.Space(cover, 60);
+            Icon(cover, art != null ? art.iconKeys : null, 220);
+            Ui.Label(cover, "Rolünü görmek için\nbasılı tut", 56, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(cover, "Yanındakiler görmesin diye kartın kapalı durur. Parmağını kaldırınca kapanır.", 32, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+
+            var secret = Ui.Column(card.transform, 14, 0, "Rol");
+            Ui.Fill(secret, side, top - 40, side, bottom - 40);
+            var portrait = Ui.Picture(secret, art != null ? art.Portrait(view.myRole) : null, 470);
+            var name = Ui.Label(portrait.transform, view.myRoleName, 56, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            FitInside(portrait, 470, name, 0.5f, 0.085f, 0.08f, 56);
+            Ui.Label(secret, view.myFaction, 40, Ui.FactionColor(view.myRole >= 0 ? RoleInfo.FactionOf((Role)view.myRole) : Faction.Kasaba), TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(secret, view.myDescription, 32, Ui.Murekkep, TextAnchor.MiddleCenter);
+            if (!string.IsNullOrEmpty(view.myExtra)) Ui.Label(secret, view.myExtra, 32, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            var hold = card.gameObject.AddComponent<HoldToReveal>();
+            hold.Setup(secret.gameObject, cover.gameObject);
+            if (revealForShot) hold.Reveal(true);
+
+            Ui.Label(body, "Bu oyundaki roller", 40, AccentColor, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(body, string.Join(", ", view.rolesInGame), 34, TextColor, TextAnchor.MiddleCenter);
         }
 
-        bool FirstDay => view != null && view.phase == (int)Phase.Discussion && view.round == 1;
-
-        void RenderDiscussion()
+        void RenderLogTab()
         {
-            if (FirstDay)
-            {
-                Banner(body, "İlk gün", 64, 220);
-                Ui.Label(body, "Tanışın, ilk şüphelerinizi paylaşın. Bugün oylama yok; gece birazdan çökecek.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
-                Ui.Label(body, "Rolüne bakmayı unutma: üstteki \"Rolüm\" düğmesi.", 34, Ui.Gri, TextAnchor.MiddleCenter, FontStyle.Italic);
-            }
-            else
-            {
-                Banner(body, "Yüz yüze tartışın!", 60, 220);
-                Ui.Label(body, "Kimden şüpheleniyorsunuz? Süre bitince oylama başlar.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
-                if (view.alive) RenderDayActions();
-            }
-            Ui.Space(body, 10);
-            RenderTown();
-        }
-
-        void RenderVoting()
-        {
-            if (!string.IsNullOrEmpty(view.dayNotice))
-                Ui.Label(body, view.dayNotice, 40, Ui.KasabaRengi, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Ui.Label(body, $"Divana çıkarmak için {view.votesNeeded} oy gerekli (toplam oy gücü {view.votePowerTotal}).", 40, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Ui.Label(body, $"Bugün kalan yargılama: {view.trialsLeft}", 34, Ui.Gri, TextAnchor.MiddleCenter, FontStyle.Italic);
-            if (view.alive)
-            {
-                Ui.Label(body, "Divana çıkmasını istediğin kişiyi seç. Biri yeterli oyu alınca yargılama hemen başlar.", 34, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
-                foreach (int id in view.voteOptions)
-                {
-                    int target = id;
-                    var e = view.players.First(p => p.id == id);
-                    PlayerButton(body, id, $"<color=#9E2B25>{e.votes} oy</color>", view.myVote == id, () => Send(Commands.Vote, target));
-                }
-                Ui.Button(body, view.myVote >= 0 ? "Oyumu geri çek (çekimser)" : "Çekimserim", () => Send(Commands.Vote, -1), Ui.Look.Muted, 42, 130);
-                RenderDayActions();
-            }
-            else
-            {
-                foreach (var e in view.players.Where(p => p.alive))
-                    Ui.Label(body, $"{e.name}: {e.votes} oy", 44, Ui.Murekkep);
-            }
-        }
-
-        string AccusedName => view.accused >= 0 ? NameOf(view.accused) : "?";
-        bool IAmAccused => view.accused >= 0 && view.accused == view.you;
-
-        void RenderDefense()
-        {
-            Banner(body, "Divan", 64, 220);
-            BigPortrait(view.accused, 480, false);
-            if (IAmAccused)
-                Ui.Label(body, "Divandasın! Kendini yüksek sesle savun; herkes seni dinliyor.", 42, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
-            else
-                Ui.Label(body, $"{AccusedName} divana çıkarıldı. Savunmasını dinleyin; birazdan hüküm vereceksiniz.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
-            if (view.alive) RenderDayActions();
-        }
-
-        void RenderJudgement()
-        {
-            Banner(body, "Hüküm", 64, 220);
-            BigPortrait(view.accused, 380, false);
-            if (view.canJudge)
-            {
-                Ui.Label(body, $"{AccusedName} suçlu mu? Hükmün gizlidir; süre bitene kadar değiştirebilirsin.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
-                var row = Ui.Row(body, 20, 150);
-                Ui.Button(row, "Suçlu", () => Send(Commands.Judge, view.myVerdict == 1 ? -1 : 1), view.myVerdict == 1 ? Ui.Look.Danger : Ui.Look.Normal, 50, 150);
-                Ui.Button(row, "Masum", () => Send(Commands.Judge, view.myVerdict == 0 ? -1 : 0), view.myVerdict == 0 ? Ui.Look.Confirm : Ui.Look.Normal, 50, 150);
-                Ui.Label(body, view.myVerdict == 1 ? "Hükmün: Suçlu" : view.myVerdict == 0 ? "Hükmün: Masum" : "Henüz hüküm vermedin (çekimser sayılırsın).",
-                    36, view.myVerdict >= 0 ? Ui.Kirmizi : Ui.Gri, TextAnchor.MiddleCenter, FontStyle.Bold);
-            }
-            else if (IAmAccused)
-                Ui.Label(body, "Kasaba hükmünü veriyor. Bekle.", 42, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
-            else
-                Ui.Label(body, $"Kasaba {AccusedName} için hükmünü veriyor.", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
-            if (view.alive) RenderDayActions();
-        }
-
-        void RenderLastWords()
-        {
-            Banner(body, "Son sözler", 64, 220);
-            BigPortrait(view.accused, 480, false);
-            if (!string.IsNullOrEmpty(view.dayNotice))
-                Ui.Label(body, view.dayNotice, 40, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Ui.Label(body, IAmAccused ? "Suçlu bulundun. Son sözlerini söyle." : "Son sözleri dinleniyor…", 40, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
-            if (view.alive) RenderDayActions();
-        }
-
-        void RenderExecution()
-        {
-            Banner(body, "İdam", 64, 220);
-            BigPortrait(view.executed, 560, true);
-            var e = view.players.FirstOrDefault(p => p.id == view.executed);
-            if (e != null)
-                Ui.Label(body, $"{e.name} idam edildi. Rolü: {e.role}.", 42, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Ui.Label(body, "Gece birazdan çökecek.", 36, Ui.Gri, TextAnchor.MiddleCenter, FontStyle.Italic);
-        }
-
-        void RenderGameOver()
-        {
-            Ui.Space(body, 10);
-            // Sonuç başlığı şeride kısa hâliyle yazılır, açıklaması altına.
-            string result = view.resultTitle ?? "";
-            int colon = result.IndexOf(':');
-            Banner(body, colon > 0 ? result.Substring(0, colon) : result, 62, 260);
-            if (colon > 0) Ui.Label(body, result.Substring(colon + 1).Trim(), 44, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
-            if (view.winners.Count > 0)
-                Ui.Label(body, "Kazananlar: " + string.Join(", ", view.winners), 44, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Hint("Yalnız sana", 44);
+            if (view.myLog.Count == 0) Note("Henüz bir şey yok.");
+            foreach (var line in view.myLog) Ui.Label(body, "• " + line, 36, TextColor);
             Ui.Space(body, 20);
-            Ui.Label(body, "Roller", 46, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
-            foreach (var line in view.finalRoles) Ui.Label(body, line, 42, Ui.Krem);
-            Ui.Space(body, 30);
-            if (isHost) Ui.Button(body, "Yeni oyun (lobiye dön)", () => Send(Commands.Restart), Ui.Look.Confirm, 50, 160);
-            else Ui.Label(body, "Oda sahibi yeni oyun başlatabilir.", 38, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
-            Ui.Button(body, "Ana menü", () => Leave(), Ui.Look.Danger, 44, 130);
-            Ui.Space(body, 20);
-            Ui.Label(body, "Olanlar", 46, Ui.Altin, TextAnchor.MiddleLeft, FontStyle.Bold);
-            foreach (var line in view.publicLog) Ui.Label(body, "• " + line, 38, Ui.Krem);
+            Hint("Herkesin bildikleri", 44);
+            if (view.publicLog.Count == 0) Note("Henüz bir şey yok.");
+            foreach (var line in view.publicLog) Ui.Label(body, "• " + line, 36, TextColor);
+            if (isHost)
+            {
+                Ui.Space(body, 20);
+                SoundToggle(body, "Anlatıcı sesleri");
+            }
+        }
+
+        // Ses aç/kapa; seçim telefonda saklanır. Sesler yalnız oda sahibinin telefonunda çalar.
+        void SoundToggle(Transform parent, string what)
+        {
+            Button button = null;
+            button = Ui.Button(parent, $"{what}: {(Sfx.Enabled ? "açık" : "kapalı")}", () =>
+            {
+                Sfx.Enabled = !Sfx.Enabled;
+                Ui.ButtonText(button).text = $"{what}: {(Sfx.Enabled ? "açık" : "kapalı")}";
+                if (Sfx.Enabled) Sfx.Play(Sfx.Cue.Morning);
+            }, Ui.Look.Normal, 38, 120);
         }
 
         // ------------------------------------------------------------ Üst katmanlar
@@ -1311,7 +1670,7 @@ namespace FitneFesat.Game
             Ui.Fill(shade.rectTransform);
 
             var card = Ui.Panel(overlayRoot, Ui.Krem, "Kart");
-            Ui.Fill(card.rectTransform, 30, 50, 30, 220);
+            Ui.Fill(card.rectTransform, 24, 40, 24, 210);
             float padSide = 60, padTop = 60, padBottom = 60;
             if (Ui.PanelSprite != null)
             {
@@ -1319,7 +1678,7 @@ namespace FitneFesat.Game
                 card.type = Image.Type.Sliced;
                 card.pixelsPerUnitMultiplier = 0.8f;
                 card.color = Color.white;
-                padSide = 105; padTop = 150; padBottom = 170;
+                padSide = 100; padTop = 150; padBottom = 160;
             }
             var scroll = Ui.Scroll(card.transform, out col, 22, 0);
             Ui.Fill((RectTransform)scroll.transform, padSide, padTop, padSide, padBottom);
@@ -1329,36 +1688,20 @@ namespace FitneFesat.Game
             crt.anchorMin = new Vector2(0, 0);
             crt.anchorMax = new Vector2(1, 0);
             crt.pivot = new Vector2(0.5f, 0);
-            crt.sizeDelta = new Vector2(-160, 150);
-            crt.anchoredPosition = new Vector2(0, 40);
+            crt.sizeDelta = new Vector2(-140, 150);
+            crt.anchoredPosition = new Vector2(0, 36);
         }
 
-        void ShowRoleCard()
+        // Geri alınamayan işlemler için onay penceresi.
+        void Confirm(string title, string text, string okLabel, Action onOk, Sprite icon = null)
         {
-            if (view == null) return;
-            OpenOverlay(out var col);
-
-            // Portre; rol adı portrenin altındaki boş kartuşa yazılır.
-            var portrait = Ui.Picture(col, art != null ? art.Portrait(view.myRole) : null, 660);
-            var name = Ui.Label(portrait.transform, view.myRoleName, 56, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
-            FitInside(portrait, 660, name, 0.5f, 0.085f, 0.08f, 56);
-
-            // Taraf rozeti
-            if (Ui.BadgeSprite != null)
-            {
-                var badge = Ui.Picture(col, Ui.BadgeSprite, 170);
-                var faction = Ui.Label(badge.transform, view.myFaction, 32, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
-                FitInside(badge, 170, faction, 0.72f, 0.4f, 0.55f, 32);
-            }
-            else Ui.Label(col, view.myFaction, 46, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
-
-            Ui.Label(col, view.myDescription, 40, Ui.Murekkep);
-            if (!string.IsNullOrEmpty(view.myExtra)) Ui.Label(col, view.myExtra, 40, Ui.Kirmizi, TextAnchor.MiddleLeft, FontStyle.Bold);
-            Ui.Space(col, 10);
-            Ui.Label(col, "Bu oyundaki roller", 40, Ui.Murekkep, TextAnchor.MiddleLeft, FontStyle.Bold);
-            Ui.Label(col, string.Join(", ", view.rolesInGame), 38, Ui.Murekkep);
-            Ui.Space(col, 10);
-            Ui.Button(col, "Bütün roller", ShowRoleCodex, Ui.Look.Normal, 42, 130);
+            OpenOverlay(out var col, "Vazgeç");
+            Ui.Space(col, icon != null ? 30 : 80);
+            Icon(col, icon, 170);
+            Ui.Label(col, title, 54, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(col, text, 38, Ui.Murekkep, TextAnchor.MiddleCenter);
+            Ui.Space(col, 30);
+            Ui.Button(col, okLabel, () => { Ui.Clear(overlayRoot); onOk(); }, Ui.Look.Danger, 48, 150);
         }
 
         System.Collections.IEnumerator FadeOverlay(CanvasGroup group)
@@ -1372,15 +1715,21 @@ namespace FitneFesat.Game
             group.alpha = 1f;
         }
 
-        // Roller ansiklopedisi: oyundaki bütün roller taraflarına göre; portre, ad, taraf ve yetenek.
-        // Oyun sırasında açılırsa bu oyunda bulunan roller işaretlenir.
+        // Roller ansiklopedisi (lobide pencere olarak).
         void ShowRoleCodex()
         {
             OpenOverlay(out var col, "Anladım");
-            Ui.Label(col, "Roller ansiklopedisi", 52, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Ui.Label(col, "Kimin hangi rolde olduğunu yalnız kendisi bilir. Ölenin rolü herkese açıklanır.", 32, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+            BuildCodex(col, Ui.Murekkep);
+        }
 
-            var inGame = view != null ? new HashSet<string>(view.rolesInGame) : null;
+        // Oyundaki bütün roller taraflarına göre; portre, ad, taraf ve yetenek.
+        // Oyun sırasında bu oyunda bulunan roller işaretlenir.
+        void BuildCodex(Transform col, Color textColor)
+        {
+            Ui.Label(col, "Roller ansiklopedisi", 50, textColor == Ui.Krem ? Ui.Altin : Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(col, "Kimin hangi rolde olduğunu yalnız kendisi bilir. Ölenin rolü herkese açıklanır.", 30, textColor, TextAnchor.MiddleCenter, FontStyle.Italic);
+
+            var inGame = view != null ? new HashSet<string>(view.rolesInGame.Select(r => r.Split('×')[0].Trim())) : null;
             foreach (Faction faction in Enum.GetValues(typeof(Faction)))
             {
                 Ui.Space(col, 16);
@@ -1390,11 +1739,11 @@ namespace FitneFesat.Game
                 Ui.Fill(title.rectTransform);
 
                 foreach (var role in RoleInfo.All.Where(r => RoleInfo.FactionOf(r) == faction))
-                    CodexEntry(col, role, inGame != null && inGame.Contains(RoleInfo.Name(role)));
+                    CodexEntry(col, role, inGame != null && inGame.Contains(RoleInfo.Name(role)), textColor);
             }
         }
 
-        void CodexEntry(Transform parent, Role role, bool inThisGame)
+        void CodexEntry(Transform parent, Role role, bool inThisGame, Color textColor)
         {
             var row = Ui.Rect("Rol", parent);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -1406,30 +1755,18 @@ namespace FitneFesat.Game
             layout.childForceExpandHeight = false;
             layout.childAlignment = TextAnchor.UpperLeft;
 
-            var pic = Ui.Picture(row, art != null ? art.Portrait(role) : null, 250);
+            var pic = Ui.Picture(row, art != null ? art.Portrait(role) : null, 230);
             var ple = pic.GetComponent<LayoutElement>();
-            ple.preferredWidth = 190;
-            ple.minWidth = 190;
+            ple.preferredWidth = 180;
+            ple.minWidth = 180;
 
             var text = Ui.Column(row, 6, 0, "Aciklama");
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             Color color = Ui.FactionColor(RoleInfo.FactionOf(role));
-            string mark = inThisGame ? $"  <size=26><color={Ui.Hex(Ui.Kirmizi)}>• bu oyunda</color></size>" : "";
+            if (textColor == Ui.Krem) color = Color.Lerp(color, Color.white, 0.55f);
+            string mark = inThisGame ? $"  <size=26><color={Ui.Hex(textColor == Ui.Krem ? Ui.Altin : Ui.Kirmizi)}>• bu oyunda</color></size>" : "";
             Ui.Label(text, RoleInfo.Name(role) + mark, 42, color, TextAnchor.MiddleLeft, FontStyle.Bold);
-            Ui.Label(text, RoleInfo.Description(role), 30, Ui.Murekkep);
-        }
-
-        void ShowLog()
-        {
-            if (view == null) return;
-            OpenOverlay(out var col);
-            Ui.Label(col, "Yalnız sana", 48, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
-            if (view.myLog.Count == 0) Ui.Label(col, "Henüz bir şey yok.", 40, Ui.Gri);
-            foreach (var line in view.myLog) Ui.Label(col, "• " + line, 38, Ui.Murekkep);
-            Ui.Space(col, 20);
-            Ui.Label(col, "Herkesin bildikleri", 48, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
-            if (view.publicLog.Count == 0) Ui.Label(col, "Henüz bir şey yok.", 40, Ui.Gri);
-            foreach (var line in view.publicLog) Ui.Label(col, "• " + line, 38, Ui.Murekkep);
+            Ui.Label(text, RoleInfo.Description(role), 30, textColor);
         }
     }
 }

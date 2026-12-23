@@ -19,7 +19,6 @@ namespace FitneFesat.Core
         Hekim,
         Gozcu,
         Cengi,
-        Muneccim,
         Ahali,
         Zorba,
         Fedai,
@@ -63,7 +62,6 @@ namespace FitneFesat.Core
                 case Role.Hekim: return "Hekim";
                 case Role.Gozcu: return "Gözcü";
                 case Role.Cengi: return "Çengi";
-                case Role.Muneccim: return "Müneccim";
                 case Role.Ahali: return "Ahali";
                 case Role.Zorba: return "Zorba";
                 case Role.Fedai: return "Fedai";
@@ -126,8 +124,6 @@ namespace FitneFesat.Core
                     return "Her gece bir oyuncuyu gözetlersin ve onu ziyaret edenlerin adlarını öğrenirsin.";
                 case Role.Cengi:
                     return "Her gece bir oyuncunun dikkatini dağıtırsın; o gece yeteneğini kullanamaz. Kadı'yı engelleyemezsin. Yamyam'ı ziyaret edersen seni öldürür.";
-                case Role.Muneccim:
-                    return "Gece ölülerden birine hazır bir soru sorarsın; yanıtını sabah öğrenirsin. Ölüler senin kim olduğunu bilmez, yalan da söyleyebilir.";
                 case Role.Ahali:
                     return "Özel yeteneğin yok. Gece geceyi onayla; gündüz tartış, çıkarım yap ve oyunla Kasaba'yı kurtar.";
                 case Role.Zorba:

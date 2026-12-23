@@ -35,6 +35,13 @@ namespace FitneFesat.Game
             }
         }
 
+        // Oyunun yazı tipleri (AppMain açılışta doldurur): başlıklar ve kalın yazılar El Messiri,
+        // gövde metni Alegreya. Yoksa Unity'nin yerleşik yazı tipi kullanılır.
+        public static Font TitleFont;
+        public static Font BodyFont;
+        // Alegreya'nın küçük harfleri aynı puntoda daha küçük durur; okunurluk için biraz büyütülür.
+        const float BodyScale = 1.08f;
+
         public static RectTransform Rect(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -65,9 +72,10 @@ namespace FitneFesat.Game
         {
             var rt = Rect("Yazi", parent);
             var t = rt.gameObject.AddComponent<Text>();
-            t.font = Font;
+            bool heading = style == FontStyle.Bold || style == FontStyle.BoldAndItalic;
+            t.font = heading ? (TitleFont != null ? TitleFont : Font) : (BodyFont != null ? BodyFont : Font);
             t.text = text;
-            t.fontSize = size;
+            t.fontSize = heading || BodyFont == null ? size : Mathf.RoundToInt(size * BodyScale);
             t.color = color;
             t.alignment = align;
             t.fontStyle = style;

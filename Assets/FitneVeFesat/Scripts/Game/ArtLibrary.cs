@@ -29,6 +29,17 @@ namespace FitneFesat.Game
         public Sprite iconKeys;
         public Sprite iconDocument;
 
+        [Header("Tezhip simgeleri (Kaynak/Tezhip_Ikon_Seti.png'den kesilir)")]
+        public Sprite tezhipAtes;
+        public Sprite tezhipMektup;
+        public Sprite tezhipHancer;
+        public Sprite tezhipHalka;
+        public Sprite tezhipKapi;
+
+        [Header("Yazı tipleri (OFL)")]
+        public Font titleFont;
+        public Font bodyFont;
+
         public Sprite Portrait(int role)
         {
             return portraits != null && role >= 0 && role < portraits.Length ? portraits[role] : null;

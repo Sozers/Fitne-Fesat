@@ -26,6 +26,7 @@ namespace FitneFesat.EditorTools
         public static void Setup()
         {
             ConfigurePlayer();
+            CutTezhipIcons();
             ImportTextures();
             ImportAtlas();
             var art = CreateArtLibrary();
@@ -217,8 +218,120 @@ namespace FitneFesat.EditorTools
             art.iconDrum = Get("icon_drum");
             art.iconKeys = Get("icon_keys");
             art.iconDocument = Get("icon_document");
+            Sprite Tezhip(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"{TezhipDir}/{name}.png");
+            art.tezhipAtes = Tezhip("ates");
+            art.tezhipMektup = Tezhip("mektup");
+            art.tezhipHancer = Tezhip("hancer");
+            art.tezhipHalka = Tezhip("halka");
+            art.tezhipKapi = Tezhip("kapi");
+            art.titleFont = AssetDatabase.LoadAssetAtPath<Font>(Root + "/Fonts/ElMessiri.ttf");
+            art.bodyFont = AssetDatabase.LoadAssetAtPath<Font>(Root + "/Fonts/Alegreya.ttf");
+            if (art.titleFont == null || art.bodyFont == null) Debug.LogWarning("Fitne&Fesat: yazı tipleri bulunamadı.");
             EditorUtility.SetDirty(art);
             return art;
+        }
+
+        // ------------------------------------------------------------ Tezhip simgeleri
+
+        const string TezhipSource = Root + "/UI/Kaynak/Tezhip_Ikon_Seti.png";
+        const string TezhipDir = Root + "/UI/Tezhip";
+
+        // Simge sayfası 3 × 2 düzende 6 simgedir. Hilal ve yıldız alınmaz (amblem kullanılmaz kararı).
+        static readonly string[,] TezhipNames =
+        {
+            { "ates", null, "mektup" },
+            { "hancer", "halka", "kapi" },
+        };
+
+        // Beyaz zemin kenardan başlayan doldurmayla şeffaflaşır, kenarlar yumuşatılır, simge kendi boyutuna kırpılır.
+        static void CutTezhipIcons()
+        {
+            if (!File.Exists(TezhipSource)) return;
+            var sheet = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            sheet.LoadImage(File.ReadAllBytes(TezhipSource));
+            Directory.CreateDirectory(TezhipDir);
+
+            int cols = TezhipNames.GetLength(1), rows = TezhipNames.GetLength(0);
+            int cw = sheet.width / cols, ch = sheet.height / rows;
+            for (int r = 0; r < rows; r++)
+            {
+                for (int c = 0; c < cols; c++)
+                {
+                    string name = TezhipNames[r, c];
+                    if (name == null) continue;
+                    // Görselin üst satırı dokunun üstündedir (Unity'de y aşağıdan başlar).
+                    var pixels = sheet.GetPixels(c * cw, (rows - 1 - r) * ch, cw, ch);
+                    var cut = RemoveWhite(pixels, cw, ch, out var bounds);
+                    if (bounds.width <= 0) continue;
+                    const int pad = 8;
+                    int x0 = Mathf.Max(0, bounds.xMin - pad), y0 = Mathf.Max(0, bounds.yMin - pad);
+                    int x1 = Mathf.Min(cw, bounds.xMax + pad), y1 = Mathf.Min(ch, bounds.yMax + pad);
+                    var icon = new Texture2D(x1 - x0, y1 - y0, TextureFormat.RGBA32, false);
+                    for (int y = y0; y < y1; y++)
+                        for (int x = x0; x < x1; x++)
+                            icon.SetPixel(x - x0, y - y0, cut[y * cw + x]);
+                    icon.Apply();
+                    File.WriteAllBytes($"{TezhipDir}/{name}.png", icon.EncodeToPNG());
+                    Object.DestroyImmediate(icon);
+                }
+            }
+            Object.DestroyImmediate(sheet);
+            AssetDatabase.Refresh();
+        }
+
+        static bool IsPaper(Color p)
+        {
+            float min = Mathf.Min(p.r, Mathf.Min(p.g, p.b));
+            float max = Mathf.Max(p.r, Mathf.Max(p.g, p.b));
+            return min > 0.86f && max - min < 0.09f;
+        }
+
+        static Color[] RemoveWhite(Color[] px, int w, int h, out RectInt bounds)
+        {
+            var bg = new bool[px.Length];
+            var stack = new Stack<int>();
+            for (int x = 0; x < w; x++) { stack.Push(x); stack.Push((h - 1) * w + x); }
+            for (int y = 0; y < h; y++) { stack.Push(y * w); stack.Push(y * w + w - 1); }
+            while (stack.Count > 0)
+            {
+                int i = stack.Pop();
+                if (bg[i] || !IsPaper(px[i])) continue;
+                bg[i] = true;
+                int x = i % w, y = i / w;
+                if (x > 0) stack.Push(i - 1);
+                if (x < w - 1) stack.Push(i + 1);
+                if (y > 0) stack.Push(i - w);
+                if (y < h - 1) stack.Push(i + w);
+            }
+
+            var outPx = new Color[px.Length];
+            int minX = w, minY = h, maxX = -1, maxY = -1;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    int i = y * w + x;
+                    var p = px[i];
+                    // Kapalı kalan saf beyaz boşluklar da (halkanın ortası gibi) şeffaflaşır.
+                    float min = Mathf.Min(p.r, Mathf.Min(p.g, p.b));
+                    if (bg[i] || (min > 0.96f && Mathf.Max(p.r, Mathf.Max(p.g, p.b)) - min < 0.04f))
+                    {
+                        outPx[i] = new Color(p.r, p.g, p.b, 0f);
+                        continue;
+                    }
+                    // Zemine komşu açık renkli kenar pikselleri yarı saydam olur (yumuşak kenar).
+                    bool edge = (x > 0 && bg[i - 1]) || (x < w - 1 && bg[i + 1]) || (y > 0 && bg[i - w]) || (y < h - 1 && bg[i + w]);
+                    float a = edge ? Mathf.Clamp01((1f - min) / 0.35f) : 1f;
+                    outPx[i] = new Color(p.r, p.g, p.b, a);
+                    if (a > 0.1f)
+                    {
+                        minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x);
+                        minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
+                    }
+                }
+            }
+            bounds = maxX < 0 ? new RectInt(0, 0, 0, 0) : new RectInt(minX, minY, maxX - minX + 1, maxY - minY + 1);
+            return outPx;
         }
 
         const string AtlasPath = Root + "/UI/FitneFesat_UI_Atlas.png";
