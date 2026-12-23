@@ -338,3 +338,12 @@ Türün mobil oyunları ve yüz yüze parti uygulamaları incelenerek telefonda 
 
 **Lobi**
 - Oyuncular iki sütunda; "Oyunu başlat" (oda sahibinde) ve "Odadan çık" altta sabit. Oyuncu yetmezse başlat düğmesinde kaç kişi daha gerektiği yazar.
+
+**Yazı tipleri**
+- Başlıklar ve kalın yazılar **El Messiri**, gövde metni **Alegreya** (ikisi de SIL Open Font License; ücretsiz, oyunla dağıtılabilir; Türkçe harfler tam). Lisans dosyaları `Assets/FitneVeFesat/Fonts/` içindedir.
+
+**Sesler**
+- Aşama sesleri yalnız **oda sahibinin telefonunda** çalar: yüz yüze oyunda tek telefon anlatıcı olur, on telefon aynı anda ses çıkarmaz. Oyun başı ve sabah çan, gece gong, oylama iki davul vuruşu, divan davul gümbürtüsü, idam davul ve derin gong, oyun sonu çan dizisi.
+- **Dokunma sesi yoktur**: gece kimin kaç kez dokunduğu duyulursa rolü ele verir.
+- Ses menüde, lobide (oda sahibi) ve Günlük sekmesinde açılıp kapatılır; seçim telefonda saklanır.
+- Ses dosyaları henüz yok; sesler kodla üretilir. Dosyalar `Assets/Resources/Sesler/<Ad>` (GameStart, Night, Morning, Voting, Trial, Execution, GameOver) olarak konunca onlar çalar.

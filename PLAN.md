@@ -26,6 +26,7 @@
 - [x] Arayüz atlası: tezhipli düğmeler, rol kartı panosu, taraf rozeti, süre çubuğu, gece simgeleri, gece arka planı
 - [x] Arayüz cilası, ilk adım: roller ansiklopedisi, ekran geçişleri, düğme animasyonu, kasaba halkı ızgarası ve tematik ölüm efekti (`TASARIM.md` 12. bölüm)
 - [x] Telefon arayüzü: sabit eylem çubuğu, alt sekmeler, ortak oyuncu ızgarası, basılı tutunca açılan rol kartı, oyuncu notları, güvenli alan, geri tuşu, onay pencereleri (`TASARIM.md` 13. bölüm)
-- [ ] Arayüz cilası: özgün yazı tipi, sesler
+- [x] Arayüz cilası: yazı tipleri (El Messiri, Alegreya), tezhip simgeleri (sekmeler, sabah, onay), ses sistemi (oda sahibinin telefonunda aşama sesleri; şimdilik kodla üretilen gong, çan, davul)
+- [ ] Gerçek ses dosyaları (`Assets/Resources/Sesler/`)
 - [x] Oyun döngüsü (yapımcının kararı: türün yerleşik döngüsü): ilk gün tanışma, gündüz yargılama (divan, savunma, hüküm, son sözler, idam), yeni süreler (`TASARIM.md` 5. bölüm)
 - [ ] Reklam entegrasyonu

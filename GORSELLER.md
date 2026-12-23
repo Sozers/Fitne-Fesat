@@ -37,6 +37,24 @@ Oyunda kullanım (atlastan, "Projeyi Hazırla" komutu dilimler ve kenar dilimler
 
 `Assets/FitneVeFesat/Editor/FitneFesatAtlasImporter.cs`: Unity'de **Tools → Fitne ve Fesat → Import UI Atlas** komutu atlası JSON'a göre 15 sprite'a böler. 2D Sprite paketi gerekir. "Projeyi Hazırla" bu betiği çağırır, ardından 9-slice kenarlarını ve mobil sıkıştırmayı ekler (Unity 6000.6'da denendi). Düğme durumları ayrı sprite değil, renk tonuyla yapılır.
 
+## Tezhip simgeleri
+
+`Assets/FitneVeFesat/UI/Tezhip/`: `Kaynak/Tezhip_Ikon_Seti.png` sayfasından "Projeyi Hazırla" komutu keser (beyaz zemin şeffaflaşır, kenarlar yumuşar, simge kendi boyutuna kırpılır). Hilal ve yıldız alınmaz (amblem kullanılmaz kararı).
+
+| Dosya | Kullanım |
+| --- | --- |
+| `ates` | Kasaba sekmesi; ilk gün ve tartışma ekranı |
+| `mektup` | Günlük sekmesi; sabahki "Yalnız sana" kutusu |
+| `halka` | Roller sekmesi |
+| `hancer` | Sabah haberlerinde ölüm olduğunda |
+| `kapi` | Odadan ya da oyundan çıkış onayı |
+
+Rolüm sekmesinin simgesi atlastaki anahtardır (`icon_keys`).
+
+## Yazı tipleri
+
+`Assets/FitneVeFesat/Fonts/`: **El Messiri** (başlıklar, kalın yazılar) ve **Alegreya** (gövde metni), Google Fonts deposundan; ikisi de SIL Open Font License 1.1, lisans metinleri `OFL_ElMessiri.txt` ve `OFL_Alegreya.txt`. Değişken yazı tipleridir; Unity varsayılan (normal) kalınlığı kullanır, kalın yazı Unity'nin kalınlaştırmasıyla yapılır.
+
 ## Eksikler ve notlar
 
 - **Ana menü arka planı ve çerçevesi yatay** (1672 × 941). Oyun dikey ekranda oynanacağı için dikey bir ana menü görseli gerekecek ya da bu görsel dikey ekrana kırpılarak kullanılacak.

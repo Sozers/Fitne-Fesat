@@ -101,11 +101,14 @@ namespace FitneFesat.Game
                 Ui.ProgressSprite = art.progressFrame;
                 Ui.BadgeSprite = art.badgeShield;
                 Ui.BannerSprite = art.titleBanner;
+                Ui.TitleFont = art.titleFont;
+                Ui.BodyFont = art.bodyFont;
             }
             Application.targetFrameRate = 30;
             Application.runInBackground = true;
             UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
             playerName = PlayerPrefs.GetString(PrefName, "");
+            Sfx.Init(gameObject);
             BuildCanvas();
         }
 
@@ -359,7 +362,13 @@ namespace FitneFesat.Game
                         string key = JsonUtility.ToJson(v);
                         v.secondsLeft = left;
                         viewAt = Time.realtimeSinceStartup;
-                        if (view == null || view.phase != v.phase || view.round != v.round) Buzz(v.phase);
+                        if (view == null || view.phase != v.phase || view.round != v.round)
+                        {
+                            Buzz(v.phase);
+                            // Aşama sesleri yalnız oda sahibinin telefonunda (anlatıcı gibi).
+                            var cue = Sfx.CueFor(v.phase, v.round);
+                            if (isHost && cue.HasValue) Sfx.Play(cue.Value);
+                        }
                         view = v;
                         LogPhase();
                         if (autoPlay)
@@ -696,6 +705,9 @@ namespace FitneFesat.Game
             Ui.Button(col, "Adrese bağlan", () => JoinRoom(addressInput.text, NetConfig.TcpPort), Ui.Look.Normal, 46, 130);
 
             menuMessage = Ui.Label(col, message, 42, new Color32(0xFF, 0xB4, 0xA8, 0xFF), TextAnchor.MiddleCenter);
+            Ui.Space(col, 20);
+            SoundToggle(col, "Anlatıcı sesleri");
+            Ui.Label(col, "Oda kurarsan aşama sesleri (gece gongu, sabah çanı, divan davulu) senin telefonundan çalar.", 30, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
         }
 
         void RefreshRooms()
@@ -749,7 +761,8 @@ namespace FitneFesat.Game
             if (!string.IsNullOrEmpty(msg)) Ui.Label(body, msg, 38, new Color32(0xFF, 0xB4, 0xA8, 0xFF), TextAnchor.MiddleCenter);
 
             ActionButton(isHost ? "Odayı kapat" : "Odadan çık", () => Confirm(isHost ? "Odayı kapat?" : "Odadan çık?",
-                isHost ? "Odadaki herkesin bağlantısı kopar." : "İstersen yeniden katılabilirsin.", "Evet", () => Leave()), Ui.Look.Danger);
+                isHost ? "Odadaki herkesin bağlantısı kopar." : "İstersen yeniden katılabilirsin.", "Evet", () => Leave(), art != null ? art.tezhipKapi : null), Ui.Look.Danger);
+            if (isHost) SoundToggle(body, "Anlatıcı sesleri");
             if (isHost)
             {
                 bool ok = count >= lobby.minPlayers && count <= lobby.maxPlayers;
@@ -891,14 +904,29 @@ namespace FitneFesat.Game
         {
             if (tabBar == null) return;
             Ui.Clear(tabBar);
-            void TabButton(string label, Tab t)
+            // Sekme: üstte simge, altta kısa ad.
+            void TabButton(string label, Tab t, Sprite icon)
             {
-                Ui.Button(tabBar, label, () => { if (tab != t) { tab = t; dirty = true; } }, tab == t ? Ui.Look.Selected : Ui.Look.Normal, 36, TabHeight - 32);
+                var b = Ui.Button(tabBar, label, () => { if (tab != t) { tab = t; dirty = true; } }, tab == t ? Ui.Look.Selected : Ui.Look.Normal, 30, TabHeight - 32);
+                if (icon == null) return;
+                var trt = Ui.ButtonText(b).rectTransform;
+                trt.anchorMin = new Vector2(0, 0.04f);
+                trt.anchorMax = new Vector2(1, 0.42f);
+                trt.offsetMin = new Vector2(10, 0);
+                trt.offsetMax = new Vector2(-10, 0);
+                var ic = Ui.Panel(b.transform, Color.white, "Simge");
+                ic.sprite = icon;
+                ic.preserveAspect = true;
+                ic.raycastTarget = false;
+                var irt = ic.rectTransform;
+                irt.anchorMin = new Vector2(0.2f, 0.42f);
+                irt.anchorMax = new Vector2(0.8f, 0.94f);
+                irt.offsetMin = irt.offsetMax = Vector2.zero;
             }
-            TabButton("Kasaba", Tab.Kasaba);
-            TabButton("Rolüm", Tab.Rolum);
-            TabButton("Günlük", Tab.Gunluk);
-            TabButton("Roller", Tab.Roller);
+            TabButton("Kasaba", Tab.Kasaba, art != null ? art.tezhipAtes : null);
+            TabButton("Rolüm", Tab.Rolum, art != null ? art.iconKeys : null);
+            TabButton("Günlük", Tab.Gunluk, art != null ? art.tezhipMektup : null);
+            TabButton("Roller", Tab.Roller, art != null ? art.tezhipHalka : null);
         }
 
         void BuildGamePage()
@@ -958,7 +986,7 @@ namespace FitneFesat.Game
             {
                 Confirm(page == Page.Lobby && isHost ? "Odayı kapat?" : "Oyundan çık?",
                     isHost ? "Oda sahibisin; çıkarsan oyun herkes için biter." : "Aynı adla yeniden katılabilirsin.",
-                    "Çık", () => Leave());
+                    "Çık", () => Leave(), art != null ? art.tezhipKapi : null);
                 return;
             }
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -1140,10 +1168,12 @@ namespace FitneFesat.Game
         {
             Banner(body, "Sabah oldu", 60, 180);
             var news = Box(body);
+            if (art != null && view.morningPublic.Any(l => l.Contains("öldü"))) Icon(news, art.tezhipHancer, 110);
             foreach (var line in view.morningPublic) Ui.Label(news, line, 40, Ui.Murekkep, TextAnchor.MiddleCenter);
             if (view.morningPrivate.Count > 0)
             {
                 var letter = Box(body);
+                Icon(letter, art != null ? art.tezhipMektup : null, 90);
                 Ui.Label(letter, "Yalnız sana", 38, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
                 foreach (var line in view.morningPrivate) Ui.Label(letter, line, 38, Ui.Murekkep, TextAnchor.MiddleCenter);
             }
@@ -1157,11 +1187,13 @@ namespace FitneFesat.Game
         {
             if (FirstDay)
             {
+                Icon(body, art != null ? art.tezhipAtes : null, 120);
                 Hint("İlk gün: tanışın");
                 Note("Bugün oylama yok; gece birazdan çökecek. Rolüne Rolüm sekmesinden bak.");
             }
             else
             {
+                Icon(body, art != null ? art.tezhipAtes : null, 120);
                 Hint("Yüz yüze tartışın!");
                 Note("Süre bitince oylama başlar. Bir oyuncuya not düşmek için portresine dokun.");
                 if (view.alive) DayActions();
@@ -1262,7 +1294,7 @@ namespace FitneFesat.Game
             if (view.canReveal)
                 ActionButton("Ağa olduğumu açıkla", () => Confirm("Kimliğini açıkla?",
                     "Herkes Ağa olduğunu öğrenir, oyun iki sayılır; ama Hekim artık seni koruyamaz. Geri alınamaz.",
-                    "Açıkla", () => Send(Commands.Reveal)), Ui.Look.Danger);
+                    "Açıkla", () => Send(Commands.Reveal), art != null ? art.iconScale : null), Ui.Look.Danger);
 
             if (view.canJail)
             {
@@ -1349,7 +1381,7 @@ namespace FitneFesat.Game
             prt.offsetMax = new Vector2(-6, -6);
 
             Color nameColor = isSelected ? Ui.Murekkep : e.alive ? nameBase : new Color(nameBase.r, nameBase.g, nameBase.b, 0.55f);
-            var name = Ui.Label(cell, e.name, 32, nameColor, TextAnchor.MiddleCenter, e.you || isSelected ? FontStyle.Bold : FontStyle.Normal);
+            var name = Ui.Label(cell, e.name, 32, nameColor, TextAnchor.MiddleCenter, FontStyle.Bold);
             Band(name, 0.115f, 0.24f, 32);
 
             string sub = isSelected ? "seçimin"
@@ -1604,6 +1636,23 @@ namespace FitneFesat.Game
             Hint("Herkesin bildikleri", 44);
             if (view.publicLog.Count == 0) Note("Henüz bir şey yok.");
             foreach (var line in view.publicLog) Ui.Label(body, "• " + line, 36, TextColor);
+            if (isHost)
+            {
+                Ui.Space(body, 20);
+                SoundToggle(body, "Anlatıcı sesleri");
+            }
+        }
+
+        // Ses aç/kapa; seçim telefonda saklanır. Sesler yalnız oda sahibinin telefonunda çalar.
+        void SoundToggle(Transform parent, string what)
+        {
+            Button button = null;
+            button = Ui.Button(parent, $"{what}: {(Sfx.Enabled ? "açık" : "kapalı")}", () =>
+            {
+                Sfx.Enabled = !Sfx.Enabled;
+                Ui.ButtonText(button).text = $"{what}: {(Sfx.Enabled ? "açık" : "kapalı")}";
+                if (Sfx.Enabled) Sfx.Play(Sfx.Cue.Morning);
+            }, Ui.Look.Normal, 38, 120);
         }
 
         // ------------------------------------------------------------ Üst katmanlar
@@ -1644,10 +1693,11 @@ namespace FitneFesat.Game
         }
 
         // Geri alınamayan işlemler için onay penceresi.
-        void Confirm(string title, string text, string okLabel, Action onOk)
+        void Confirm(string title, string text, string okLabel, Action onOk, Sprite icon = null)
         {
             OpenOverlay(out var col, "Vazgeç");
-            Ui.Space(col, 80);
+            Ui.Space(col, icon != null ? 30 : 80);
+            Icon(col, icon, 170);
             Ui.Label(col, title, 54, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
             Ui.Label(col, text, 38, Ui.Murekkep, TextAnchor.MiddleCenter);
             Ui.Space(col, 30);
