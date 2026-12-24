@@ -15,17 +15,30 @@ namespace FitneFesat.Net
         readonly ConcurrentQueue<Packet> inbox = new ConcurrentQueue<Packet>();
         public bool Connected => connection != null && !connection.Closed;
 
-        public void Connect(string host, int port)
+        TcpClient pending;
+        IAsyncResult connecting;
+        public bool Connecting => pending != null;
+
+        // Ana döngü bağlantıyı beklemez. Geri tuşu, TCP kurulmadan da denemeyi iptal edebilir.
+        public void BeginConnect(string host, int port)
         {
-            var tcp = new TcpClient();
-            var result = tcp.BeginConnect(host, port, null, null);
-            if (!result.AsyncWaitHandle.WaitOne(TimeSpan.FromSeconds(4)) || !tcp.Connected)
+            pending = new TcpClient();
+            try { connecting = pending.BeginConnect(host, port, null, null); }
+            catch { Close(); throw; }
+        }
+
+        public bool TryFinishConnect()
+        {
+            if (connecting == null || !connecting.IsCompleted) return false;
+            try
             {
-                try { tcp.Close(); } catch (Exception) { }
-                throw new Exception($"{host}:{port} adresine bağlanılamadı.");
+                pending.EndConnect(connecting);
+                connection = new Connection(0, pending, inbox, null);
+                pending = null;
+                connecting = null;
+                return true;
             }
-            tcp.EndConnect(result);
-            connection = new Connection(0, tcp, inbox, null);
+            catch { Close(); throw; }
         }
 
         public void Send(string type, object body)
@@ -40,6 +53,9 @@ namespace FitneFesat.Net
 
         public void Close()
         {
+            pending?.Close();
+            pending = null;
+            connecting = null;
             connection?.Close();
             connection = null;
         }

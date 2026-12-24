@@ -177,7 +177,7 @@ Yapımcının kararı: türün yerleşik döngüsü (gündüz yargılama ile). O
 | İdam | 4 | 5 | 6 |
 
 **Yargılama**
-- Oylamada bir oyuncunun aldığı oy gücü, yaşayanların toplam oy gücünün yarısını geçince o oyuncu divana çıkar.
+- Oylamada bir oyuncunun aldığı oy gücü, yaşayanların toplam oy gücünün yarısını geçince o oyuncu divana çıkar. Ağa kimliğini açıklarsa verdiği oy yeni gücüyle hemen sayılır. Çoğunluk oluşursa başka oy beklenmez.
 - Hüküm: Suçlu oy gücü Masum oy gücünden fazlaysa suçlu bulunur; eşitlikte ya da azsa beraat eder. Sanık hüküm veremez. Açıklanmış Ağa'nın oyu hükümde de iki sayılır.
 - Beraat edilirse oylama, kalan süresiyle (en az 10 sn; oylama süresi 10 sn'den kısaysa o kadar) kaldığı yerden sürer; oylar sıfırlanır. Bir günde en çok 3 yargılama yapılır (oda ayarı); üçüncüsü de beraatle biterse gün biter.
 - Suçlu bulunan idam edilince gün biter, gece başlar. Oylama süresi yargılamasız biterse de gün biter.
@@ -329,7 +329,8 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 
 - Dikey menüde altı rol Boğaz kıyısında ateş başında oturur. Üstte oyun adı, altta kitap simgesiyle açılan Nasıl oynanır, Oyna ve dişli simgesiyle açılan Ayarlar bulunur. Menüde yazı alanı yoktur.
 - Oyuncu adını Oyna ekranında girer. Burada oda kurabilir, aynı ağdaki odaları görebilir veya IP adresiyle katılabilir. Yakındaki oda araması bu ekrandan çıkınca durur.
-- Ayarlar ekranı desteklenen dili (Türkçe) gösterir. Aşama sesi, titreşim ve ekranın açık kalması tercihleri telefona kaydedilir. Oyuncu kayıtlı adını ve son oda adresini buradan silebilir.
+- Lobi aynı adla gelen oyuncuları adlarının sonuna sayı ekleyerek ayırır. Oda sahibi her katılımcıya ayrı bir dönüş bileti gönderir. Oyun sırasında aynı cihazdaki oyuncu, son oda adresi ve lobideki adıyla döndüğünde bu bilet denetlenir. Bilet geçerliyse bağlantı yenilenir, rol ve seçimler korunur. Diğer oyuncuların biletleri gönderilmez.
+- Ayarlar ekranı desteklenen dili (Türkçe) gösterir. Aşama sesi, titreşim ve ekranın açık kalması tercihleri telefona kaydedilir. Oyuncu kayıtlı adını, son oda adresini ve dönüş biletini buradan silebilir.
 - Sabah ve günlükteki bildirimler olay türünün simgesiyle gösterilir. Özel bilgi ve simgesi yalnızca ilgili oyuncuya iletilir. Oyun sonu arka planı Kasaba, Kumpas, Yamyam veya beraberlik sonucuna göre belirlenir.
 
 **Ekran düzeni (oyun boyunca aynı)**
@@ -387,4 +388,4 @@ Yapımcının 24 Aralık isteği: süreler, roller ve bazı kurallar oyunun içi
 - **Süreler:** Hızlı, Klasik (varsayılan) ve Rahat önayarları (5. bölüm) ya da her aşama için – / + ile tek tek. Tek tek değişince önayar "Özel" görünür. Sınırlar: tanışma 10–180, gece 15–120, sabah 5–20, tartışma 15–300, oylama 15–120, savunma 10–60, hüküm 10–45, son sözler 3–30, idam 3–10 sn.
 - **Roller:** 12 özel rol tek tek kapatılabilir: Ağa, Kadı, Kabadayı, Hekim, Gözcü, Çengi (Kasaba), Zorba, Müfteri (Kumpas), Derviş, Yamyam, Kanlı, Maskara (Tarafsız). Subaşı her oyunda bulunur; Ahali ve Fedai boş kalan yerleri doldurur, kapatılamaz. Taraf sayıları 8. bölümdeki tablodan gelir; açık tarafsız rol sayısı tarafsız yerinden azsa kalan yerler Kasaba'ya geçer. Zorba kapalıysa Kumpas'ın saldırganı Fedai'dir.
 - **Kurallar:** bir günde en çok yargılama (1–3), açıklanmış Ağa'nın oy gücü (2–3), Kadı'nın infaz hakkı (1–3), Kabadayı'nın saldırı hakkı (1–3), Hekim'in kendini koruma hakkı (0–2), beraberlik için kimse ölmeden geçen tur (2–5).
-- Ayarlar ağ protokolünün parçasıdır; protokol 6'ya çıktı, eski sürümler bu odalara katılamaz.
+- Oda ayarları ile oyuncunun dönüş bileti ağ protokolü 7 ile birlikte iletilir. Eski sürümler bu odalara katılamaz.

@@ -646,6 +646,7 @@ namespace FitneFesat.Core
             if (!DayActionPhase) return false;
             p.Revealed = true;
             Public($"{Round}. gün: {p.Name} kendini Ağa olarak açıkladı. Oyu artık {Balance.AgaVotePower} sayılır.", NoticeKind.DoubleVote);
+            if (Phase == Phase.Voting && votes.TryGetValue(playerId, out int target)) CheckMajority(target);
             return true;
         }
 
@@ -685,14 +686,15 @@ namespace FitneFesat.Core
             var t = P(target);
             if (t == null || !t.Alive || t.Id == voter) return false;
             votes[voter] = target;
-            if (Tally(target) * 2 > TotalVotePower()) StartTrial(target);
+            CheckMajority(target);
             return true;
         }
 
         public int TrialsLeft => Math.Max(0, Balance.MaxTrialsPerDay - trialsToday);
 
-        void StartTrial(int target)
+        void CheckMajority(int target)
         {
+            if (Tally(target) * 2 <= TotalVotePower()) return;
             Accused = target;
             trialsToday++;
             verdicts.Clear();

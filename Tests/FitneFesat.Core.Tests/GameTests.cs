@@ -568,6 +568,44 @@ namespace FitneFesat.Core.Tests
             Assert.AreEqual(Phase.Night, g.Phase, "üçüncü beraatten sonra gün biter");
         }
 
+        [TestCase(2)]
+        [TestCase(3)]
+        public void Oylamada_aga_kimligini_aciklayinca_mevcut_oyu_divani_baslatabilir(int power)
+        {
+            var g = Make(Role.Aga, Role.Subasi, Role.Hekim, Role.Ahali, Role.Ahali, Role.Fedai);
+            var settings = RoomSettings.Default();
+            if (power == 3) settings.StepRule(RoomSettings.Rule.AgaOyu, 1);
+            settings.ApplyTo(g.Balance);
+            g.ResolveNight();
+            g.BeginDiscussion();
+            g.BeginVoting();
+            Assert.True(g.Vote(0, 5));
+            Assert.True(g.Vote(1, 5));
+            Assert.True(g.Vote(2, 5));
+            Assert.AreEqual(Phase.Voting, g.Phase);
+            Assert.True(g.RevealAga(0));
+            Assert.AreEqual(power + 2, g.Tally(5));
+            Assert.AreEqual(Phase.Defense, g.Phase);
+            Assert.AreEqual(5, g.Accused);
+        }
+
+        [Test]
+        public void Aga_oyunu_geri_cektiyse_kimlik_aciklamasi_divani_baslatmaz()
+        {
+            var g = Make(Role.Aga, Role.Subasi, Role.Hekim, Role.Ahali, Role.Fedai, Role.Dervis);
+            g.ResolveNight();
+            g.BeginDiscussion();
+            g.BeginVoting();
+            g.Vote(0, 5);
+            g.Vote(1, 5);
+            g.Vote(2, 5);
+            g.Vote(0, -1);
+            Assert.True(g.RevealAga(0));
+            Assert.AreEqual(2, g.Tally(5));
+            Assert.AreEqual(Phase.Voting, g.Phase);
+            Assert.AreEqual(-1, g.Accused);
+        }
+
         [Test]
         public void Aciklanmis_aganin_hukum_oyu_iki_sayilir()
         {
