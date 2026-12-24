@@ -38,6 +38,13 @@ namespace FitneFesat.Core
         {
             if (!TryGetCounts(players, out int kasaba, out int kumpas, out int tarafsiz))
                 throw new ArgumentOutOfRangeException(nameof(players), "Oyuncu sayısı 6 ile 15 arasında olmalı.");
+            if (settings != null && settings.IsSimple)
+            {
+                int k = SimpleKillers(players, settings.killers);
+                var simple = Enumerable.Repeat(Role.Fedai, k).ToList();
+                simple.AddRange(Enumerable.Repeat(Role.Ahali, players - k));
+                return simple;
+            }
             bool On(Role r) => settings == null || settings.IsOn(r);
 
             var neutrals = Neutrals.Where(On).ToList();
@@ -88,6 +95,15 @@ namespace FitneFesat.Core
             roles.AddRange(neutrals.Take(tarafsiz));
 
             return roles;
+        }
+
+        // Basit modda katil sayısı: ayar 0 ise taraf tablosundaki Kumpas sayısı. Katiller hiçbir zaman
+        // oyuncuların yarısına ulaşmaz (6 kişide en çok 2).
+        public static int SimpleKillers(int players, int setting)
+        {
+            TryGetCounts(players, out _, out int kumpas, out _);
+            int k = setting > 0 ? setting : kumpas;
+            return Math.Max(1, Math.Min(k, (players - 1) / 2));
         }
 
         public static void Shuffle<T>(IList<T> list, Random rng)

@@ -40,7 +40,7 @@ Pencereler elle de açılabilir: `FitneFesat.exe -ad Ali -oda-kur`, `FitneFesat.
 
 ## Telefonlarda oynama (yerel ağ)
 
-- Bütün telefonlarda aynı oyun sürümü kurulu olmalı. Oda ayarları ve dönüş bileti birlikte ağ protokolü 7'yi kullanıyor. Önceki sürümler bu odalara katılamaz.
+- Bütün telefonlarda aynı oyun sürümü kurulu olmalı. Oda ayarları ve dönüş bileti (oyun modu dahil) birlikte ağ protokolü 8'i kullanıyor. Önceki sürümler bu odalara katılamaz.
 - Aynı Wi-Fi ağına veya bir telefonun paylaştığı ağa bağlanın. **Oyna** bölümünde adınızı yazın.
 - Bir oyuncu **Oda kur**'a basar. Oyunu bu telefon yönetir.
 - Diğer oyuncular **Yakındaki odalar** listesinden odanın adına dokunur.

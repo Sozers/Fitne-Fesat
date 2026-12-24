@@ -383,9 +383,19 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 
 Yapımcının 24 Aralık isteği: süreler, roller ve bazı kurallar oyunun içinden ayarlanabilsin.
 
-- Lobide herkes ayarların özetini görür (süre önayarı, tartışma ve gece süresi, açık rol sayısı, kuralların değişip değişmediği). "Oda ayarları" penceresini oda sahibi değiştirir; ötekiler yalnız görür ve değişiklikleri anında izler.
+- **Oyun modu** (yapımcının 24 Aralık isteği): Normal ya da Basit. Ayrıntı aşağıda, "Basit mod".
+- Lobide herkes ayarların özetini görür (oyun modu, süre önayarı, tartışma ve gece süresi, açık rol ya da katil sayısı, kuralların değişip değişmediği). "Oda ayarları" penceresini oda sahibi değiştirir; ötekiler yalnız görür ve değişiklikleri anında izler.
 - Ayarlar yalnız lobide değişir; oyun başlarken o anki ayarlar kullanılır. Oda sahibinin telefonunda saklanır, bir sonraki odada da geçerlidir. "Varsayılanlara dön" hepsini Klasik önayara ve varsayılan kurallara döndürür.
 - **Süreler:** Hızlı, Klasik (varsayılan) ve Rahat önayarları (5. bölüm) ya da her aşama için – / + ile tek tek. Tek tek değişince önayar "Özel" görünür. Sınırlar: tanışma 10–180, gece 15–120, sabah 5–20, tartışma 15–300, oylama 15–120, savunma 10–60, hüküm 10–45, son sözler 3–30, idam 3–10 sn.
-- **Roller:** 12 özel rol tek tek kapatılabilir: Ağa, Kadı, Kabadayı, Hekim, Gözcü, Çengi (Kasaba), Zorba, Müfteri (Kumpas), Derviş, Yamyam, Kanlı, Maskara (Tarafsız). Subaşı her oyunda bulunur; Ahali ve Fedai boş kalan yerleri doldurur, kapatılamaz. Taraf sayıları 8. bölümdeki tablodan gelir; açık tarafsız rol sayısı tarafsız yerinden azsa kalan yerler Kasaba'ya geçer. Zorba kapalıysa Kumpas'ın saldırganı Fedai'dir.
+- **Roller (Normal mod):** 12 özel rol tek tek kapatılabilir: Ağa, Kadı, Kabadayı, Hekim, Gözcü, Çengi (Kasaba), Zorba, Müfteri (Kumpas), Derviş, Yamyam, Kanlı, Maskara (Tarafsız). Subaşı her oyunda bulunur; Ahali ve Fedai boş kalan yerleri doldurur, kapatılamaz. Taraf sayıları 8. bölümdeki tablodan gelir; açık tarafsız rol sayısı tarafsız yerinden azsa kalan yerler Kasaba'ya geçer. Zorba kapalıysa Kumpas'ın saldırganı Fedai'dir.
 - **Kurallar:** bir günde en çok yargılama (1–3), açıklanmış Ağa'nın oy gücü (2–3), Kadı'nın infaz hakkı (1–3), Kabadayı'nın saldırı hakkı (1–3), Hekim'in kendini koruma hakkı (0–2), beraberlik için kimse ölmeden geçen tur (2–5).
-- Oda ayarları ile oyuncunun dönüş bileti ağ protokolü 7 ile birlikte iletilir. Eski sürümler bu odalara katılamaz.
+- Oda ayarları (oyun modu dahil) ile oyuncunun dönüş bileti ağ protokolü 8 ile birlikte iletilir. Eski sürümler bu odalara katılamaz.
+
+**Basit mod**
+
+Yeni oyuncular ve kısa oyunlar için: yalnız Ahali ve katiller.
+- Roller: katiller Fedai'dir (Kumpas), geri kalan herkes Ahali'dir (Kasaba). Subaşı, öteki özel roller ve tarafsızlar çıkmaz.
+- Katil sayısı oda sahibinin ayarıdır. "Otomatik"te 8. bölümdeki tablonun Kumpas sayısıdır: 6–9 kişide 2, 10–15 kişide 3. Elle 1–4 seçilebilir. Katiller hiçbir zaman oyuncuların yarısına ulaşmaz (6–7 kişide en çok 2, 8–9 kişide en çok 3).
+- Gece: katiller birbirini tanır ve birbirlerinin seçimini öneri olarak görür. Zorba olmadığı için hedefi kıdemli Fedai belirler ve saldırıyı o yapar; kıdemli Fedai ölürse sıradaki geçer. Ahali'ye de aynı gece ekranı ve onay düğmesi gösterilir; kimin katil olduğu telefon hareketlerinden anlaşılmaz.
+- Gündüz, yargılama, süreler ve kazanma koşulları Normal modla aynıdır: katillerin hepsi ölünce Kasaba, Ahali'nin hepsi ölünce Kumpas kazanır; kimse ölmeden geçen tur sınırında oyun berabere biter.
+- Basit modda yalnız "bir günde en çok yargılama" ve "beraberlik" kuralları gösterilir; öteki kurallar özel rollerle ilgilidir.
