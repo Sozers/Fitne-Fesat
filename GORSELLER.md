@@ -55,6 +55,10 @@ Rolüm sekmesinin simgesi atlastaki anahtardır (`icon_keys`).
 
 `Assets/FitneVeFesat/Fonts/`: **El Messiri** (başlıklar, kalın yazılar) ve **Alegreya** (gövde metni), Google Fonts deposundan; ikisi de SIL Open Font License 1.1, lisans metinleri `OFL_ElMessiri.txt` ve `OFL_Alegreya.txt`. Değişken yazı tipleridir; Unity varsayılan (normal) kalınlığı kullanır, kalın yazı Unity'nin kalınlaştırmasıyla yapılır.
 
+## Stüdyo logosu
+
+`Assets/FitneVeFesat/UI/Giris/mysterious_cengaver.jpg` (1024×1280): Mysterious Cengaver Studios logosu, Realmbreaker'daki açılış kartıyla aynı görsel. Açılışta beyaz, köşeleri yuvarlak kartın içinde gösterilir (`TASARIM.md` 13. bölüm, Açılış).
+
 ## Eksikler ve notlar
 
 - **Ana menü arka planı ve çerçevesi yatay** (1672 × 941). Oyun dikey ekranda oynanacağı için dikey bir ana menü görseli gerekecek ya da bu görsel dikey ekrana kırpılarak kullanılacak.

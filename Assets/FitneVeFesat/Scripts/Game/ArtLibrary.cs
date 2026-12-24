@@ -40,6 +40,9 @@ namespace FitneFesat.Game
         public Font titleFont;
         public Font bodyFont;
 
+        // Açılıştaki stüdyo kartı (Mysterious Cengaver Studios).
+        public Sprite studioLogo;
+
         public Sprite Portrait(int role)
         {
             return portraits != null && role >= 0 && role < portraits.Length ? portraits[role] : null;

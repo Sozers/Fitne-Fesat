@@ -1,12 +1,12 @@
 # Fitne&Fesat — yol haritası
 
-Son güncelleme: 23 Aralık 2026.
+Son güncelleme: 24 Aralık 2026.
 
 ## Şu anki durum
 
 Oyun baştan sona oynanabiliyor: 6–15 kişi, telefonlar yerel ağda (LAN) bağlanıyor, oyunu oda kuran telefon yönetiyor. Windows'ta telefon gibi dikey pencerelerle denenebiliyor, Android için APK çıkıyor. Eksik olanlar çoğunlukla dış işler: gerçek telefon denemesi, görseller, ses dosyaları, reklam ve mağazalar.
 
-Dallar: `FitneFesat` ana daldır. Şu işler birbirinin üstüne kurulu olarak `claude/yazi-simge-ses` dalında çekme isteği bekliyor: Müneccim'in kaldırılması, telefon arayüzü, görsel prompt'larının 3. sürümü, yazı tipleri, tezhip simgeleri ve ses sistemi.
+Dallar: `FitneFesat` ana daldır; işler `claude/<konu>` dallarında yapılıp çekme isteğiyle birleşir.
 
 Kim yapacak: **(Yapımcı)** yalnız yapımcının yapabileceği işler (hesap, karar, görsel üretimi, telefonla deneme); **(Yardımcı)** depoda çalışan yapay zekâ yardımcısının yapabileceği işler.
 
@@ -39,6 +39,7 @@ Kim yapacak: **(Yapımcı)** yalnız yapımcının yapabileceği işler (hesap, 
 - [x] Telefon arayüzü: sabit eylem çubuğu, alt sekmeler (Kasaba, Rolüm, Günlük, Roller), ortak oyuncu ızgarası, basılı tutunca açılan rol kartı, oyuncu notları, güvenli alan, geri tuşu, onay pencereleri (`TASARIM.md` 13. bölüm)
 - [x] Yazı tipleri: El Messiri (başlıklar) ve Alegreya (metin), ikisi de OFL lisanslı
 - [x] Tezhip simgeleri: ateş, mektup, halka, hançer, kapı (sekmelerde, sabah haberinde, onay pencerelerinde)
+- [x] Açılışta Mysterious Cengaver Studios logosu (Realmbreaker'daki gibi beyaz kart, altında "SUNAR")
 - [x] Ses sistemi: oda sahibinin telefonunda aşama sesleri (gong, çan, davul; şimdilik kodla üretiliyor), dokunma sesi yok, açma kapama düğmesi
 - [x] `GORSELLER.md` (eldeki görseller) ve `GORSEL_PROMPTLARI.md` (üretilecek görsellerin prompt'ları, 3. sürüm)
 
@@ -63,10 +64,12 @@ Kim yapacak: **(Yapımcı)** yalnız yapımcının yapabileceği işler (hesap, 
 - [ ] Gerçek ses dosyaları (`Assets/Resources/Sesler/`); gelene kadar kodla üretilen sesler çalar **(Yapımcı, Yardımcı)**
 
 ### Reklam
-- [ ] Reklam ağının seçimi: Unity LevelPlay ya da Google AdMob **(Yapımcı)**
-- [ ] Reklamların nerede çıkacağının kararı (öneri: lobide ve oyun sonunda; gece, tartışma ve oylama sırasında değil) **(Yapımcı)**
-- [ ] Reklam entegrasyonu **(Yardımcı)**
-- [ ] Kişisel veri onayı: Avrupa için onay penceresi, iOS'ta izleme izni **(Yardımcı)**
+- [x] Reklam ağı: Google AdMob; ilk yer lobide üstte küçük şerit **(Yapımcı)**
+- [x] Lobi şeridi, Google onay penceresi, menüde gizlilik seçenekleri; şimdilik deneme kimlikleri (`TASARIM.md` 13. bölüm)
+- [ ] AdMob hesabı; uygulama ve reklam birimi kimliklerinin oyuna yazılması **(Yapımcı, Yardımcı)**
+- [ ] AdMob panelinde Avrupa onay mesajının (GDPR) açılması **(Yapımcı)**
+- [ ] Başka reklam yerleri gerekirse karar (ör. oyun sonunda tam ekran) **(Yapımcı)**
+- [ ] iOS'ta izleme izni (ATT) penceresi **(Yardımcı)**
 
 ### iOS
 - [ ] Apple geliştirici hesabı (yıllık ücretli) **(Yapımcı)**
