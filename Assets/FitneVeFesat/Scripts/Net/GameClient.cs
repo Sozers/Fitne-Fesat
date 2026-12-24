@@ -56,60 +56,66 @@ namespace FitneFesat.Net
             public DateTime LastSeen;
         }
 
-        UdpClient udp;
-        volatile bool running;
+        volatile UdpClient udp;
+        bool searching;
         readonly object roomLock = new object();
         readonly Dictionary<string, Room> rooms = new Dictionary<string, Room>();
 
         public void Start()
         {
-            if (running) return;
-            running = true;
+            if (searching) return;
+            searching = true;
+            ServiceDiscovery.Browse();
+#if !UNITY_IOS || UNITY_EDITOR
             LanSupport.AcquireBroadcast();
             try
             {
-                udp = new UdpClient(0) { EnableBroadcast = true };
-                new Thread(ReceiveLoop) { IsBackground = true, Name = "FitneFesat oda arama" }.Start();
-                new Thread(AskLoop) { IsBackground = true, Name = "FitneFesat oda sorma" }.Start();
+                // Oyna ekranı hızla yeniden açılırsa eski iş parçacıkları yeni sokete geçmesin.
+                var socket = new UdpClient(0) { EnableBroadcast = true };
+                udp = socket;
+                new Thread(() => ReceiveLoop(socket)) { IsBackground = true, Name = "FitneFesat oda arama" }.Start();
+                new Thread(() => AskLoop(socket)) { IsBackground = true, Name = "FitneFesat oda sorma" }.Start();
             }
             catch (SocketException)
             {
-                running = false;
                 LanSupport.ReleaseBroadcast();
             }
+#endif
         }
 
-        void AskLoop()
+        void AskLoop(UdpClient socket)
         {
             byte[] ask = Encoding.UTF8.GetBytes(NetConfig.DiscoveryAsk);
             List<IPAddress> targets = null;
-            for (int tick = 0; running; tick++)
+            for (int tick = 0; udp == socket; tick++)
             {
                 // Telefon ağ değiştirebilir (Wi-Fi'ye sonradan bağlanmak gibi); adresler ara ara yenilenir.
                 if (tick % 5 == 0) targets = LanSupport.BroadcastAddresses();
                 foreach (var target in targets)
                 {
-                    try { udp.Send(ask, ask.Length, new IPEndPoint(target, NetConfig.DiscoveryPort)); } catch (Exception) { }
+                    try { socket.Send(ask, ask.Length, new IPEndPoint(target, NetConfig.DiscoveryPort)); } catch (Exception) { }
                 }
-                try { udp.Send(ask, ask.Length, new IPEndPoint(IPAddress.Loopback, NetConfig.DiscoveryPort)); } catch (Exception) { }
+                try { socket.Send(ask, ask.Length, new IPEndPoint(IPAddress.Loopback, NetConfig.DiscoveryPort)); } catch (Exception) { }
                 Thread.Sleep(1000);
             }
         }
 
-        void ReceiveLoop()
+        void ReceiveLoop(UdpClient socket)
         {
-            while (running)
+            while (udp == socket)
             {
                 try
                 {
                     var from = new IPEndPoint(IPAddress.Any, 0);
-                    string msg = Encoding.UTF8.GetString(udp.Receive(ref from));
+                    string msg = Encoding.UTF8.GetString(socket.Receive(ref from));
                     var parts = msg.Split('|');
-                    if (parts.Length == 3 && parts[0] == NetConfig.DiscoveryReply && int.TryParse(parts[2], out int port))
+                    if (parts.Length == 3 && parts[0] == NetConfig.DiscoveryReply && int.TryParse(parts[2], out int port)
+                        && port >= NetConfig.TcpPort && port < NetConfig.TcpPort + NetConfig.PortCount)
                     {
                         string address = from.Address.ToString();
                         lock (roomLock)
                         {
+                            if (udp != socket) return;
                             string key = parts[1] + "@" + port;
                             // Aynı oda hem 127.0.0.1 hem ağ adresinden yanıt verebilir; ağ adresi yeğlenir.
                             if (!rooms.TryGetValue(key, out var room) || room.Address == "127.0.0.1")
@@ -120,27 +126,35 @@ namespace FitneFesat.Net
                 }
                 catch (Exception)
                 {
-                    if (!running) return;
+                    if (udp != socket) return;
                 }
             }
         }
 
         public List<Room> Rooms()
         {
+            var list = new List<Room>();
             lock (roomLock)
             {
-                var list = new List<Room>();
                 foreach (var r in rooms.Values)
                     if ((DateTime.UtcNow - r.LastSeen).TotalSeconds < 4) list.Add(r);
-                return list;
             }
+            if (searching)
+                foreach (var row in ServiceDiscovery.Snapshot().Split('\n'))
+                    if (RoomAddress.ReadService(row, out var address, out var port, out var name)
+                        && !list.Exists(r => r.Address == address && r.Port == port))
+                        list.Add(new Room { Address = address, Port = port, Name = name });
+            return list;
         }
 
         public void Stop()
         {
-            if (running) LanSupport.ReleaseBroadcast();
-            running = false;
-            try { udp?.Close(); } catch (Exception) { }
+            if (searching) ServiceDiscovery.StopBrowse();
+            searching = false;
+            var socket = udp;
+            udp = null;
+            if (socket != null) LanSupport.ReleaseBroadcast();
+            try { socket?.Close(); } catch (Exception) { }
             lock (roomLock) rooms.Clear();
         }
     }

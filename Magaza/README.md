@@ -1,0 +1,47 @@
+# Fitne&Fesat mağaza hazırlığı
+
+## Mağaza metni
+
+**Uygulama adı**
+
+Fitne&Fesat
+
+**Kısa açıklama**
+
+Arkadaşlarınla aynı odada gizli roller, gece planları ve divanda yüzleşme.
+
+**Açıklama**
+
+Sabah kasabada bir haber yayılıyor. Dün gece kimi gördün? Kimin sözüne güveneceksin? Adını temize çıkarmak isteyenlerin savunmasını dinle, ipuçlarını birleştir ve divanda oyunu ver.
+
+Fitne&Fesat, aynı ortamda bir araya gelen 6–15 kişi için Osmanlı temalı bir gizli rol oyunudur. Her oyuncu kendi telefonundan katılır. Biriniz oda kurar, diğerleri aynı Wi-Fi ağı veya kişisel erişim noktası üzerinden odaya girer. Oda sahibinin telefonu oyunu yönetir. Hepiniz oynayabilirsiniz.
+
+- Kartına basılı tutarak gizli rolünü öğren. Parmağını kaldırınca kart kapanır.
+- İlk gün kasabayla tanış. Gece olunca rolüne göre birini koru, araştır veya kendi planını uygula.
+- Sabah haberlerini oku. Şüphelendiğin kişilerle ilgili özel notlar al, arkadaşlarınla yüz yüze tartış.
+- Birini divana çağır, savunmasını dinle ve gizli oyunu ver.
+- Kasaba, Kumpas ve Tarafsızlar arasındaki 15 farklı rolün yeteneklerini oyun içindeki ansiklopediden öğren.
+
+Her oyuncunun telefonunda aynı oyun sürümü bulunmalı. Oyun Türkçedir.
+
+## Görseller
+
+[Ana menü](Ekranlar/01-Ana-menu.png) · [Roller](Ekranlar/02-Roller.png) · [Rol kartı](Ekranlar/03-Rol-karti.png) · [Gece](Ekranlar/04-Gece.png) · [Sabah haberleri](Ekranlar/05-Sabah.png) · [Oylama](Ekranlar/06-Oylama.png) · [Hüküm](Ekranlar/07-Hukum.png)
+
+Yedi görüntü Windows deneme sürümünün dikey Unity arayüzünden 1080 × 1920 piksel boyutunda alındı. Oyuncu adları deneme verisidir. Yayımlamadan önce ilgili telefonlarda son sürümle karşılaştırın. iPhone görüntülerini Apple'ın istediği cihaz boyutlarında ayrıca alın.
+
+## Yayın kontrolü
+
+- [ ] Yayıncı, destek adresi ve [gizlilik sayfası](gizlilik.html) için herkese açık adres eklendi. Taslak, seçilen reklam ağına ve son uygulamaya göre güncellendi.
+- [ ] Mağaza gizlilik beyanları son paketteki veri akışına göre dolduruldu. Yerel bağlantıların, tercihler ile oda bilgilerinin ve varsa reklam sağlayıcısının etkisi incelendi.
+- [ ] Yaş derecelendirme anketlerinde rol gereği aldatma, kurmaca öldürme, yargılama ve infaz, stilize silah simgeleri, yüz yüze oyuncu etkileşimi ve reklam durumu belirtildi. Dereceyi mağazalar belirler.
+- [ ] İncelemeye, 6 kişilik bir turun nasıl başlatılacağı ve yerel ağ gereksinimi açıklandı.
+- [ ] İmzalı sürümle kapalı deneme tamamlandı.
+
+## Android paketleri
+
+Unity'de **Fitne ve Fesat → Android APK Derle** kurulabilir test paketini oluşturur. **Android Deneme AAB Derle** deneme anahtarıyla `Builds/Android/FitneFesat-Deneme.aab` üretir. Bu dosya mağazaya gönderilmez.
+
+Mağaza için yapımcının kendi yükleme anahtarı gerekir. Anahtarı proje dışında tutun ve güvenli bir yedek alın. Unity'nin Android Publishing Settings bölümünde özel anahtarı ve takma adını seçin. Parolaları yalnızca yerel ayarlara girin. Sürüm kodunu kontrol edip **Fitne ve Fesat → Android Mağaza AAB Derle** komutunu kullanın. Bu komut özel imza bilgileri eksikse durur. Yerel imza ayarlarını ve anahtar dosyalarını Git'e göndermeyin.
+
+[Android imza rehberi](https://developer.android.com/studio/publish/app-signing) yükleme anahtarı ile mağaza imzasını açıklar. [Apple gizlilik beyanları](https://developer.apple.com/app-store/app-privacy-details/) ve [ekran boyutları](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) yayın incelemesine hazırlanırken kontrol edilmelidir.

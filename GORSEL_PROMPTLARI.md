@@ -1,6 +1,6 @@
 # Fitne&Fesat — arayüz görselleri için DALL·E prompt'ları (3. sürüm)
 
-Var olan görsellerin (rol portreleri, `FitneFesat_UI_Atlas.png`, `main_menu_background.png`) üslubunu korumak için yazıldı. Müneccim yoktur.
+Var olan görsellerin (rol portreleri, `FitneFesat_UI_Atlas.png`, `main_menu_background.png`) üslubunu korumak için yazıldı. Üretilen dosyalar ve Unity bağlantıları [görsel kılavuzunda](GORSELLER.md) yer alır.
 
 **1. sürümden farklar (yapımcının denemesinden sonra):**
 - Bayrak, sancak, flama yok. Hilal hiçbir amblemde yok; yalnız gece gökyüzünde ay olarak bulunabilir.

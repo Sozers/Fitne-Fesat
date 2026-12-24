@@ -10,7 +10,7 @@ Durum: ilk sürüm. Kaynak: yapımcının roller ve mekanikler belgesi; boşlukl
 - Yönetim: oyun kendi kendini yönetir. Aşamaları, süreleri, gece çözümünü ve açıklamaları uygulama yürütür; anlatıcı ya da yönetici oyuncu gerekmez.
 - Platform: Android ve iOS. Ekran: yalnız mobil, dikey.
 - Oyuncu sayısı: 6–15.
-- Para kazanma: oyun ücretsiz, reklamlı.
+- Oyun ücretsizdir. Reklam yalnızca oyun sonu ekranında, oyun başına en fazla bir kez gösterilebilir. Lobi, gece, tartışma, oylama ve diğer oyun aşamalarında reklam gösterilmez. Ağ seçilene kadar reklam kapalıdır.
 - İlke: derinlik karmaşık kurallardan değil, roller arasındaki etkileşimlerden ve oyuncuların birbirine söylediği yalanlardan gelir. Saldırı ve savunma seviyeleri, karmaşık bağışıklıklar ve ölüm sonrası saldırılar şimdilik yoktur.
 
 ## 2. Taraflar ve kazanma koşulları
@@ -310,19 +310,24 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 
 ## 13. Telefon arayüzü
 
-Türün mobil oyunları ve yüz yüze parti uygulamaları incelenerek telefonda tek elle oynanacak biçimde düzenlendi.
+**Ana menü ve oda arama**
+
+- Dikey menüde altı rol Boğaz kıyısında ateş başında oturur. Üstte oyun adı, altta kitap simgesiyle açılan Nasıl oynanır, Oyna ve dişli simgesiyle açılan Ayarlar bulunur. Menüde yazı alanı yoktur.
+- Oyuncu adını Oyna ekranında girer. Burada oda kurabilir, aynı ağdaki odaları görebilir veya IP adresiyle katılabilir. Yakındaki oda araması bu ekrandan çıkınca durur.
+- Ayarlar ekranı desteklenen dili (Türkçe) gösterir. Aşama sesi, titreşim ve ekranın açık kalması tercihleri telefona kaydedilir. Oyuncu kayıtlı adını ve son oda adresini buradan silebilir.
+- Sabah ve günlükteki bildirimler olay türünün simgesiyle gösterilir. Özel bilgi ve simgesi yalnızca ilgili oyuncuya iletilir. Oyun sonu arka planı Kasaba, Kumpas, Yamyam veya beraberlik sonucuna göre belirlenir.
 
 **Ekran düzeni (oyun boyunca aynı)**
-- Üstte ince bilgi şeridi: aşamanın adı, kalan süre ve süre çubuğu.
+- Üst şerit güneş veya dolunay simgesi, aşamanın adı, kalan süre ve süre çubuğunu gösterir. Alt sekmelerin simgeleri ve adları birlikte görünür.
 - Ortada kaydırılan içerik: önce ne yapılacağını söyleyen tek, büyük bir yönerge; altında oyuncu ızgarası.
 - Altta, başparmağın eriştiği yerde, sabit **eylem çubuğu**: aşamanın asıl düğmesi ("Geceyi onayla", "Oyumu geri çek", "Suçlu" / "Masum", "Yeni oyun") ve role özgü gündüz eylemi (Ağa'nın açıklaması, Kadı'nın zindan seçimi). Kaydırmadan hep görünür.
 - En altta **sekmeler**: Kasaba (oyun), Rolüm, Günlük, Roller. Aşama değişince Kasaba sekmesine dönülür.
 - Ekran telefonun güvenli alanına sığar: çentik, kamera deliği ve alttaki ev çubuğu bölgeleri boş kalır.
 
 **Oyuncu ızgarası**
-- Bütün aşamalarda seçim aynı biçimde yapılır: oyuncunun portresine dokunulur (gece hedefi, divan oyu, Kadı'nın zindan seçimi). Seçilen karo altın renkle belirir ve altına "seçimin" yazar; yeniden dokununca oy geri alınır.
+- Bütün aşamalarda seçim aynı biçimde yapılır: oyuncunun portresine dokunulur (gece hedefi, divan oyu, Kadı'nın zindan seçimi). Seçilen portrenin altın çerçevesi ve altında "seçimin" yazısı görünür. Kadı'nın zindan seçimi parmaklıkla işaretlenir. Oy verirken yeniden dokununca oy geri alınır.
 - Seçilemeyen oyuncular soluk görünür. Oylamada her karonun köşesinde aldığı oy sayısı yazar. Divandaki oyuncu kızıl çerçevelidir; ölüler sepya ve çapraz hançerle gösterilir.
-- 15 oyuncu 4 sütunda kaydırmadan sığar.
+- Altı oyuncu üç sütunda, daha kalabalık odalar dört sütunda gösterilir. Satırlar, yönergeden ve eylem çubuğundan kalan alana göre boyutlanır. Uzun metinler için sayfa kaydırılabilir.
 
 **Gizlilik (yüz yüze oyun için)**
 - Rol kartı kapalı durur; **basılı tutulduğu sürece** açılır, parmak kalkınca kapanır. Yanındakiler göremez. Oyunun ilk ekranı Rolüm sekmesidir.
@@ -330,7 +335,7 @@ Türün mobil oyunları ve yüz yüze parti uygulamaları incelenerek telefonda 
 
 **Oyuncu notları**
 - Bir oyuncunun portresine uzun basınca (seçim yokken dokununca da) not penceresi açılır: "Şüpheli", "Güvenilir", "Kumpas olabilir", "Yalan söylüyor" ya da söylediği rol ("Hekim?").
-- Not portrenin üstünde yazar; yalnız o telefonda tutulur, ağdan gönderilmez, oyun bitince silinir.
+- Not portrenin üstündeki şeritte görünür. Yalnızca o telefonda tutulur. Lobiye dönünce veya odadan çıkınca temizlenir.
 
 **Onay ve geri tuşu**
 - Geri alınamayan işlemler onay ister: Ağa'nın kimliğini açıklaması, odadan ya da oyundan çıkmak.
@@ -340,10 +345,10 @@ Türün mobil oyunları ve yüz yüze parti uygulamaları incelenerek telefonda 
 - Oyuncular iki sütunda; "Oyunu başlat" (oda sahibinde) ve "Odadan çık" altta sabit. Oyuncu yetmezse başlat düğmesinde kaç kişi daha gerektiği yazar.
 
 **Yazı tipleri**
-- Başlıklar ve kalın yazılar **El Messiri**, gövde metni **Alegreya** (ikisi de SIL Open Font License; ücretsiz, oyunla dağıtılabilir; Türkçe harfler tam). Lisans dosyaları `Assets/FitneVeFesat/Fonts/` içindedir.
+- Büyük başlıklarda **El Messiri Bold**, gövde metninde **Alegreya**, dar oyuncu ızgarasındaki adlarda Unity'nin yerleşik yazı tipi kullanılır. OFL metinleri yazı tipleriyle birlikte saklanır.
 
 **Sesler**
 - Aşama sesleri yalnız **oda sahibinin telefonunda** çalar: yüz yüze oyunda tek telefon anlatıcı olur, on telefon aynı anda ses çıkarmaz. Oyun başı ve sabah çan, gece gong, oylama iki davul vuruşu, divan davul gümbürtüsü, idam davul ve derin gong, oyun sonu çan dizisi.
 - **Dokunma sesi yoktur**: gece kimin kaç kez dokunduğu duyulursa rolü ele verir.
-- Ses menüde, lobide (oda sahibi) ve Günlük sekmesinde açılıp kapatılır; seçim telefonda saklanır.
-- Ses dosyaları henüz yok; sesler kodla üretilir. Dosyalar `Assets/Resources/Sesler/<Ad>` (GameStart, Night, Morning, Voting, Trial, Execution, GameOver) olarak konunca onlar çalar.
+- Ses Ayarlar'dan açılıp kapatılır. Oda sahibi lobiden ve Günlük sekmesinden de değiştirebilir. Tercih telefonda saklanır.
+- Yedi kayıt `Assets/Resources/Sesler/` klasöründedir. Bir dosya eksikse o aşamada önceki kodla üretilen ses kullanılır. Titreşim her telefonda ayrı yönetilir.

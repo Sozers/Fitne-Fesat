@@ -40,4 +40,7 @@ Sırayla. Gizli dosyalar (`.key`, `.p12`, `.mobileprovision`, `.p8`) **depoya ko
 ## iPhone'a özgü sınırlar
 
 - iPhone, uygulama yerel ağa ilk eriştiğinde izin sorar. İzin verilmezse odalar bulunamaz ve odaya bağlanılamaz; Ayarlar → Fitne&Fesat → Yerel Ağ'dan sonradan açılabilir.
-- iOS, UDP yayınını (odaları bulma yolu) Apple'dan ayrıca alınan çoklu yayın yetkisi olmadan engeller. Bu yüzden şimdilik iPhone'da oda listesi boş kalabilir; oda sahibinin adresini yazarak katılmak çalışmalıdır. Kalıcı çözüm: Bonjour (iOS) ve NSD (Android) ile oda bulma (`PLAN.md`).
+- Oda sahibi `_fitnefesat._tcp.` servisini yayınlar. iOS [Bonjour](https://developer.apple.com/documentation/bundleresources/information-property-list/nsbonjourservices), Android [NSD](https://developer.android.com/develop/connectivity/wifi/use-nsd) kullanır. iPhone'da UDP yayını kullanılmaz. Android ve Windows eski UDP yolunu da destekler.
+- `Assets/Plugins/iOS/RoomServices.mm` oda listesini ve ilanı ayrı yönetir. `IosBuildSettings.cs`, Info.plist içindeki `NSBonjourServices` dizisine servis adını ekler. Telefonlar IPv4 adresi ve oyunun açtığı TCP bağlantı noktası üzerinden bağlanır.
+- Otomatik keşif başarısızsa **Oyna → IP adresiyle katıl** yoluyla oda sahibinin ekranındaki adresi, varsa sonundaki bağlantı noktasıyla birlikte girin. Örnek olarak `192.168.1.16:47779` girilebilir.
+- İki yönde de iPhone ve Android arasında oda aramayı, izin reddini ve yeniden bağlanmayı [telefon deneme listesiyle](DENEME.md) sınayın. Windows'ta Xcode projesi çıkarmak iPhone denemesinin yerini tutmaz.

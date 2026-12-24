@@ -6,11 +6,12 @@ namespace FitneFesat.Net
     public static class NetConfig
     {
         public const int TcpPort = 47778;
+        public const int PortCount = 10;
         public const int DiscoveryPort = 47777;
         public const string DiscoveryAsk = "FITNEFESAT?";
         public const string DiscoveryReply = "FITNEFESAT!";
         // Aşamalar ya da görünüm değişince artar; farklı sürümler aynı odada oynayamaz.
-        public const int ProtocolVersion = 3;
+        public const int ProtocolVersion = 4;
     }
 
     // Kablodaki her ileti: tür + JSON gövde.

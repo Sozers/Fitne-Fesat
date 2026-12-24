@@ -67,4 +67,7 @@ Tests/**/obj/
 *.pem
 *.mobileprovision
 *.p8
+*.jks
+*.keystore
+*.pfx
 /Imza/
