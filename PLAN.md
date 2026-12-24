@@ -6,7 +6,7 @@
 
 **Oyun telefon denemesine hazır. Mağaza yayını için doğrulamalar sürüyor.** 6–15 kişi aynı ortamda kendi telefonlarıyla oynar. Oda sahibinin telefonu oyunu yönetir. Sıradaki öncelik [gerçek telefonlarda oda bulma ve oynanış denemesi](DENEME.md). Kapalı test ve mağaza kaydı henüz doğrulanmadı.
 
-Ana dal `FitneFesat`. [8](https://github.com/Sozers/Fitne-Fesat/pull/8), [9](https://github.com/Sozers/Fitne-Fesat/pull/9) ve [10](https://github.com/Sozers/Fitne-Fesat/pull/10) numaralı çekme istekleri birleşti. Her yardımcı kendi dalında çalışır ve ana dala çekme isteği açar.
+Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çekme isteği açar. [Odaya dönüş ve oylama düzeltmeleri](https://github.com/Sozers/Fitne-Fesat/pull/11) ile [lobi ayarları](https://github.com/Sozers/Fitne-Fesat/pull/12) birlikte ağ protokolü 7'yi kullanıyor.
 
 **Yapımcı** hesapları, yayın kararlarını ve cihaz denemelerini üstlenir. **Yardımcı** uygulamayı, otomatik testleri ve belgeleri günceller.
 
@@ -17,7 +17,8 @@ Ana dal `FitneFesat`. [8](https://github.com/Sozers/Fitne-Fesat/pull/8), [9](htt
 - [x] Android ve iOS için Unity 6000.6.9f1 projesi hazır. Oyun 2D, URP ve dikey ekran kullanıyor.
 - [x] Yalnız gerçek oyuncular yüz yüze oynuyor. Telefonlar yerel ağ üzerinden bağlanıyor. Bot veya anlatıcı gerekmiyor.
 - [x] Roller rastgele dağıtılıyor. Subaşı her oyunda var. İki Fedai çıkabiliyor. Kadı'nın sorgusu otomatik. Rol sayısı 15'e indirildi.
-- [x] Oyun ücretsiz ve reklamlı. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam şimdilik yalnız lobide, üstte küçük şerit. (Codex'in notunda daha önceki "yalnız oyun sonunda" kararı geçiyordu; oyun sonu reklamı ayrıca karar bekliyor.)
+- [x] Oyun ücretsiz ve reklamlı. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam yalnız lobide, üstte küçük şerit. Reklamdan yapımcının isteğiyle Claude sorumlu; oyun sonu tam ekran reklamı şimdilik yok.
+- [x] Süreler türdeki benzer oyunlara göre ayarlandı ("Klasik": tartışma 45, oylama 30, gece 35 sn). Oda sahibi lobide süreleri (Hızlı, Klasik, Rahat ya da tek tek), oyunda çıkabilecek rolleri ve bazı kuralları değiştirebiliyor (`TASARIM.md` 14. bölüm).
 
 ### Kurallar ve tasarım
 - [x] [Oyun tasarımı](TASARIM.md) sekiz Kasaba, üç Kumpas ve dört Tarafsız rolünü, kazanma koşullarını, gece sırasını, etkileşimleri ve dağılımları içeriyor.
@@ -25,7 +26,7 @@ Ana dal `FitneFesat`. [8](https://github.com/Sozers/Fitne-Fesat/pull/8), [9](htt
 
 ### Ağ
 - [x] Yerel ağda oda kurma ve yakındaki odalara katılma eklendi. Bağlantı denenirken ekran kullanılabilir. Geri düğmesi bekleyen denemeyi iptal eder.
-- [x] Oda içinde aynı adı seçenler ayırt ediliyor. Oyuncunun kendi rolüne dönmesi için aynı oda adresi, lobideki ad ve telefonda otomatik tutulan geçici bilet gerekiyor. Oyun sürerken ad tek başına yeterli değil. Tüm cihazlarda ağ protokolü 5 kullanılmalı.
+- [x] Oda içinde aynı adı seçenler ayırt ediliyor. Oyuncunun kendi rolüne dönmesi için aynı oda adresi, lobideki ad ve telefonda otomatik tutulan geçici bilet gerekiyor. Oyun sürerken ad tek başına yeterli değil. Oda ayarlarını ve dönüş biletini birlikte kullanabilmek için tüm cihazlarda ağ protokolü 7 gerekli.
 - [x] Windows ve Android'de UDP ile alt ağda oda arama çalışıyor. Android'de çoklu yayın izni ve kilidi eklendi.
 - [x] Android için NSD ve iOS için Bonjour ile oda ilanı ve arama eklendi. İki platform aynı `_fitnefesat._tcp` hizmetini kullanıyor. Cihaz sonuçları [deneme listesine](DENEME.md) işlenecek.
 - [x] Oda adresi elle girilebiliyor. Varsayılan bağlantı noktası doluysa kullanılan bağlantı noktası da gösteriliyor ve kaydediliyor.
@@ -43,9 +44,9 @@ Ana dal `FitneFesat`. [8](https://github.com/Sozers/Fitne-Fesat/pull/8), [9](htt
 - [x] Açılış: Unity'nin açılış ekranı yerine önce Mysterious Cengaver Studios kartı (Realmbreaker'daki gibi beyaz kart, altında "SUNAR"), sonra oyunun amblemi.
 
 ### Derleme ve doğrulama
-- [x] [75 otomatik test](Tests/FitneFesat.Core.Tests/) geçti. Bunların içinde 6–15 kişilik her grup büyüklüğü için 30'ar tam oyun, toplam 300 senaryo var. Rol görünürlüğü, oylama, oyun sonu ve kazananlar kontrol edildi. Bunlar insanlarla denge denemesinin yerini tutmaz.
-- [x] Oylama sırasında Ağa kimliğini açıkladığında mevcut oyuyla çoğunluk oluşuyorsa divan hemen başlıyor. Oy geri çekildiyse yeniden sayılmıyor.
-- [x] Windows deneme sürümünde 6 ve 15 istemcili oyunlar otomatik oda keşfiyle tamamlandı. İki oyunda da bütün istemciler kendi odalarındaki sonuçta anlaştı. Ayrı bir denemede aynı isimli iki katılımcıdan biri bağlantısını kapatıp doğru rol ve kalan süreyle döndü. Elle denemek için `Araclar/deneme.bat` kullanılabilir.
+- [x] [85 otomatik testin](Tests/FitneFesat.Core.Tests/) tamamı geçti. Testler oda ayarlarını, dönüş biletini, önceki protokollerin reddini, oyun kurallarını, adres girişini ve oyun sonu reklam koşullarını kapsıyor. Her oyuncu sayısı için 30'ar oyun olmak üzere 6–15 kişilik toplam 300 senaryoda rol görünürlüğü, oylama ve sonuçlar denetleniyor.
+- [x] Oylama sırasında Ağa kimliğini açıkladığında mevcut oyuyla çoğunluk oluşuyorsa divan hemen başlıyor. Oy geri çekildiyse yeniden sayılmıyor. Oda ayarlarındaki 2 ve 3 oy gücü için sınanıyor.
+- [x] Windows deneme sürümünde 6 ve 15 istemcili oyunlar otomatik oda keşfiyle tamamlandı. Her oyunda tüm istemciler aynı sonucu aldı. Aynı isimli iki katılımcıdan biri bağlantısını kapatıp doğru rol ve kalan süreyle döndü. Elle denemek için `Araclar/deneme.bat` kullanılabilir.
 - [x] Android APK ve deneme imzalı AAB derlendi. Her ikisinde IL2CPP, ARM64, imza ve NSD kodu kontrol edildi. [Mağaza AAB komutu](Magaza/README.md) özel imza bilgilerini denetliyor.
 - [x] Windows'tan iOS Xcode projesi çıkarıldı. Bonjour kaydı, yerel ağ izin metni ve `RoomServices.mm` kaynak dosyasının projeye alındığı doğrulandı. Derleme ve cihaz adımları [iOS belgesinde](IOS.md).
 
@@ -66,7 +67,7 @@ Ana dal `FitneFesat`. [8](https://github.com/Sozers/Fitne-Fesat/pull/8), [9](htt
 - [x] Lobi şeridi, Google onay penceresi, Ayarlar'da gizlilik seçenekleri; şimdilik deneme kimlikleri (`TASARIM.md` 13. bölüm)
 - [ ] AdMob hesabı; uygulama ve reklam birimi kimliklerinin oyuna yazılması **(Yapımcı, Yardımcı)**
 - [ ] AdMob panelinde Avrupa onay mesajının (GDPR) açılması **(Yapımcı)**
-- [ ] Oyun sonunda tam ekran reklam da olsun mu, karar (denetimi hazır: `EndOfGameAds`) **(Yapımcı)**
+- [x] Oyun sonu tam ekran reklamı: şimdilik yok (Claude'un kararı; telefon denemeleri ve gelirden sonra yeniden bakılacak, denetimi hazır: `EndOfGameAds`)
 - [ ] iOS'ta izleme izni (ATT) penceresi **(Yardımcı)**
 
 ### iOS

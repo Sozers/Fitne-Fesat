@@ -568,10 +568,14 @@ namespace FitneFesat.Core.Tests
             Assert.AreEqual(Phase.Night, g.Phase, "üçüncü beraatten sonra gün biter");
         }
 
-        [Test]
-        public void Oylamada_aga_kimligini_aciklayinca_mevcut_oyu_divani_baslatabilir()
+        [TestCase(2)]
+        [TestCase(3)]
+        public void Oylamada_aga_kimligini_aciklayinca_mevcut_oyu_divani_baslatabilir(int power)
         {
             var g = Make(Role.Aga, Role.Subasi, Role.Hekim, Role.Ahali, Role.Ahali, Role.Fedai);
+            var settings = RoomSettings.Default();
+            if (power == 3) settings.StepRule(RoomSettings.Rule.AgaOyu, 1);
+            settings.ApplyTo(g.Balance);
             g.ResolveNight();
             g.BeginDiscussion();
             g.BeginVoting();
@@ -580,7 +584,7 @@ namespace FitneFesat.Core.Tests
             Assert.True(g.Vote(2, 5));
             Assert.AreEqual(Phase.Voting, g.Phase);
             Assert.True(g.RevealAga(0));
-            Assert.AreEqual(4, g.Tally(5));
+            Assert.AreEqual(power + 2, g.Tally(5));
             Assert.AreEqual(Phase.Defense, g.Phase);
             Assert.AreEqual(5, g.Accused);
         }

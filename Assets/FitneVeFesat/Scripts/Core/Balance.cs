@@ -15,16 +15,17 @@ namespace FitneFesat.Core
         public int HekimSelfHeals = 1;
         public int NoDeathRoundsForDraw = 3;
 
-        // Döngü (TASARIM.md 5. bölüm)
-        public float FirstDaySeconds = 60f;
-        public float NightSeconds = 45f;
-        public float MorningSeconds = 10f;
-        public float DiscussionSeconds = 110f;
-        public float VotingSeconds = 45f;
-        public float DefenseSeconds = 25f;
+        // Döngü (TASARIM.md 5. bölüm). Varsayılanlar "Klasik" önayarıdır; oda sahibi lobide
+        // değiştirebilir (RoomSettings.ApplyTo).
+        public float FirstDaySeconds = 30f;
+        public float NightSeconds = 35f;
+        public float MorningSeconds = 8f;
+        public float DiscussionSeconds = 45f;
+        public float VotingSeconds = 30f;
+        public float DefenseSeconds = 20f;
         public float JudgementSeconds = 20f;
-        public float LastWordsSeconds = 15f;
-        public float ExecutionSeconds = 6f;
+        public float LastWordsSeconds = 7f;
+        public float ExecutionSeconds = 5f;
 
         // Beraatten sonra oylama kalan süresiyle sürer, ama en az bu kadar.
         public float VotingResumeMinSeconds = 10f;

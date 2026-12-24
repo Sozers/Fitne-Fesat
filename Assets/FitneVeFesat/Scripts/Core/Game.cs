@@ -74,10 +74,10 @@ namespace FitneFesat.Core
         }
 
         // Rolleri rastgele dağıtarak yeni oyun.
-        public static Game Create(IList<string> names, int seed, Balance balance = null)
+        public static Game Create(IList<string> names, int seed, Balance balance = null, RoomSettings settings = null)
         {
             var rng = new Random(seed);
-            var roles = Distribution.Draw(names.Count, rng);
+            var roles = Distribution.Draw(names.Count, rng, settings);
             Distribution.Shuffle(roles, rng);
             return CreateWithRoles(names, roles, seed, balance);
         }

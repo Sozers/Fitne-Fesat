@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FitneFesat.Core;
 
 namespace FitneFesat.Net
 {
@@ -10,8 +11,8 @@ namespace FitneFesat.Net
         public const int DiscoveryPort = 47777;
         public const string DiscoveryAsk = "FITNEFESAT?";
         public const string DiscoveryReply = "FITNEFESAT!";
-        // Aşamalar ya da görünüm değişince artar; farklı sürümler aynı odada oynayamaz.
-        public const int ProtocolVersion = 5;
+        // 5 yalnız dönüş bileti, 6 yalnız oda ayarları taşıyordu. 7 ikisini birlikte kullanır.
+        public const int ProtocolVersion = 7;
     }
 
     // Kablodaki her ileti: tür + JSON gövde.
@@ -26,6 +27,7 @@ namespace FitneFesat.Net
     {
         public const string Hello = "hello";     // istemci → ev sahibi
         public const string Command = "cmd";     // istemci → ev sahibi
+        public const string Settings = "settings"; // oda sahibinin istemcisi → ev sahibi (gövde: RoomSettings)
         public const string Welcome = "welcome"; // ev sahibi → istemci
         public const string Lobby = "lobby";     // ev sahibi → istemci
         public const string View = "view";       // ev sahibi → istemci
@@ -89,6 +91,7 @@ namespace FitneFesat.Net
         public int minPlayers = 6;
         public int maxPlayers = 15;
         public string message = "";
+        public RoomSettings settings = new RoomSettings();   // Oda ayarları (süreler, roller, kurallar).
     }
 
     [Serializable]

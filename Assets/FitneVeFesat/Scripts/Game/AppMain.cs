@@ -22,6 +22,7 @@ namespace FitneFesat.Game
     //   -otomatik-basla N oda sahibi N oyuncu olunca oyunu kendisi başlatır
     //   -hizli            süreler kısalır (oda sahibinde)
     //   -ekran-goruntusu <klasör>  her ekran değişiminde görüntü kaydeder
+    //   -ayar-deneme      (-oda-kur ve -ekran-goruntusu ile) oda ayarları penceresini kaydeder, sonra kapanır
     public class AppMain : MonoBehaviour
     {
         enum Page { Menu, Play, Settings, Lobby, Game }
@@ -94,12 +95,18 @@ namespace FitneFesat.Game
         int shotWidth;
         int shotIndex;
         bool roleShotTaken;
+        bool settingsShots;
         string renderedPhase = "";
 
         const string PrefName = "oyuncu_adi";
         const string PrefAddress = "son_adres";
         const string PrefKeepAwake = "ekran_acik_kalsin";
         const string PrefVibration = "titresim";
+        const string PrefRoomSettings = "oda_ayarlari";
+
+        // Oda ayarları: oda sahibi düzenler (bu telefonda saklanır), ötekiler lobide görür.
+        RoomSettings mySettings;
+        GameObject settingsPanel;
 
         // ------------------------------------------------------------ Yaşam döngüsü
 
@@ -125,6 +132,7 @@ namespace FitneFesat.Game
             if (!string.IsNullOrEmpty(argName)) playerName = argName;
             autoPlay = args.Contains("-otomatik");
             fast = args.Contains("-hizli");
+            settingsShots = args.Contains("-ayar-deneme");
             shotDir = Arg(args, "-ekran-goruntusu");
             if (int.TryParse(Arg(args, "-gorsel-genislik"), out int width)) shotWidth = Mathf.Clamp(width, 0, 1440);
             if (args.Contains("-menu-deneme") && !string.IsNullOrEmpty(shotDir))
@@ -270,19 +278,22 @@ namespace FitneFesat.Game
             try
             {
                 host = new HostSession();
+                mySettings = LoadRoomSettings();
+                host.Settings = mySettings.Copy();
                 if (fast)
-                {
-                    host.Balance.FirstDaySeconds = 9f;   // Ekran görüntüsü sırası (rol kartı, roller, not) için yeterli süre.
-                    host.Balance.NightSeconds = 3f;
-                    host.Balance.MorningSeconds = 1f;
-                    host.Balance.DiscussionSeconds = 2f;
-                    host.Balance.VotingSeconds = 3f;
-                    host.Balance.DefenseSeconds = 1.5f;
-                    host.Balance.JudgementSeconds = 2.5f;
-                    host.Balance.LastWordsSeconds = 1.5f;
-                    host.Balance.ExecutionSeconds = 2f;
-                    host.Balance.VotingResumeMinSeconds = 2f;
-                }
+                    host.Tune = b =>
+                    {
+                        b.FirstDaySeconds = 9f;   // Ekran görüntüsü sırası (rol kartı, roller, not) için yeterli süre.
+                        b.NightSeconds = 3f;
+                        b.MorningSeconds = 1f;
+                        b.DiscussionSeconds = 2f;
+                        b.VotingSeconds = 3f;
+                        b.DefenseSeconds = 1.5f;
+                        b.JudgementSeconds = 2.5f;
+                        b.LastWordsSeconds = 1.5f;
+                        b.ExecutionSeconds = 2f;
+                        b.VotingResumeMinSeconds = 2f;
+                    };
                 host.Start($"{playerName} odası");
                 ConnectClient("127.0.0.1", host.Port, host.Token);
             }
@@ -411,6 +422,9 @@ namespace FitneFesat.Game
                         message = "";
                         endAds.Reset();
                         lobby = JsonUtility.FromJson<LobbyView>(p.body);
+                        lobby.settings = lobby.settings != null ? lobby.settings.Sanitized() : RoomSettings.Default();
+                        // Oda sahibi olmayanların açık ayar penceresi yeni ayarlarla yenilenir.
+                        if (!isHost && settingsPanel != null && page == Page.Lobby) ShowRoomSettings(true);
                         view = null;
                         knownDead.Clear();
                         notes.Clear();
@@ -556,6 +570,11 @@ namespace FitneFesat.Game
             string label = page == Page.Game && view != null ? view.phaseTitle : page.ToString();
             foreach (char c in System.IO.Path.GetInvalidFileNameChars()) label = label.Replace(c, '_');
             SaveShot(label.Replace(' ', '_'));
+            if (settingsShots && page == Page.Lobby && isHost)
+            {
+                settingsShots = false;
+                StartCoroutine(SettingsShots());
+            }
             if (page == Page.Game && view != null && !roleShotTaken)
             {
                 roleShotTaken = true;
@@ -581,6 +600,45 @@ namespace FitneFesat.Game
             yield return Snap("Roller");
             Application.Quit();
         }
+        // Oda ayarları penceresi: üst, orta, alt; ardından birkaç değişiklik ve varsayılana dönüş.
+        // Bu telefondaki kayıtlı ayarlar sonunda varsayılana döner.
+        System.Collections.IEnumerator SettingsShots()
+        {
+            yield return new WaitForSecondsRealtime(4f);   // Açılış bitsin.
+            ShowRoomSettings();
+            yield return Snap("Ayar_1_sureler");
+            foreach (var (at, name) in new[] { (.5f, "Ayar_2_roller"), (0f, "Ayar_3_kurallar") })
+            {
+                var scroll = overlayRoot.GetComponentInChildren<ScrollRect>();
+                if (scroll != null) scroll.verticalNormalizedPosition = at;
+                yield return Snap(name);
+            }
+            ChangeSettings(x =>
+            {
+                x.UsePreset(2);
+                x.StepSeconds(RoomSettings.Timer.Tartisma, 1);
+                x.SetOn(Role.Zorba, false);
+                x.SetOn(Role.Maskara, false);
+                x.StepRule(RoomSettings.Rule.Yargilama, -1);
+            });
+            yield return Snap("Ayar_4_degisti_alt");
+            var top = overlayRoot.GetComponentInChildren<ScrollRect>();
+            if (top != null) top.verticalNormalizedPosition = 1f;
+            yield return Snap("Ayar_5_degisti_ust");
+            CloseOverlay();
+            yield return Snap("Ayar_6_lobi_ozet");
+            ChangeSettings(x =>
+            {
+                var d = RoomSettings.Default();
+                x.seconds = d.seconds;
+                x.rules = d.rules;
+                x.offRoles.Clear();
+            });
+            CloseOverlay();
+            yield return new WaitForSecondsRealtime(.5f);
+            Application.Quit();
+        }
+
         // Bir kez: açık ve kapalı rol kartı, Roller sekmesi, not penceresi.
         System.Collections.IEnumerator ShotSequence()
         {
@@ -1179,6 +1237,12 @@ namespace FitneFesat.Game
                 }
             }
 
+            var rs = ShownSettings;
+            Ui.Space(body, 8);
+            Ui.Label(body, $"Süreler: <b>{rs.PresetName()}</b>  ·  Tartışma {rs.Seconds(RoomSettings.Timer.Tartisma)} sn  ·  Gece {rs.Seconds(RoomSettings.Timer.Gece)} sn\n" +
+                $"Roller: {rs.OptionalOnCount}/{RoomSettings.OptionalRoles.Length} özel rol açık" + (rs.RulesAreDefault ? "" : "  ·  Kurallar değişti"),
+                34, Ui.Krem, TextAnchor.MiddleCenter);
+            Ui.Button(body, isHost ? "Oda ayarları" : "Oda ayarlarını gör", () => ShowRoomSettings(), Ui.Look.Primary, 42, 126, icon: art.iconSettings);
             Ui.Button(body, "Bütün rolleri tanı", ShowRoleCodex, Ui.Look.Normal, 42, 126);
             if (!isHost) Ui.Label(body, "Oda sahibinin oyunu başlatması bekleniyor…", 40, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
 
@@ -2153,13 +2217,14 @@ namespace FitneFesat.Game
 
         // Tezhipli dikey pano; içerik kaydırılabilir sütundur. Kapat düğmesi panonun altındadır.
         // Pano belirerek açılır.
-        void OpenOverlay(out RectTransform col, string closeLabel = "Kapat")
+        void OpenOverlay(out RectTransform col, string closeLabel = "Kapat", bool fade = true)
         {
             Ui.Clear(overlayRoot);
             var group = overlayRoot.GetComponent<CanvasGroup>();
             if (group == null) group = overlayRoot.gameObject.AddComponent<CanvasGroup>();
             if (overlayFade != null) StopCoroutine(overlayFade);
-            overlayFade = StartCoroutine(FadeOverlay(group));
+            if (fade) overlayFade = StartCoroutine(FadeOverlay(group));
+            else group.alpha = 1f;
             var shade = Ui.Panel(overlayRoot, new Color(0.02f, 0.03f, 0.08f, 0.82f), "Karartma");
             Ui.Fill(shade.rectTransform);
 
@@ -2221,6 +2286,176 @@ namespace FitneFesat.Game
                 yield return null;
             }
             group.alpha = 1f;
+        }
+
+        // ------------------------------------------------------------ Oda ayarları
+        //
+        // Oda sahibi lobide süreleri (önayar ya da tek tek), oyunda çıkabilecek rolleri ve bazı kuralları
+        // değiştirir. Her değişiklik ev sahibine gönderilir, lobideki herkese gösterilir ve bu telefonda saklanır.
+
+        RoomSettings ShownSettings => isHost && mySettings != null ? mySettings :
+            lobby != null && lobby.settings != null ? lobby.settings : RoomSettings.Default();
+
+        static RoomSettings LoadRoomSettings()
+        {
+            string json = PlayerPrefs.GetString(PrefRoomSettings, "");
+            if (string.IsNullOrEmpty(json)) return RoomSettings.Default();
+            try
+            {
+                var loaded = JsonUtility.FromJson<RoomSettings>(json);
+                return loaded != null ? loaded.Sanitized() : RoomSettings.Default();
+            }
+            catch (Exception)
+            {
+                return RoomSettings.Default();
+            }
+        }
+
+        void ChangeSettings(Action<RoomSettings> edit)
+        {
+            if (!isHost || page != Page.Lobby) return;
+            if (mySettings == null) mySettings = LoadRoomSettings();
+            edit(mySettings);
+            mySettings = mySettings.Sanitized();
+            PlayerPrefs.SetString(PrefRoomSettings, JsonUtility.ToJson(mySettings));
+            PlayerPrefs.Save();
+            client?.Send(PacketTypes.Settings, mySettings);
+            ShowRoomSettings(true);
+            dirty = true;
+        }
+
+        void ShowRoomSettings(bool keepScroll = false)
+        {
+            // Yeniden çizerken kaydırma yeri korunur; böylece art arda + / – basmak kolaydır.
+            var oldScroll = keepScroll ? overlayRoot.GetComponentInChildren<ScrollRect>() : null;
+            Vector2 scrollAt = oldScroll != null ? oldScroll.content.anchoredPosition : Vector2.zero;
+
+            OpenOverlay(out var col, "Tamam", fade: oldScroll == null);
+            settingsPanel = col.gameObject;
+            var s = ShownSettings;
+            bool edit = isHost && page == Page.Lobby;
+
+            Icon(col, art.iconSettings, 120);
+            Ui.Label(col, "Oda ayarları", 54, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(col, edit ? "Değişiklikleri odadaki herkes görür. Ayarlar bu telefonda saklanır, sonraki odalarda da kullanılır."
+                : "Ayarları oda sahibi değiştirir.", 30, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+
+            // Süreler
+            SettingsHeading(col, "Süreler");
+            if (edit)
+            {
+                var presets = Ui.Row(col, 12, 112);
+                int current = s.PresetIndex();
+                for (int p = 0; p < RoomSettings.PresetNames.Length; p++)
+                {
+                    int preset = p;
+                    Ui.Button(presets, RoomSettings.PresetNames[p], () => ChangeSettings(x => x.UsePreset(preset)),
+                        current == p ? Ui.Look.Selected : Ui.Look.Normal, 40, 112);
+                }
+            }
+            Ui.Label(col, s.PresetIndex() == RoomSettings.DefaultPreset
+                ? "Klasik: türün bilinen çevrim içi oyunlarındaki sürelere yakın."
+                : s.PresetIndex() < 0 ? "Özel süreler." : $"Önayar: {s.PresetName()}.", 28, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+            foreach (RoomSettings.Timer t in Enum.GetValues(typeof(RoomSettings.Timer)))
+            {
+                var timer = t;
+                StepperRow(col, RoomSettings.TimerNames[(int)t], $"{s.Seconds(t)} sn", edit,
+                    s.CanStep(t, -1), s.CanStep(t, 1),
+                    () => ChangeSettings(x => x.StepSeconds(timer, -1)),
+                    () => ChangeSettings(x => x.StepSeconds(timer, 1)));
+            }
+            Ui.Label(col, "Gece herkes onaylayınca erken biter. Oylamada çoğunluk sağlanınca savunma hemen başlar.", 28, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+
+            // Roller
+            SettingsHeading(col, "Roller");
+            Ui.Label(col, $"Subaşı her oyunda bulunur. Ahali ve Fedai boş yerleri doldurur. Kapalı tarafsızların yeri Kasaba'ya geçer. " +
+                $"{s.OptionalOnCount}/{RoomSettings.OptionalRoles.Length} özel rol açık.", 30, Ui.Murekkep, TextAnchor.MiddleCenter);
+            foreach (Faction faction in Enum.GetValues(typeof(Faction)))
+            {
+                var roles = RoomSettings.OptionalRoles.Where(r => RoleInfo.FactionOf(r) == faction).ToList();
+                if (roles.Count == 0) continue;
+                Ui.Label(col, RoleInfo.FactionName(faction), 38, Ui.FactionColor(faction), TextAnchor.MiddleLeft, FontStyle.Bold);
+                for (int i = 0; i < roles.Count; i += 2)
+                {
+                    var row = Ui.Row(col, 12, 104);
+                    for (int k = 0; k < 2; k++)
+                    {
+                        if (i + k >= roles.Count)
+                        {
+                            Ui.Rect("Bos", row).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                            continue;
+                        }
+                        var role = roles[i + k];
+                        bool on = s.IsOn(role);
+                        var toggle = Ui.Button(row, on ? RoleInfo.Name(role) : RoleInfo.Name(role) + " (kapalı)", () => ChangeSettings(x => x.SetOn(role, !x.IsOn(role))),
+                            on ? Ui.Look.Normal : Ui.Look.Muted, 36, 104, edit, on ? art.iconReady : art.iconNotReady);
+                        if (!on) toggle.gameObject.AddComponent<CanvasGroup>().alpha = .5f;   // Kapalı rol soluk görünür.
+                    }
+                }
+            }
+
+            // Kurallar
+            SettingsHeading(col, "Kurallar");
+            foreach (RoomSettings.Rule r in Enum.GetValues(typeof(RoomSettings.Rule)))
+            {
+                var rule = r;
+                StepperRow(col, RoomSettings.RuleNames[(int)r], s.Value(r).ToString(), edit,
+                    s.CanStep(r, -1), s.CanStep(r, 1),
+                    () => ChangeSettings(x => x.StepRule(rule, -1)),
+                    () => ChangeSettings(x => x.StepRule(rule, 1)));
+            }
+
+            if (edit)
+            {
+                Ui.Space(col, 12);
+                Ui.Button(col, "Varsayılanlara dön", () => ChangeSettings(x =>
+                {
+                    var d = RoomSettings.Default();
+                    x.seconds = d.seconds;
+                    x.rules = d.rules;
+                    x.offRoles.Clear();
+                }), Ui.Look.Normal, 40, 120);
+            }
+
+            if (oldScroll != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                var scroll = overlayRoot.GetComponentInChildren<ScrollRect>();
+                if (scroll != null) scroll.content.anchoredPosition = scrollAt;
+            }
+        }
+
+        void SettingsHeading(Transform col, string title)
+        {
+            Ui.Space(col, 14);
+            var header = Ui.Panel(col, Ui.Lacivert, "AyarBasligi");
+            header.gameObject.AddComponent<LayoutElement>().preferredHeight = 70;
+            var text = Ui.Label(header.transform, title, 40, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Fill(text.rectTransform);
+        }
+
+        // Ad, değer ve (oda sahibi için) – / + düğmeleri.
+        void StepperRow(Transform col, string label, string value, bool edit, bool canDown, bool canUp, Action down, Action up)
+        {
+            var row = Ui.Row(col, 10, 100);
+            row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            var name = Ui.Label(row, label, 32, Ui.Murekkep, TextAnchor.MiddleLeft);
+            Ui.Fit(name, 22, 32);
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            if (edit) StepButton(row, "–", canDown, down);
+            var amount = Ui.Label(row, value, 36, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var le = amount.gameObject.AddComponent<LayoutElement>();
+            le.minWidth = le.preferredWidth = 130;
+            if (edit) StepButton(row, "+", canUp, up);
+        }
+
+        static void StepButton(Transform row, string text, bool enabled, Action act)
+        {
+            var b = Ui.Button(row, text, () => act(), Ui.Look.Normal, 52, 100, enabled);
+            var le = b.GetComponent<LayoutElement>();
+            le.flexibleWidth = 0;
+            le.minWidth = le.preferredWidth = 120;
+            Ui.Fill(Ui.ButtonText(b).rectTransform, 4, 4, 4, 8);
         }
 
         // Roller ansiklopedisi (lobide pencere olarak).

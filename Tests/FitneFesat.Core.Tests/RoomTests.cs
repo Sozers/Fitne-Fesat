@@ -75,10 +75,12 @@ namespace FitneFesat.Core.Tests
             Assert.AreEqual(15, room.All.Count);
         }
 
-        [Test]
-        public void Eski_protokol_lobiye_giremez()
+        [TestCase(4)]
+        [TestCase(5)]
+        [TestCase(6)]
+        public void Eski_protokol_lobiye_giremez(int version)
         {
-            Assert.IsNull(room.Join(1, new Hello { name = "Mert", version = 4 }, false, 15, out _, out var error));
+            Assert.IsNull(room.Join(1, new Hello { name = "Mert", version = version }, false, 15, out _, out var error));
             StringAssert.Contains("sürümü", error);
             Assert.IsEmpty(room.All);
         }
