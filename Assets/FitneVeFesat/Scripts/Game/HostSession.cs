@@ -22,6 +22,10 @@ namespace FitneFesat.Game
 
         public readonly string Token = Guid.NewGuid().ToString("N");
         public readonly Balance Balance = new Balance();
+        // Oda ayarları lobide oda sahibince değiştirilir; oyun başlarken Balance'a yazılır.
+        public RoomSettings Settings = RoomSettings.Default();
+        // Yalnız geliştirme sınaması: ayarlar yazıldıktan sonra süreleri kısaltmak için.
+        public Action<Balance> Tune;
         public int Port => server.Port;
         public string Address { get; private set; } = "";
 
@@ -78,6 +82,7 @@ namespace FitneFesat.Game
             {
                 if (packet.t == PacketTypes.Hello) OnHello(connId, UnityEngine.JsonUtility.FromJson<Hello>(packet.body), now);
                 else if (packet.t == PacketTypes.Command) OnCommand(connId, UnityEngine.JsonUtility.FromJson<Command>(packet.body), now);
+                else if (packet.t == PacketTypes.Settings) OnSettings(connId, UnityEngine.JsonUtility.FromJson<RoomSettings>(packet.body));
             }
             catch (Exception e)
             {
@@ -127,6 +132,15 @@ namespace FitneFesat.Game
             BroadcastLobby();
         }
 
+        // Ayarları yalnız oda sahibi, yalnız lobide değiştirebilir.
+        void OnSettings(int connId, RoomSettings incoming)
+        {
+            var seat = seats.FirstOrDefault(s => s.ConnId == connId);
+            if (seat == null || !seat.IsHost || game != null || incoming == null) return;
+            Settings = incoming.Sanitized();
+            BroadcastLobby();
+        }
+
         void OnCommand(int connId, Command cmd, float now)
         {
             var seat = seats.FirstOrDefault(s => s.ConnId == connId);
@@ -172,7 +186,9 @@ namespace FitneFesat.Game
             }
             seats.RemoveAll(s => !s.Connected);
             for (int i = 0; i < seats.Count; i++) seats[i].PlayerId = i;
-            game = GameState.Create(seats.Select(s => s.Name).ToList(), Environment.TickCount, Balance);
+            Settings.ApplyTo(Balance);
+            Tune?.Invoke(Balance);
+            game = GameState.Create(seats.Select(s => s.Name).ToList(), Environment.TickCount, Balance, Settings);
             shownPhase = game.Phase;
             shownRound = game.Round;
             phaseEnds = now + PhaseDuration(game.Phase);
@@ -273,7 +289,8 @@ namespace FitneFesat.Game
                 hostAddress = Address,
                 minPlayers = Balance.MinPlayers,
                 maxPlayers = Balance.MaxPlayers,
-                message = message
+                message = message,
+                settings = Settings
             };
             foreach (var s in seats) view.players.Add(new LobbyPlayer { name = s.Name, connected = s.Connected, isHost = s.IsHost });
             foreach (var s in seats.Where(s => s.Connected)) server.Send(s.ConnId, PacketTypes.Lobby, view);
