@@ -14,6 +14,7 @@ Her cihaza aynı sürümü kurun. Bağlantı denemesi iki telefonla yapılabilir
 
 - [ ] **Oyna** ekranını birkaç kez açıp kapatın. Ardından bir oda kurun. Diğer telefonda tek oda göründüğünü kontrol edin.
 - [ ] Oda sahibinin gösterdiği adresi, varsa sonundaki bağlantı noktasıyla birlikte elle girin. Boş veya bozuk adresin hata verdiğini de deneyin.
+- [ ] Yanıt vermeyen önceki oda adresini deneyin. Bağlanırken geri tuşuyla işlemi iptal edin. Yeniden açınca oda listesi çalışmalı.
 - [ ] Odayı kapatıp aynı adla yeniden kurun. Önceki odanın kaydının listede kalmadığını kontrol edin.
 - [ ] iPhone'da yerel ağ iznini reddedin. Ayarlar'dan izin verdikten sonra **Oyna** ekranına dönüp yeniden arayın.
 - [ ] **Ayarlar** ekranından adı ve son oda adresini silin. Uygulamayı yeniden açınca bu alanlar boş kalmalı.
@@ -24,7 +25,10 @@ Her cihaza aynı sürümü kurun. Bağlantı denemesi iki telefonla yapılabilir
 - [ ] Rol kartı yalnızca basılı tutulurken açık. Ekran kilitlenip açıldığında kart kapalı.
 - [ ] Sesler yalnız oda sahibinin cihazından geliyor. Oda sahibinde ses kapatıldığında hiçbir cihazda aşama sesi çıkmıyor. Titreşim tercihi her cihazda bağımsız.
 - [ ] Gece seçimleri, özel sabah haberleri ve kişisel notlar yalnız ilgili oyuncuda görünüyor. Ölen oyuncunun onayı beklenmiyor.
-- [ ] Bir katılımcı oyundan kopup aynı adla dönünce önceki rolüne ve güncel aşamaya ulaşıyor.
+- [ ] İki katılımcı aynı adı yazdığında lobide farklı görünüyor. Sayı eklenen katılımcının kendi işareti doğru adın yanında.
+- [ ] Bir katılımcının bağlantısı kesilince aynı telefondan lobideki adıyla döndüğünde önceki rolüne ve güncel aşamaya ulaşıyor. Uygulamayı kapatıp yeniden açarak da deneyin. Bu sırada oda sahibinin uygulaması açık kalmalı.
+- [ ] Başka bir telefon kopan oyuncunun adını yazdığında oyuna alınmıyor. Bu deneme asıl oyuncunun dönüşünü engellemiyor.
+- [ ] Altı kişi hayattayken Ağa dahil üç kişi aynı oyuncuya oy veriyor. Ağa kimliğini açıklayınca dördüncü oy gücüyle savunma hemen başlıyor.
 - [ ] Oylamada seçimi değiştirme, oyu geri çekme ve divan kararı doğru işliyor. Sonuçta kazananlar aynı. Yeni turda önceki turun notları görünmüyor.
 - [ ] Telefonda lobinin üstünde Google'ın deneme reklam şeridi ("Test Ad") görünüyor, lobi içeriği şeridin altında kalıyor; oyun başlayınca şerit kayboluyor. İnternet kapalıyken lobi boşluk bırakmadan açılıyor. Oyun ekranlarında reklam yok. Windows denemesinde reklam yok.
 

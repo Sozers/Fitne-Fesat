@@ -33,6 +33,10 @@ namespace FitneFesat.Game
         readonly EndOfGameAds endAds = new EndOfGameAds();
         public IEndAdProvider AdProvider { private get; set; }
         GameClient client;
+        ReturnTicket returnTicket;
+        Hello pendingHello;
+        string joiningAddress;
+        float joinDeadline;
         readonly RoomFinder finder = new RoomFinder();
         bool isHost;
         LobbyView lobby;
@@ -107,6 +111,7 @@ namespace FitneFesat.Game
             ApplyPreferences();
             if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
             playerName = PlayerPrefs.GetString(PrefName, "");
+            returnTicket = new ReturnTicket(Application.isMobilePlatform ? Application.temporaryCachePath : null);
             Sfx.Init(gameObject);
             BuildCanvas();
             ShowStudioIntro();
@@ -147,7 +152,7 @@ namespace FitneFesat.Game
                     joinByDiscovery = true;
                     OpenPage(Page.Play);
                 }
-                else if (!string.IsNullOrEmpty(join)) JoinRoom(join, NetConfig.TcpPort, true);
+                else if (RoomAddress.Parse(join, out var address, out var port)) JoinRoom(address, port, true);
             }
         }
 
@@ -261,7 +266,7 @@ namespace FitneFesat.Game
 
         void CreateRoom()
         {
-            if (!SaveName()) return;
+            if (client != null || !SaveName()) return;
             try
             {
                 host = new HostSession();
@@ -291,12 +296,11 @@ namespace FitneFesat.Game
 
         void JoinRoom(string address, int port, bool fromArgs = false)
         {
-            if (!fromArgs && !SaveName()) return;
+            if (client != null || (!fromArgs && !SaveName())) return;
             if (string.IsNullOrWhiteSpace(playerName)) playerName = "Oyuncu";
             try
             {
                 ConnectClient(address.Trim(), port, "");
-                if (!fromArgs) PlayerPrefs.SetString(PrefAddress, port == NetConfig.TcpPort ? address.Trim() : $"{address.Trim()}:{port}");
             }
             catch (Exception e)
             {
@@ -307,11 +311,31 @@ namespace FitneFesat.Game
         void ConnectClient(string address, int port, string token)
         {
             var connection = new GameClient();
-            connection.Connect(address, port);
+            connection.BeginConnect(address, port);
             client = connection;
-            client.Send(PacketTypes.Hello, new Hello { name = playerName, token = token });
+            joiningAddress = port == NetConfig.TcpPort ? address : $"{address}:{port}";
+            pendingHello = new Hello
+            {
+                name = playerName, token = token,
+                ticket = host == null ? returnTicket.For(joiningAddress, playerName) : ""
+            };
+            joinDeadline = Time.realtimeSinceStartup + 4f;
             finder.Stop();
-            message = "";
+            message = "Odaya bağlanılıyor…";
+            if (menuMessage != null) menuMessage.text = message;
+        }
+
+        void WelcomePlayer(Welcome welcome)
+        {
+            isHost = welcome.isHost;
+            playerName = welcome.name;
+            if (host == null) returnTicket.Save(joiningAddress, playerName, welcome.ticket);
+            if (!autoPlay)
+            {
+                PlayerPrefs.SetString(PrefName, playerName);
+                if (host == null) PlayerPrefs.SetString(PrefAddress, joiningAddress);
+                PlayerPrefs.Save();
+            }
         }
 
         bool SaveName()
@@ -322,12 +346,20 @@ namespace FitneFesat.Game
                 PlayError("Önce adını yaz.");
                 return false;
             }
-            if (!autoPlay) PlayerPrefs.SetString(PrefName, playerName);
+            if (!RoomSeats.ValidName(playerName))
+            {
+                PlayError("Adını en fazla 16 karakterle, <, > ve | kullanmadan yaz.");
+                return false;
+            }
             return true;
         }
 
         void Leave(string why = "")
         {
+            if (host == null && (view?.over == true || (lobby != null && view == null && why == "")))
+                returnTicket.Clear();
+            pendingHello = null;
+            joiningAddress = null;
             endAds.Reset();
             client?.Close();
             client = null;
@@ -345,14 +377,38 @@ namespace FitneFesat.Game
         void ReadClient()
         {
             if (client == null) return;
+            if (client.Connecting)
+            {
+                try
+                {
+                    if (client.TryFinishConnect())
+                    {
+                        client.Send(PacketTypes.Hello, pendingHello);
+                        pendingHello = null;
+                        joinDeadline = Time.realtimeSinceStartup + 5f;
+                    }
+                    else
+                    {
+                        if (Time.realtimeSinceStartup >= joinDeadline) Leave("Bağlantı süresi doldu. Oda adresini ve Wi-Fi bağlantını kontrol et.");
+                        return;
+                    }
+                }
+                catch (Exception)
+                {
+                    Leave("Odaya bağlanılamadı. Oda adresini ve Wi-Fi bağlantını kontrol et.");
+                    return;
+                }
+            }
             while (client.TryReceive(out var p))
             {
                 switch (p.t)
                 {
                     case PacketTypes.Welcome:
-                        isHost = JsonUtility.FromJson<Welcome>(p.body).isHost;
+                        WelcomePlayer(JsonUtility.FromJson<Welcome>(p.body));
                         break;
                     case PacketTypes.Lobby:
+                        joiningAddress = null;
+                        message = "";
                         endAds.Reset();
                         lobby = JsonUtility.FromJson<LobbyView>(p.body);
                         view = null;
@@ -369,6 +425,8 @@ namespace FitneFesat.Game
                         }
                         break;
                     case PacketTypes.View:
+                        joiningAddress = null;
+                        message = "";
                         var v = JsonUtility.FromJson<PlayerView>(p.body);
                         float left = v.secondsLeft;
                         v.secondsLeft = 0;
@@ -404,7 +462,9 @@ namespace FitneFesat.Game
                         break;
                 }
             }
-            if (client != null && !client.Connected) Leave("Oda ile bağlantı koptu.");
+            if (!client.Connected) Leave("Oda ile bağlantı koptu. Aynı adla tekrar bağlanabilirsin.");
+            else if (joiningAddress != null && Time.realtimeSinceStartup >= joinDeadline)
+                Leave("Odadan yanıt gelmedi. Aynı oyun sürümünü kullandığınızı kontrol edin.");
         }
 
         void LogPhase()
@@ -660,6 +720,11 @@ namespace FitneFesat.Game
 
         void OpenPage(Page next, string why = "")
         {
+            if (joiningAddress != null && next == Page.Menu)
+            {
+                Leave();
+                return;
+            }
             if (next == Page.Play)
             {
                 finder.Start();
@@ -1020,11 +1085,12 @@ namespace FitneFesat.Game
                 Ui.Button(col, "Reklam gizlilik seçenekleri", Ads.ShowPrivacyOptions, Ui.Look.Normal, 40, 128);
             if (PlayerPrefs.HasKey(PrefName) || PlayerPrefs.HasKey(PrefAddress))
                 Ui.Button(col, "Kayıtlı ad ve IP'yi sil", () =>
-                    Confirm("Kaydı sil?", "Bu telefonda saklanan oyuncu adıyla son oda adresi silinecek.", "Sil", () =>
+                    Confirm("Kaydı sil?", "Bu telefondaki ad, son oda adresi ve oyuna dönüş bileti silinecek.", "Sil", () =>
                     {
                         playerName = "";
                         PlayerPrefs.DeleteKey(PrefName);
                         PlayerPrefs.DeleteKey(PrefAddress);
+                        returnTicket.Clear();
                         PlayerPrefs.Save();
                         builtPage = (Page)(-1);
                         dirty = true;
@@ -1367,7 +1433,7 @@ namespace FitneFesat.Game
             if (page == Page.Game || page == Page.Lobby)
             {
                 Confirm(page == Page.Lobby && isHost ? "Odayı kapat?" : "Oyundan çık?",
-                    isHost ? "Oda sahibisin; çıkarsan oyun herkes için biter." : "Aynı adla yeniden katılabilirsin.",
+                    isHost ? "Oda sahibisin; çıkarsan oyun herkes için biter." : "Bu cihazdan lobideki adınla yeniden katılabilirsin.",
                     "Çık", () => Leave(), art != null ? art.tezhipKapi : null);
                 return;
             }

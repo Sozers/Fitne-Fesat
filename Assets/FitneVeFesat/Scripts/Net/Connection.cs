@@ -20,9 +20,9 @@ namespace FitneFesat.Net
         readonly object sendLock = new object();
         readonly ConcurrentQueue<Packet> inbox;
         readonly Action<Connection> onClosed;
-        volatile bool closed;
+        int closed;
 
-        public bool Closed => closed;
+        public bool Closed => Volatile.Read(ref closed) != 0;
 
         public Connection(int id, TcpClient client, ConcurrentQueue<Packet> inbox, Action<Connection> onClosed)
         {
@@ -44,7 +44,7 @@ namespace FitneFesat.Net
 
         void SendRaw(string json)
         {
-            if (closed) return;
+            if (Closed) return;
             byte[] data = Encoding.UTF8.GetBytes(json);
             byte[] len = BitConverter.GetBytes(data.Length);
             try
@@ -66,7 +66,7 @@ namespace FitneFesat.Net
             var header = new byte[4];
             try
             {
-                while (!closed)
+                while (!Closed)
                 {
                     if (!ReadExactly(header, 4)) break;
                     int len = BitConverter.ToInt32(header, 0);
@@ -98,8 +98,7 @@ namespace FitneFesat.Net
 
         public void Close()
         {
-            if (closed) return;
-            closed = true;
+            if (Interlocked.Exchange(ref closed, 1) != 0) return;
             try { stream.Close(); } catch (IOException) { } catch (ObjectDisposedException) { }
             try { client.Close(); } catch (Exception) { }
             onClosed?.Invoke(this);

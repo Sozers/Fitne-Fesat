@@ -83,6 +83,7 @@ namespace FitneFesat.Net
                     var queue = new ConcurrentQueue<Packet>();
                     lock (connLock)
                     {
+                        if (!running) { tcp.Close(); return; }
                         id = nextId++;
                         queues[id] = queue;
                         connections[id] = new Connection(id, tcp, queue, c => closedQueue.Enqueue(c.Id));
@@ -146,6 +147,13 @@ namespace FitneFesat.Net
                 return true;
             }
             return false;
+        }
+
+        public void Disconnect(int connId)
+        {
+            Connection c;
+            lock (connLock) connections.TryGetValue(connId, out c);
+            c?.Close();
         }
 
         public void Send(int connId, string type, object body)

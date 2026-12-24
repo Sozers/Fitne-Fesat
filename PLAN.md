@@ -4,9 +4,9 @@
 
 ## Şu anki durum
 
-Oda sahibinin telefonu oyunu yönetir. 6–15 kişi aynı ortamda kendi telefonlarıyla oynar. Windows denemelerinde hem 6 hem 15 istemciyle birer oyun tamamlandı. Sıradaki öncelik [gerçek telefonlarda oda bulma ve oynanış denemesi](DENEME.md).
+**Oyun telefon denemesine hazır. Mağaza yayını için doğrulamalar sürüyor.** 6–15 kişi aynı ortamda kendi telefonlarıyla oynar. Oda sahibinin telefonu oyunu yönetir. Sıradaki öncelik [gerçek telefonlarda oda bulma ve oynanış denemesi](DENEME.md). Kapalı test ve mağaza kaydı henüz doğrulanmadı.
 
-Ana dal `FitneFesat`. 8 numaralı (Claude) ve 9 numaralı (Codex, `codex/gorsel-paketi`) çekme istekleri birleşti. İşler `claude/<konu>` ya da `codex/<konu>` dallarında yapılıp çekme isteğiyle birleşir.
+Ana dal `FitneFesat`. [8](https://github.com/Sozers/Fitne-Fesat/pull/8), [9](https://github.com/Sozers/Fitne-Fesat/pull/9) ve [10](https://github.com/Sozers/Fitne-Fesat/pull/10) numaralı çekme istekleri birleşti. Her yardımcı kendi dalında çalışır ve ana dala çekme isteği açar.
 
 **Yapımcı** hesapları, yayın kararlarını ve cihaz denemelerini üstlenir. **Yardımcı** uygulamayı, otomatik testleri ve belgeleri günceller.
 
@@ -24,7 +24,8 @@ Ana dal `FitneFesat`. 8 numaralı (Claude) ve 9 numaralı (Codex, `codex/gorsel-
 - [x] Saf C# kurallar çekirdeği, ilk gün tanışma, gece, sabah haberleri, tartışma ve gündüz yargılaması tamamlandı. Divan, savunma, hüküm, son sözler ve idam aşamalarının süreleri ayarlandı.
 
 ### Ağ
-- [x] Yerel ağda oda kurma, yakındaki odalara katılma ve bağlantısı kesilen oyuncunun aynı adla dönmesi eklendi.
+- [x] Yerel ağda oda kurma ve yakındaki odalara katılma eklendi. Bağlantı denenirken ekran kullanılabilir. Geri düğmesi bekleyen denemeyi iptal eder.
+- [x] Oda içinde aynı adı seçenler ayırt ediliyor. Oyuncunun kendi rolüne dönmesi için aynı oda adresi, lobideki ad ve telefonda otomatik tutulan geçici bilet gerekiyor. Oyun sürerken ad tek başına yeterli değil. Tüm cihazlarda ağ protokolü 5 kullanılmalı.
 - [x] Windows ve Android'de UDP ile alt ağda oda arama çalışıyor. Android'de çoklu yayın izni ve kilidi eklendi.
 - [x] Android için NSD ve iOS için Bonjour ile oda ilanı ve arama eklendi. İki platform aynı `_fitnefesat._tcp` hizmetini kullanıyor. Cihaz sonuçları [deneme listesine](DENEME.md) işlenecek.
 - [x] Oda adresi elle girilebiliyor. Varsayılan bağlantı noktası doluysa kullanılan bağlantı noktası da gösteriliyor ve kaydediliyor.
@@ -42,8 +43,9 @@ Ana dal `FitneFesat`. 8 numaralı (Claude) ve 9 numaralı (Codex, `codex/gorsel-
 - [x] Açılış: Unity'nin açılış ekranı yerine önce Mysterious Cengaver Studios kartı (Realmbreaker'daki gibi beyaz kart, altında "SUNAR"), sonra oyunun amblemi.
 
 ### Derleme ve doğrulama
-- [x] [Otomatik testlerde](Tests/FitneFesat.Core.Tests/) oyun kuralları, adres girişi ve oyun sonu reklam koşulları için 53 test geçti.
-- [x] Windows deneme sürümü derlendi. Dikey pencerelerde otomatik oda keşfiyle 6 ve 15 istemcili oyunlar tamamlandı. Her oyunda tüm istemciler aynı sonucu aldı. Elle denemek için `Araclar/deneme.bat` kullanılabilir.
+- [x] [75 otomatik test](Tests/FitneFesat.Core.Tests/) geçti. Bunların içinde 6–15 kişilik her grup büyüklüğü için 30'ar tam oyun, toplam 300 senaryo var. Rol görünürlüğü, oylama, oyun sonu ve kazananlar kontrol edildi. Bunlar insanlarla denge denemesinin yerini tutmaz.
+- [x] Oylama sırasında Ağa kimliğini açıkladığında mevcut oyuyla çoğunluk oluşuyorsa divan hemen başlıyor. Oy geri çekildiyse yeniden sayılmıyor.
+- [x] Windows deneme sürümünde 6 ve 15 istemcili oyunlar otomatik oda keşfiyle tamamlandı. İki oyunda da bütün istemciler kendi odalarındaki sonuçta anlaştı. Ayrı bir denemede aynı isimli iki katılımcıdan biri bağlantısını kapatıp doğru rol ve kalan süreyle döndü. Elle denemek için `Araclar/deneme.bat` kullanılabilir.
 - [x] Android APK ve deneme imzalı AAB derlendi. Her ikisinde IL2CPP, ARM64, imza ve NSD kodu kontrol edildi. [Mağaza AAB komutu](Magaza/README.md) özel imza bilgilerini denetliyor.
 - [x] Windows'tan iOS Xcode projesi çıkarıldı. Bonjour kaydı, yerel ağ izin metni ve `RoomServices.mm` kaynak dosyasının projeye alındığı doğrulandı. Derleme ve cihaz adımları [iOS belgesinde](IOS.md).
 
@@ -54,7 +56,6 @@ Ana dal `FitneFesat`. 8 numaralı (Claude) ve 9 numaralı (Codex, `codex/gorsel-
 ## Yapılacaklar
 
 ### Öncelikli denemeler
-- [ ] Bu dalın çekme isteğini inceleyip `FitneFesat` dalına birleştirmek **(Yapımcı)**
 - [ ] Windows'ta kuralları, süreleri ve ekranları elle değerlendirip geri bildirim vermek **(Yapımcı)**
 - [ ] [Telefon denemesinde](DENEME.md) en az iki Android ile aynı Wi-Fi ve kişisel erişim noktasında oda bulmayı, adresle katılmayı ve yeniden bağlanmayı doğrulamak **(Yapımcı)**
 - [ ] 6–15 gerçek oyuncuyla tam tur oynayıp rol gizliliğini, sesleri, süreleri ve dengeyi değerlendirmek **(Yapımcı)**

@@ -11,22 +11,14 @@ namespace FitneFesat.Game
     // Oda kuranın kendi istemcisi de buraya sıradan bir oyuncu gibi bağlanır.
     public class HostSession
     {
-        class Seat
-        {
-            public int ConnId = -1;
-            public string Name = "";
-            public bool IsHost;
-            public bool Connected = true;
-            public int PlayerId = -1;
-        }
-
-        public readonly string Token = Guid.NewGuid().ToString("N");
+        readonly RoomSeats roster = new RoomSeats();
+        List<RoomSeats.Seat> seats => roster.All;
+        public string Token => roster.HostToken;
         public readonly Balance Balance = new Balance();
         public int Port => server.Port;
         public string Address { get; private set; } = "";
 
         readonly HostServer server = new HostServer();
-        readonly List<Seat> seats = new List<Seat>();
         GameState game;
         float phaseEnds;
         string roomName = "";
@@ -57,19 +49,9 @@ namespace FitneFesat.Game
 
         void OnClosed(int connId)
         {
-            var seat = seats.FirstOrDefault(s => s.ConnId == connId);
-            if (seat == null) return;
-            if (game == null)
-            {
-                seats.Remove(seat);
-                BroadcastLobby();
-            }
-            else
-            {
-                seat.Connected = false;
-                seat.ConnId = -1;
-                BroadcastViews(clock);
-            }
+            if (!roster.Disconnect(connId, game != null)) return;
+            if (game == null) BroadcastLobby();
+            else BroadcastViews(clock);
         }
 
         void OnPacket(int connId, Packet packet, float now)
@@ -87,44 +69,19 @@ namespace FitneFesat.Game
 
         void OnHello(int connId, Hello hello, float now)
         {
-            if (hello.version != NetConfig.ProtocolVersion)
+            var seat = roster.Join(connId, hello, game != null, Balance.MaxPlayers, out int replaced, out string error);
+            if (seat == null)
             {
-                server.Send(connId, PacketTypes.Error, new ErrorMessage { text = "Oyunun sürümü bu odayla uyumsuz. Uygulamayı güncelleyin." });
+                if (error.Length > 0) server.Send(connId, PacketTypes.Error, new ErrorMessage { text = error });
                 return;
             }
-
-            string name = string.IsNullOrWhiteSpace(hello.name) ? "Oyuncu" : hello.name.Trim();
-            if (name.Length > 16) name = name.Substring(0, 16);
-
-            if (game != null)
+            if (replaced >= 0) server.Disconnect(replaced);
+            server.Send(connId, PacketTypes.Welcome, new Welcome
             {
-                // Oyun sürerken yalnız bağlantısı kopan oyuncu aynı adla geri dönebilir.
-                var seat = seats.FirstOrDefault(s => !s.Connected && s.Name == name);
-                if (seat == null)
-                {
-                    server.Send(connId, PacketTypes.Error, new ErrorMessage { text = "Bu odada oyun sürüyor. Oyun bitince katılabilirsin." });
-                    return;
-                }
-                seat.ConnId = connId;
-                seat.Connected = true;
-                server.Send(connId, PacketTypes.Welcome, new Welcome { connId = connId, isHost = seat.IsHost });
-                BroadcastViews(now);
-                return;
-            }
-
-            if (seats.Count >= Balance.MaxPlayers)
-            {
-                server.Send(connId, PacketTypes.Error, new ErrorMessage { text = "Oda dolu." });
-                return;
-            }
-
-            string unique = name;
-            for (int i = 2; seats.Any(s => s.Name == unique); i++) unique = $"{name} {i}";
-
-            var newSeat = new Seat { ConnId = connId, Name = unique, IsHost = hello.token == Token };
-            seats.Add(newSeat);
-            server.Send(connId, PacketTypes.Welcome, new Welcome { connId = connId, isHost = newSeat.IsHost });
-            BroadcastLobby();
+                connId = connId, isHost = seat.IsHost, name = seat.Name, ticket = seat.Ticket
+            });
+            if (game == null) BroadcastLobby();
+            else BroadcastViews(now);
         }
 
         void OnCommand(int connId, Command cmd, float now)

@@ -15,7 +15,7 @@ Oyuncular gizli rollerle bir kasabada yaşar: geceleri roller gizlice eylem yapa
 - `Assets/FitneVeFesat/Scripts/Net` yerel ağ bağlantısını yönetir. Oda kuran telefon TCP sunucusudur. iPhone Bonjour, Android NSD kullanır. Android ve Windows ayrıca UDP ile oda bulur.
 - `Assets/FitneVeFesat/Scripts/Game`: Unity tarafı: oda yönetimi, süreler, ekranlar (arayüz koddan kurulur).
 - `Assets/FitneVeFesat/Editor/ProjectSetup.cs` proje ayarlarını, 15 rol portresini ve [arayüz paketini](GORSELLER.md) bağlar. Windows, Android ve iOS için derleme komutlarını içerir.
-- `Tests/FitneFesat.Core.Tests`: kurallar çekirdeğinin testleri.
+- `Tests/FitneFesat.Core.Tests` oyun kurallarını, oyuncu kayıtlarını ve oda bağlantısıyla ilgili kontrolleri sınar.
 
 ## Kurallar testleri
 
@@ -40,14 +40,20 @@ Pencereler elle de açılabilir: `FitneFesat.exe -ad Ali -oda-kur`, `FitneFesat.
 
 ## Telefonlarda oynama (yerel ağ)
 
-- Bütün telefonlarda aynı oyun sürümü kurulu olmalı. Ağ protokolü 4, önceki sürümlerle uyumsuzdur.
+- Bütün telefonlarda aynı oyun sürümü kurulu olmalı. Oda bileti için ağ protokolü 5 kullanılıyor. Önceki sürümler bu odalara katılamaz.
 - Aynı Wi-Fi ağına veya bir telefonun paylaştığı ağa bağlanın. **Oyna** bölümünde adınızı yazın.
 - Bir oyuncu **Oda kur**'a basar. Oyunu bu telefon yönetir.
 - Diğer oyuncular **Yakındaki odalar** listesinden odanın adına dokunur.
 - Oda görünmezse **IP adresiyle katıl** düğmesine basın. Oda sahibinin ekranında yazan adresi girin ve **Bağlan**'a dokunun. Bazı misafir ağlarında telefonlar birbirini göremeyebilir.
 - Android'de oda bulmak için uygulama Wi-Fi çoklu yayın kilidi alır (`CHANGE_WIFI_MULTICAST_STATE` izni; kullanıcıya sorulmaz).
 
-Oda sahibi adresin yanında bir bağlantı noktası görüyorsa onu da yazın. Örneğin `192.168.43.1:47779`. Kayıtlı ad ve son adres Ayarlar'dan silinebilir.
+Oda sahibi adresin yanında bir bağlantı noktası görüyorsa onu da yazın. Örneğin `192.168.43.1:47779`. Kayıtlı ad, son adres ve dönüş bileti Ayarlar'dan silinebilir.
+
+### Oyun sürerken bağlantı kesilirse
+
+Aynı cihazda **Oyna** bölümünü açın. Lobide görünen adınızı koruyun ve aynı odayı seçin. İki oyuncu aynı adı yazmışsa sonraki oyuncunun adına otomatik bir sayı eklenir. Odanın verdiği bilet, kendi rolünüze ve güncel aşamaya dönmenizi sağlar. Başka birinin adını yazmak o kişinin rolünü açmaz.
+
+Bilet son katıldığınız oda adresine ve adınıza bağlıdır. Telefonda önbelleğe kaydedilir. Önbellek silinirse uygulama yeniden açıldığında devam eden oyuna dönemeyebilirsiniz. Windows denemesinde yalnızca açık pencerenin belleğinde tutulur. Oda sahibi çıkarsa oda kapanır. Oyun trafiği şifrelenmediği için güvendiğiniz yerel ağı kullanın.
 
 ## Deneme ve mağaza hazırlığı
 

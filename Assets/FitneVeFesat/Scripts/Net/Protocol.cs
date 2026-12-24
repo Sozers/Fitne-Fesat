@@ -11,7 +11,7 @@ namespace FitneFesat.Net
         public const string DiscoveryAsk = "FITNEFESAT?";
         public const string DiscoveryReply = "FITNEFESAT!";
         // Aşamalar ya da görünüm değişince artar; farklı sürümler aynı odada oynayamaz.
-        public const int ProtocolVersion = 4;
+        public const int ProtocolVersion = 5;
     }
 
     // Kablodaki her ileti: tür + JSON gövde.
@@ -37,6 +37,7 @@ namespace FitneFesat.Net
     {
         public string name = "";
         public string token = "";   // Ev sahibinin kendi istemcisi bu belirteçle tanınır.
+        public string ticket = "";   // Önceki bağlantıda yalnız bu oyuncuya verilmiş oda bileti.
         public int version = NetConfig.ProtocolVersion;
     }
 
@@ -45,6 +46,8 @@ namespace FitneFesat.Net
     {
         public int connId;
         public bool isHost;
+        public string name = "";    // Oda içinde benzersizleştirilmiş ad.
+        public string ticket = "";
     }
 
     [Serializable]
