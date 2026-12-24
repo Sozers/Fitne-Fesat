@@ -17,7 +17,8 @@ Ana dal `FitneFesat`. 8 numaralı (Claude) ve 9 numaralı (Codex, `codex/gorsel-
 - [x] Android ve iOS için Unity 6000.6.9f1 projesi hazır. Oyun 2D, URP ve dikey ekran kullanıyor.
 - [x] Yalnız gerçek oyuncular yüz yüze oynuyor. Telefonlar yerel ağ üzerinden bağlanıyor. Bot veya anlatıcı gerekmiyor.
 - [x] Roller rastgele dağıtılıyor. Subaşı her oyunda var. İki Fedai çıkabiliyor. Kadı'nın sorgusu otomatik. Rol sayısı 15'e indirildi.
-- [x] Oyun ücretsiz ve reklamlı. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam şimdilik yalnız lobide, üstte küçük şerit. (Codex'in notunda daha önceki "yalnız oyun sonunda" kararı geçiyordu; oyun sonu reklamı ayrıca karar bekliyor.)
+- [x] Oyun ücretsiz ve reklamlı. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam yalnız lobide, üstte küçük şerit. Reklamdan yapımcının isteğiyle Claude sorumlu; oyun sonu tam ekran reklamı şimdilik yok.
+- [x] Süreler türdeki benzer oyunlara göre ayarlandı ("Klasik": tartışma 45, oylama 30, gece 35 sn). Oda sahibi lobide süreleri (Hızlı, Klasik, Rahat ya da tek tek), oyunda çıkabilecek rolleri ve bazı kuralları değiştirebiliyor (`TASARIM.md` 14. bölüm).
 
 ### Kurallar ve tasarım
 - [x] [Oyun tasarımı](TASARIM.md) sekiz Kasaba, üç Kumpas ve dört Tarafsız rolünü, kazanma koşullarını, gece sırasını, etkileşimleri ve dağılımları içeriyor.
@@ -42,7 +43,7 @@ Ana dal `FitneFesat`. 8 numaralı (Claude) ve 9 numaralı (Codex, `codex/gorsel-
 - [x] Açılış: Unity'nin açılış ekranı yerine önce Mysterious Cengaver Studios kartı (Realmbreaker'daki gibi beyaz kart, altında "SUNAR"), sonra oyunun amblemi.
 
 ### Derleme ve doğrulama
-- [x] [Otomatik testlerde](Tests/FitneFesat.Core.Tests/) oyun kuralları, adres girişi ve oyun sonu reklam koşulları için 53 test geçti.
+- [x] [Otomatik testlerde](Tests/FitneFesat.Core.Tests/) oyun kuralları, oda ayarları, adres girişi ve oyun sonu reklam koşulları için 60 test geçti.
 - [x] Windows deneme sürümü derlendi. Dikey pencerelerde otomatik oda keşfiyle 6 ve 15 istemcili oyunlar tamamlandı. Her oyunda tüm istemciler aynı sonucu aldı. Elle denemek için `Araclar/deneme.bat` kullanılabilir.
 - [x] Android APK ve deneme imzalı AAB derlendi. Her ikisinde IL2CPP, ARM64, imza ve NSD kodu kontrol edildi. [Mağaza AAB komutu](Magaza/README.md) özel imza bilgilerini denetliyor.
 - [x] Windows'tan iOS Xcode projesi çıkarıldı. Bonjour kaydı, yerel ağ izin metni ve `RoomServices.mm` kaynak dosyasının projeye alındığı doğrulandı. Derleme ve cihaz adımları [iOS belgesinde](IOS.md).
@@ -65,7 +66,7 @@ Ana dal `FitneFesat`. 8 numaralı (Claude) ve 9 numaralı (Codex, `codex/gorsel-
 - [x] Lobi şeridi, Google onay penceresi, Ayarlar'da gizlilik seçenekleri; şimdilik deneme kimlikleri (`TASARIM.md` 13. bölüm)
 - [ ] AdMob hesabı; uygulama ve reklam birimi kimliklerinin oyuna yazılması **(Yapımcı, Yardımcı)**
 - [ ] AdMob panelinde Avrupa onay mesajının (GDPR) açılması **(Yapımcı)**
-- [ ] Oyun sonunda tam ekran reklam da olsun mu, karar (denetimi hazır: `EndOfGameAds`) **(Yapımcı)**
+- [x] Oyun sonu tam ekran reklamı: şimdilik yok (Claude'un kararı; telefon denemeleri ve gelirden sonra yeniden bakılacak, denetimi hazır: `EndOfGameAds`)
 - [ ] iOS'ta izleme izni (ATT) penceresi **(Yardımcı)**
 
 ### iOS

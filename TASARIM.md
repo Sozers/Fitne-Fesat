@@ -11,7 +11,7 @@ Durum: ilk sürüm. Kaynak: yapımcının roller ve mekanikler belgesi; boşlukl
 - Yönetim: oyun kendi kendini yönetir. Aşamaları, süreleri, gece çözümünü ve açıklamaları uygulama yürütür; anlatıcı ya da yönetici oyuncu gerekmez.
 - Platform: Android ve iOS. Ekran: yalnız mobil, dikey.
 - Oyuncu sayısı: 6–15.
-- Oyun ücretsizdir, reklamlıdır. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam şimdilik yalnız lobide, ekranın üstünde küçük şerit (13. bölüm, Reklam). Gece, tartışma, oylama ve öteki oyun aşamalarında reklam gösterilmez.
+- Oyun ücretsizdir, reklamlıdır. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam yalnız lobide, ekranın üstünde küçük şerit (13. bölüm, Reklam). Gece, tartışma, oylama, oyun sonu ve öteki oyun ekranlarında reklam gösterilmez. Reklamın ayrıntılarından yapımcının isteğiyle Claude sorumludur.
 - İlke: derinlik karmaşık kurallardan değil, roller arasındaki etkileşimlerden ve oyuncuların birbirine söylediği yalanlardan gelir. Saldırı ve savunma seviyeleri, karmaşık bağışıklıklar ve ölüm sonrası saldırılar şimdilik yoktur.
 
 ## 2. Taraflar ve kazanma koşulları
@@ -152,20 +152,34 @@ Yapımcının kararı: türün yerleşik döngüsü (gündüz yargılama ile). O
 
 | Aşama | Süre | Ne olur |
 | --- | --- | --- |
-| 1. Gün — Tanışma | 60 sn | Yalnız ilk gün. Oyuncular yüz yüze konuşur; oylama, kimlik açıklama ve zindan seçimi yoktur. |
-| Gece | 45 sn | Gizli rol yetenekleri kullanılır. Herkes onaylarsa erken biter. |
-| Sabah | 10 sn | Ölümler, rolleri ve kişisel sonuçlar açıklanır. |
-| Tartışma | 110 sn | Oyuncular yüz yüze tartışır. |
-| Oylama | 45 sn | Oyuncular divana çıkarılacak kişiyi seçer. Biri salt çoğunluğa ulaştığı an yargılama başlar; oylamanın süresi durur. |
-| Savunma | 25 sn | Divana çıkarılan oyuncu yüz yüze kendini savunur. |
+| 1. Gün — Tanışma | 30 sn | Yalnız ilk gün. Oyuncular yüz yüze konuşur; oylama, kimlik açıklama ve zindan seçimi yoktur. |
+| Gece | 35 sn | Gizli rol yetenekleri kullanılır. Herkes onaylarsa erken biter. |
+| Sabah | 8 sn | Ölümler, rolleri ve kişisel sonuçlar açıklanır. |
+| Tartışma | 45 sn | Oyuncular yüz yüze tartışır. |
+| Oylama | 30 sn | Oyuncular divana çıkarılacak kişiyi seçer. Biri salt çoğunluğa ulaştığı an yargılama başlar; oylamanın süresi durur. |
+| Savunma | 20 sn | Divana çıkarılan oyuncu yüz yüze kendini savunur. |
 | Hüküm | 20 sn | Öteki yaşayanlar gizlice Suçlu ya da Masum der (ya da çekimser kalır). |
-| Son sözler | 15 sn | Yalnız suçlu bulunursa: oyuncu son sözlerini söyler. |
-| İdam | 6 sn | Oyuncu idam edilir, rolü herkese açıklanır; ardından gece çöker. |
+| Son sözler | 7 sn | Yalnız suçlu bulunursa: oyuncu son sözlerini söyler. |
+| İdam | 5 sn | Oyuncu idam edilir, rolü herkese açıklanır; ardından gece çöker. |
+
+**Süreler (yapımcının 24 Aralık isteği: türdeki benzer oyunlar gibi).** Tablodaki süreler "Klasik" önayardır. Türün bilinen çevrim içi oyunlarında tartışma 45, oylama 30, savunma 20, hüküm 20 sn kadardır; gece yarım dakikayı biraz geçer. Yüz yüze oynandığı için ilk gün, herkesin rolünü gizlice öğrenmesine ve tanışmaya yetsin diye 30 sn'dir. Oylama sırasında da konuşulabildiği için gündüz toplam konuşma süresi yaklaşık 75 sn'dir. Oda sahibi lobide başka bir önayar seçebilir ya da her süreyi tek tek değiştirebilir (14. bölüm).
+
+| Aşama | Hızlı | Klasik | Rahat |
+| --- | --- | --- | --- |
+| 1. Gün — Tanışma | 20 | 30 | 60 |
+| Gece | 25 | 35 | 45 |
+| Sabah | 6 | 8 | 10 |
+| Tartışma | 30 | 45 | 90 |
+| Oylama | 20 | 30 | 45 |
+| Savunma | 15 | 20 | 25 |
+| Hüküm | 15 | 20 | 20 |
+| Son sözler | 5 | 7 | 10 |
+| İdam | 4 | 5 | 6 |
 
 **Yargılama**
 - Oylamada bir oyuncunun aldığı oy gücü, yaşayanların toplam oy gücünün yarısını geçince o oyuncu divana çıkar.
 - Hüküm: Suçlu oy gücü Masum oy gücünden fazlaysa suçlu bulunur; eşitlikte ya da azsa beraat eder. Sanık hüküm veremez. Açıklanmış Ağa'nın oyu hükümde de iki sayılır.
-- Beraat edilirse oylama, kalan süresiyle (en az 10 sn) kaldığı yerden sürer; oylar sıfırlanır. Bir günde en çok 3 yargılama yapılır; üçüncüsü de beraatle biterse gün biter.
+- Beraat edilirse oylama, kalan süresiyle (en az 10 sn; oylama süresi 10 sn'den kısaysa o kadar) kaldığı yerden sürer; oylar sıfırlanır. Bir günde en çok 3 yargılama yapılır (oda ayarı); üçüncüsü de beraatle biterse gün biter.
 - Suçlu bulunan idam edilince gün biter, gece başlar. Oylama süresi yargılamasız biterse de gün biter.
 - Hükümde kimin ne dediği gizlidir; sonuçta yalnız Suçlu ve Masum toplamları açıklanır.
 
@@ -251,7 +265,7 @@ Kumpas en çok 3 kişidir. Yalnız Ahali ve Fedai birden fazla çıkabilir; öte
 
 ## 10. Denge ayarları (başlangıç önerisi)
 
-Oyun testlerinden sonra değişebilir. Kodda bu değerler tek bir ayar yerinde tutulmalı.
+Oyun testlerinden sonra değişebilir. Kodda bu değerler tek bir ayar yerinde tutulmalı. Yargılama sayısı, Ağa'nın oy gücü, Kadı'nın infaz hakkı, Kabadayı'nın saldırı hakkı, Hekim'in kendini koruma hakkı ve beraberlik tur sayısını oda sahibi lobide değiştirebilir (14. bölüm); aşağıdakiler varsayılanlardır.
 
 | Mekanik | Değer |
 | --- | --- |
@@ -359,7 +373,18 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 
 **Reklam**
 - Ağ: Google AdMob. Yer: lobi, ekranın üstünde, güvenli alanın hemen altında 320×50 şerit; lobi içeriği şeridin altına kayar. Oyun ekranlarında (gece, tartışma, oylama, yargılama) reklam yoktur.
-- Oyun sonu ekranında reklam için hazır bir denetim vardır (`EndOfGameAds`: kesinleşmiş sonuçta, oyun başına en fazla bir kez); ona bağlı bir reklam şimdilik yoktur.
+- Oyun sonunda tam ekran reklam gösterilmez (karar: Claude, 24 Aralık). Oyun sonu, grubun bir sonraki oyunu konuştuğu andır ve oda sahibi "Yeni oyun" dediğinde herkes lobiye döner; orada şerit zaten görünür. Gerçek telefon denemelerinden ve AdMob gelirinden sonra yeniden değerlendirilebilir. Bunun için hazır bir denetim vardır (`EndOfGameAds`: kesinleşmiş sonuçta, oyun başına en fazla bir kez).
 - Oyun reklama bağlı değildir: internet yoksa, onay verilmezse ya da reklam gelmezse yer ayrılmaz, hiçbir şey beklenmez.
 - Açılıştan sonra, gerekiyorsa (Avrupa) Google'ın onay penceresi gösterilir; Ayarlar'daki "Reklam gizlilik seçenekleri" düğmesiyle sonradan değiştirilebilir.
 - Windows denemesinde reklam yoktur. Şimdilik Google'ın deneme kimlikleri kullanılır; gerçek kimlikler AdMob hesabı açılınca yazılır (`ProjectSetup.cs`, `Ads.cs`).
+
+## 14. Oda ayarları
+
+Yapımcının 24 Aralık isteği: süreler, roller ve bazı kurallar oyunun içinden ayarlanabilsin.
+
+- Lobide herkes ayarların özetini görür (süre önayarı, tartışma ve gece süresi, açık rol sayısı, kuralların değişip değişmediği). "Oda ayarları" penceresini oda sahibi değiştirir; ötekiler yalnız görür ve değişiklikleri anında izler.
+- Ayarlar yalnız lobide değişir; oyun başlarken o anki ayarlar kullanılır. Oda sahibinin telefonunda saklanır, bir sonraki odada da geçerlidir. "Varsayılanlara dön" hepsini Klasik önayara ve varsayılan kurallara döndürür.
+- **Süreler:** Hızlı, Klasik (varsayılan) ve Rahat önayarları (5. bölüm) ya da her aşama için – / + ile tek tek. Tek tek değişince önayar "Özel" görünür. Sınırlar: tanışma 10–180, gece 15–120, sabah 5–20, tartışma 15–300, oylama 15–120, savunma 10–60, hüküm 10–45, son sözler 3–30, idam 3–10 sn.
+- **Roller:** 12 özel rol tek tek kapatılabilir: Ağa, Kadı, Kabadayı, Hekim, Gözcü, Çengi (Kasaba), Zorba, Müfteri (Kumpas), Derviş, Yamyam, Kanlı, Maskara (Tarafsız). Subaşı her oyunda bulunur; Ahali ve Fedai boş kalan yerleri doldurur, kapatılamaz. Taraf sayıları 8. bölümdeki tablodan gelir; açık tarafsız rol sayısı tarafsız yerinden azsa kalan yerler Kasaba'ya geçer. Zorba kapalıysa Kumpas'ın saldırganı Fedai'dir.
+- **Kurallar:** bir günde en çok yargılama (1–3), açıklanmış Ağa'nın oy gücü (2–3), Kadı'nın infaz hakkı (1–3), Kabadayı'nın saldırı hakkı (1–3), Hekim'in kendini koruma hakkı (0–2), beraberlik için kimse ölmeden geçen tur (2–5).
+- Ayarlar ağ protokolünün parçasıdır; protokol 6'ya çıktı, eski sürümler bu odalara katılamaz.

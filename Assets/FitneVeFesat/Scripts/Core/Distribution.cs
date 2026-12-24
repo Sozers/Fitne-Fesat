@@ -33,16 +33,25 @@ namespace FitneFesat.Core
         static readonly Role[] Neutrals = { Role.Dervis, Role.Yamyam, Role.Kanli, Role.Maskara };
 
         // Rolleri seçer (sırasız). Oyunculara dağıtmak için ayrıca karıştırılır.
-        public static List<Role> Draw(int players, Random rng)
+        // Oda ayarlarında kapatılan roller çıkmaz. Kapatılan tarafsızların yeri Kasaba'ya geçer.
+        public static List<Role> Draw(int players, Random rng, RoomSettings settings = null)
         {
             if (!TryGetCounts(players, out int kasaba, out int kumpas, out int tarafsiz))
                 throw new ArgumentOutOfRangeException(nameof(players), "Oyuncu sayısı 6 ile 15 arasında olmalı.");
+            bool On(Role r) => settings == null || settings.IsOn(r);
+
+            var neutrals = Neutrals.Where(On).ToList();
+            if (neutrals.Count < tarafsiz)
+            {
+                kasaba += tarafsiz - neutrals.Count;
+                tarafsiz = neutrals.Count;
+            }
 
             var roles = new List<Role>();
 
             // Kasaba: Subaşı her oyunda; kalan yerler 6 özel rol ile Ahali arasından.
             roles.Add(Role.Subasi);
-            var specials = new List<Role>(KasabaSpecials);
+            var specials = KasabaSpecials.Where(On).ToList();
             for (int i = 1; i < kasaba; i++)
             {
                 int pick = rng.Next(specials.Count + 1);
@@ -63,9 +72,9 @@ namespace FitneFesat.Core
             {
                 bool lastSlot = i == kumpas - 1;
                 var options = new List<Role>();
-                if (!zorbaUsed) options.Add(Role.Zorba);
+                if (!zorbaUsed && On(Role.Zorba)) options.Add(Role.Zorba);
                 options.Add(Role.Fedai);
-                if (!mufteriUsed && !(lastSlot && !hasAttacker)) options.Add(Role.Mufteri);
+                if (!mufteriUsed && On(Role.Mufteri) && !(lastSlot && !hasAttacker)) options.Add(Role.Mufteri);
 
                 Role r = options[rng.Next(options.Count)];
                 if (r == Role.Zorba) zorbaUsed = true;
@@ -74,8 +83,7 @@ namespace FitneFesat.Core
                 roles.Add(r);
             }
 
-            // Tarafsız: 4 rolden birbirinden farklı.
-            var neutrals = new List<Role>(Neutrals);
+            // Tarafsız: açık rollerden birbirinden farklı.
             Shuffle(neutrals, rng);
             roles.AddRange(neutrals.Take(tarafsiz));
 
