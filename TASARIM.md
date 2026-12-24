@@ -389,7 +389,7 @@ Yapımcının 24 Aralık isteği: süreler, roller ve bazı kurallar oyunun içi
 - **Süreler:** Hızlı, Klasik (varsayılan) ve Rahat önayarları (5. bölüm) ya da her aşama için – / + ile tek tek. Tek tek değişince önayar "Özel" görünür. Sınırlar: tanışma 10–180, gece 15–120, sabah 5–20, tartışma 15–300, oylama 15–120, savunma 10–60, hüküm 10–45, son sözler 3–30, idam 3–10 sn.
 - **Roller (Normal mod):** 12 özel rol tek tek kapatılabilir: Ağa, Kadı, Kabadayı, Hekim, Gözcü, Çengi (Kasaba), Zorba, Müfteri (Kumpas), Derviş, Yamyam, Kanlı, Maskara (Tarafsız). Subaşı her oyunda bulunur; Ahali ve Fedai boş kalan yerleri doldurur, kapatılamaz. Taraf sayıları 8. bölümdeki tablodan gelir; açık tarafsız rol sayısı tarafsız yerinden azsa kalan yerler Kasaba'ya geçer. Zorba kapalıysa Kumpas'ın saldırganı Fedai'dir.
 - **Kurallar:** bir günde en çok yargılama (1–3), açıklanmış Ağa'nın oy gücü (2–3), Kadı'nın infaz hakkı (1–3), Kabadayı'nın saldırı hakkı (1–3), Hekim'in kendini koruma hakkı (0–2), beraberlik için kimse ölmeden geçen tur (2–5).
-- Oda ayarları ile oyuncunun dönüş bileti ağ protokolü 7 ile birlikte iletilir. Eski sürümler bu odalara katılamaz.
+- Oda ayarları (oyun modu dahil) ile oyuncunun dönüş bileti ağ protokolü 8 ile birlikte iletilir. Eski sürümler bu odalara katılamaz.
 
 **Basit mod**
 

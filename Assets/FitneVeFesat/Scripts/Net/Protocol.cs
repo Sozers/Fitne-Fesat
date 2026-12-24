@@ -12,7 +12,7 @@ namespace FitneFesat.Net
         public const string DiscoveryAsk = "FITNEFESAT?";
         public const string DiscoveryReply = "FITNEFESAT!";
         // 5 yalnız dönüş bileti, 6 yalnız oda ayarları taşıyordu. 7 ikisini birlikte kullanır.
-        public const int ProtocolVersion = 7;
+        public const int ProtocolVersion = 8;
     }
 
     // Kablodaki her ileti: tür + JSON gövde.

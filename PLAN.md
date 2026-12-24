@@ -6,7 +6,7 @@
 
 **Oyun telefon denemesine hazır. Mağaza yayını için doğrulamalar sürüyor.** 6–15 kişi aynı ortamda kendi telefonlarıyla oynar. Oda sahibinin telefonu oyunu yönetir. Sıradaki öncelik [gerçek telefonlarda oda bulma ve oynanış denemesi](DENEME.md). Kapalı test ve mağaza kaydı henüz doğrulanmadı.
 
-Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çekme isteği açar. [Odaya dönüş ve oylama düzeltmeleri](https://github.com/Sozers/Fitne-Fesat/pull/11) ile [lobi ayarları](https://github.com/Sozers/Fitne-Fesat/pull/12) birlikte ağ protokolü 7'yi kullanıyor.
+Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çekme isteği açar. [Odaya dönüş ve oylama düzeltmeleri](https://github.com/Sozers/Fitne-Fesat/pull/11) ile [lobi ayarları](https://github.com/Sozers/Fitne-Fesat/pull/12) birlikte ağ protokolünü kullanıyor; Basit mod ile protokol 8'e çıktı.
 
 **Yapımcı** hesapları, yayın kararlarını ve cihaz denemelerini üstlenir. **Yardımcı** uygulamayı, otomatik testleri ve belgeleri günceller.
 
@@ -27,7 +27,7 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 
 ### Ağ
 - [x] Yerel ağda oda kurma ve yakındaki odalara katılma eklendi. Bağlantı denenirken ekran kullanılabilir. Geri düğmesi bekleyen denemeyi iptal eder.
-- [x] Oda içinde aynı adı seçenler ayırt ediliyor. Oyuncunun kendi rolüne dönmesi için aynı oda adresi, lobideki ad ve telefonda otomatik tutulan geçici bilet gerekiyor. Oyun sürerken ad tek başına yeterli değil. Oda ayarlarını ve dönüş biletini birlikte kullanabilmek için tüm cihazlarda ağ protokolü 7 gerekli.
+- [x] Oda içinde aynı adı seçenler ayırt ediliyor. Oyuncunun kendi rolüne dönmesi için aynı oda adresi, lobideki ad ve telefonda otomatik tutulan geçici bilet gerekiyor. Oyun sürerken ad tek başına yeterli değil. Oda ayarlarını ve dönüş biletini birlikte kullanabilmek için tüm cihazlarda ağ protokolü 8 gerekli.
 - [x] Windows ve Android'de UDP ile alt ağda oda arama çalışıyor. Android'de çoklu yayın izni ve kilidi eklendi.
 - [x] Android için NSD ve iOS için Bonjour ile oda ilanı ve arama eklendi. İki platform aynı `_fitnefesat._tcp` hizmetini kullanıyor. Cihaz sonuçları [deneme listesine](DENEME.md) işlenecek.
 - [x] Oda adresi elle girilebiliyor. Varsayılan bağlantı noktası doluysa kullanılan bağlantı noktası da gösteriliyor ve kaydediliyor.
