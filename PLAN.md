@@ -19,6 +19,7 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 - [x] Roller rastgele dağıtılıyor. Subaşı her oyunda var. İki Fedai çıkabiliyor. Kadı'nın sorgusu otomatik. Rol sayısı 15'e indirildi.
 - [x] Oyun ücretsiz ve reklamlı. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam yalnız lobide, üstte küçük şerit. Reklamdan yapımcının isteğiyle Claude sorumlu; oyun sonu tam ekran reklamı şimdilik yok.
 - [x] Süreler türdeki benzer oyunlara göre ayarlandı ("Klasik": tartışma 45, oylama 30, gece 35 sn). Oda sahibi lobide süreleri (Hızlı, Klasik, Rahat ya da tek tek), oyunda çıkabilecek rolleri ve bazı kuralları değiştirebiliyor (`TASARIM.md` 14. bölüm).
+- [x] Oyun modu: Normal ve Basit. Basit modda yalnız Ahali ve katiller (Fedai) var; katil sayısı otomatik ya da 1–4.
 
 ### Kurallar ve tasarım
 - [x] [Oyun tasarımı](TASARIM.md) sekiz Kasaba, üç Kumpas ve dört Tarafsız rolünü, kazanma koşullarını, gece sırasını, etkileşimleri ve dağılımları içeriyor.
@@ -44,7 +45,7 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 - [x] Açılış: Unity'nin açılış ekranı yerine önce Mysterious Cengaver Studios kartı (Realmbreaker'daki gibi beyaz kart, altında "SUNAR"), sonra oyunun amblemi.
 
 ### Derleme ve doğrulama
-- [x] [85 otomatik testin](Tests/FitneFesat.Core.Tests/) tamamı geçti. Testler oda ayarlarını, dönüş biletini, önceki protokollerin reddini, oyun kurallarını, adres girişini ve oyun sonu reklam koşullarını kapsıyor. Her oyuncu sayısı için 30'ar oyun olmak üzere 6–15 kişilik toplam 300 senaryoda rol görünürlüğü, oylama ve sonuçlar denetleniyor.
+- [x] [98 otomatik testin](Tests/FitneFesat.Core.Tests/) tamamı geçti. Testler oda ayarlarını, Basit modu (her grup büyüklüğü için 20 tam oyun), dönüş biletini, önceki protokollerin reddini, oyun kurallarını, adres girişini ve oyun sonu reklam koşullarını kapsıyor. Her oyuncu sayısı için 30'ar oyun olmak üzere 6–15 kişilik toplam 300 senaryoda rol görünürlüğü, oylama ve sonuçlar denetleniyor.
 - [x] Oylama sırasında Ağa kimliğini açıkladığında mevcut oyuyla çoğunluk oluşuyorsa divan hemen başlıyor. Oy geri çekildiyse yeniden sayılmıyor. Oda ayarlarındaki 2 ve 3 oy gücü için sınanıyor.
 - [x] Windows deneme sürümünde 6 ve 15 istemcili oyunlar otomatik oda keşfiyle tamamlandı. Her oyunda tüm istemciler aynı sonucu aldı. Aynı isimli iki katılımcıdan biri bağlantısını kapatıp doğru rol ve kalan süreyle döndü. Elle denemek için `Araclar/deneme.bat` kullanılabilir.
 - [x] Android APK ve deneme imzalı AAB derlendi. Her ikisinde IL2CPP, ARM64, imza ve NSD kodu kontrol edildi. [Mağaza AAB komutu](Magaza/README.md) özel imza bilgilerini denetliyor.

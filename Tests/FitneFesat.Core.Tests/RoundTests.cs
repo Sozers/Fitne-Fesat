@@ -55,7 +55,7 @@ namespace FitneFesat.Core.Tests
             }
         }
 
-        static void Step(Game game, Random rng)
+        internal static void Step(Game game, Random rng)
         {
             switch (game.Phase)
             {

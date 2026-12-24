@@ -9,6 +9,31 @@ namespace FitneFesat.Core
     [Serializable]
     public class RoomSettings
     {
+        // ------------------------------------------------------------ Oyun modu
+
+        // Normal: bütün roller. Basit: yalnız Ahali ve katiller (Fedai); özel rol, Subaşı ve tarafsız yok.
+        public enum Mode { Normal, Basit }
+
+        public static readonly string[] ModeNames = { "Normal", "Basit" };
+        public static readonly string[] ModeHints =
+        {
+            "Bütün roller: Kasaba'nın özel rolleri, Kumpas ve tarafsızlar.",
+            "Yalnız Ahali ve katiller. Katiller (Fedai) her gece birini öldürür; Ahali gündüz tartışıp oylamayla katilleri bulmaya çalışır. Yeni oyuncular için.",
+        };
+
+        public int mode;
+        // Basit modda katil sayısı; 0: oyuncu sayısına göre (6–9 kişide 2, 10–15 kişide 3).
+        public int killers;
+        public const int MaxKillers = 4;
+
+        public bool IsSimple => mode == (int)Mode.Basit;
+
+        public void StepKillers(int dir) => killers = Math.Max(0, Math.Min(MaxKillers, killers + dir));
+
+        public bool CanStepKillers(int dir) => dir > 0 ? killers < MaxKillers : killers > 0;
+
+        public string KillersText() => killers == 0 ? "Otomatik" : killers.ToString();
+
         // ------------------------------------------------------------ Süreler
 
         public enum Timer { Tanisma, Gece, Sabah, Tartisma, Oylama, Savunma, Hukum, SonSozler, Idam }
@@ -124,6 +149,9 @@ namespace FitneFesat.Core
 
         public bool RulesAreDefault => rules.SequenceEqual(RuleDefault);
 
+        // Basit modda yalnız yargılama ve beraberlik kuralları geçerlidir (özel rol yok).
+        public static bool RuleApplies(Rule r, bool simple) => !simple || r == Rule.Yargilama || r == Rule.Beraberlik;
+
         // ------------------------------------------------------------ Genel
 
         public static RoomSettings Default() => new RoomSettings();
@@ -132,6 +160,8 @@ namespace FitneFesat.Core
         public RoomSettings Sanitized()
         {
             var s = new RoomSettings();
+            s.mode = mode == (int)Mode.Basit ? mode : (int)Mode.Normal;
+            s.killers = Math.Max(0, Math.Min(MaxKillers, killers));
             if (seconds != null && seconds.Length == s.seconds.Length)
                 for (int i = 0; i < seconds.Length; i++) s.SetSeconds((Timer)i, seconds[i]);
             if (rules != null && rules.Length == s.rules.Length)

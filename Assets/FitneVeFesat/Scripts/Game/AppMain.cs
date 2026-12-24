@@ -23,6 +23,7 @@ namespace FitneFesat.Game
     //   -hizli            süreler kısalır (oda sahibinde)
     //   -ekran-goruntusu <klasör>  her ekran değişiminde görüntü kaydeder
     //   -ayar-deneme      (-oda-kur ve -ekran-goruntusu ile) oda ayarları penceresini kaydeder, sonra kapanır
+    //   -basit            (oda sahibinde) bu oda Basit modda oynanır; kayıtlı ayarlar değişmez
     public class AppMain : MonoBehaviour
     {
         enum Page { Menu, Play, Settings, Lobby, Game }
@@ -96,6 +97,7 @@ namespace FitneFesat.Game
         int shotIndex;
         bool roleShotTaken;
         bool settingsShots;
+        bool simpleRoom;
         string renderedPhase = "";
 
         const string PrefName = "oyuncu_adi";
@@ -133,6 +135,7 @@ namespace FitneFesat.Game
             autoPlay = args.Contains("-otomatik");
             fast = args.Contains("-hizli");
             settingsShots = args.Contains("-ayar-deneme");
+            simpleRoom = args.Contains("-basit");
             shotDir = Arg(args, "-ekran-goruntusu");
             if (int.TryParse(Arg(args, "-gorsel-genislik"), out int width)) shotWidth = Mathf.Clamp(width, 0, 1440);
             if (args.Contains("-menu-deneme") && !string.IsNullOrEmpty(shotDir))
@@ -280,6 +283,7 @@ namespace FitneFesat.Game
                 host = new HostSession();
                 mySettings = LoadRoomSettings();
                 host.Settings = mySettings.Copy();
+                if (simpleRoom) host.Settings.mode = (int)RoomSettings.Mode.Basit;
                 if (fast)
                     host.Tune = b =>
                     {
@@ -622,6 +626,12 @@ namespace FitneFesat.Game
                 x.StepRule(RoomSettings.Rule.Yargilama, -1);
             });
             yield return Snap("Ayar_4_degisti_alt");
+            ChangeSettings(x => { x.mode = (int)RoomSettings.Mode.Basit; x.StepKillers(1); x.StepKillers(1); });
+            var mid = overlayRoot.GetComponentInChildren<ScrollRect>();
+            if (mid != null) mid.verticalNormalizedPosition = 1f;
+            yield return Snap("Ayar_4b_basit_ust");
+            if (mid != null) mid.verticalNormalizedPosition = 0f;
+            yield return Snap("Ayar_4c_basit_alt");
             var top = overlayRoot.GetComponentInChildren<ScrollRect>();
             if (top != null) top.verticalNormalizedPosition = 1f;
             yield return Snap("Ayar_5_degisti_ust");
@@ -630,6 +640,8 @@ namespace FitneFesat.Game
             ChangeSettings(x =>
             {
                 var d = RoomSettings.Default();
+                x.mode = d.mode;
+                x.killers = d.killers;
                 x.seconds = d.seconds;
                 x.rules = d.rules;
                 x.offRoles.Clear();
@@ -1239,8 +1251,12 @@ namespace FitneFesat.Game
 
             var rs = ShownSettings;
             Ui.Space(body, 8);
+            string rolesLine = rs.IsSimple
+                ? $"<b>Basit mod</b>: Ahali ve {(rs.killers == 0 ? "oyuncu sayısına göre" : rs.killers.ToString())} katil" +
+                  (count >= lobby.minPlayers ? $" (şu an {Distribution.SimpleKillers(Math.Min(count, lobby.maxPlayers), rs.killers)})" : "")
+                : $"Roller: {rs.OptionalOnCount}/{RoomSettings.OptionalRoles.Length} özel rol açık";
             Ui.Label(body, $"Süreler: <b>{rs.PresetName()}</b>  ·  Tartışma {rs.Seconds(RoomSettings.Timer.Tartisma)} sn  ·  Gece {rs.Seconds(RoomSettings.Timer.Gece)} sn\n" +
-                $"Roller: {rs.OptionalOnCount}/{RoomSettings.OptionalRoles.Length} özel rol açık" + (rs.RulesAreDefault ? "" : "  ·  Kurallar değişti"),
+                rolesLine + (rs.RulesAreDefault ? "" : "  ·  Kurallar değişti"),
                 34, Ui.Krem, TextAnchor.MiddleCenter);
             Ui.Button(body, isHost ? "Oda ayarları" : "Oda ayarlarını gör", () => ShowRoomSettings(), Ui.Look.Primary, 42, 126, icon: art.iconSettings);
             Ui.Button(body, "Bütün rolleri tanı", ShowRoleCodex, Ui.Look.Normal, 42, 126);
@@ -2340,6 +2356,21 @@ namespace FitneFesat.Game
             Ui.Label(col, edit ? "Değişiklikleri odadaki herkes görür. Ayarlar bu telefonda saklanır, sonraki odalarda da kullanılır."
                 : "Ayarları oda sahibi değiştirir.", 30, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
 
+            // Oyun modu
+            SettingsHeading(col, "Oyun modu");
+            if (edit)
+            {
+                var modes = Ui.Row(col, 12, 112);
+                for (int m = 0; m < RoomSettings.ModeNames.Length; m++)
+                {
+                    int chosen = m;
+                    Ui.Button(modes, RoomSettings.ModeNames[m], () => ChangeSettings(x => x.mode = chosen),
+                        s.mode == m ? Ui.Look.Selected : Ui.Look.Normal, 40, 112);
+                }
+            }
+            else Ui.Label(col, RoomSettings.ModeNames[s.mode] + " mod", 40, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(col, RoomSettings.ModeHints[s.mode], 30, Ui.Murekkep, TextAnchor.MiddleCenter);
+
             // Süreler
             SettingsHeading(col, "Süreler");
             if (edit)
@@ -2368,10 +2399,19 @@ namespace FitneFesat.Game
 
             // Roller
             SettingsHeading(col, "Roller");
-            Ui.Label(col, $"Subaşı her oyunda bulunur. Ahali ve Fedai boş yerleri doldurur. Kapalı tarafsızların yeri Kasaba'ya geçer. " +
+            if (s.IsSimple)
+            {
+                Ui.Label(col, "Basit modda yalnız Ahali ve Fedai (katil) vardır. Subaşı, özel roller ve tarafsızlar çıkmaz.", 30, Ui.Murekkep, TextAnchor.MiddleCenter);
+                StepperRow(col, "Katil sayısı", s.KillersText(), edit, s.CanStepKillers(-1), s.CanStepKillers(1),
+                    () => ChangeSettings(x => x.StepKillers(-1)), () => ChangeSettings(x => x.StepKillers(1)));
+                Ui.Label(col, "Otomatik: 6–9 kişide 2, 10–15 kişide 3. Katiller oyuncuların yarısına ulaşamaz (6–7 kişide en çok 2, 8–9 kişide en çok 3).",
+                    28, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
+            }
+            else Ui.Label(col, $"Subaşı her oyunda bulunur. Ahali ve Fedai boş yerleri doldurur. Kapalı tarafsızların yeri Kasaba'ya geçer. " +
                 $"{s.OptionalOnCount}/{RoomSettings.OptionalRoles.Length} özel rol açık.", 30, Ui.Murekkep, TextAnchor.MiddleCenter);
             foreach (Faction faction in Enum.GetValues(typeof(Faction)))
             {
+                if (s.IsSimple) break;
                 var roles = RoomSettings.OptionalRoles.Where(r => RoleInfo.FactionOf(r) == faction).ToList();
                 if (roles.Count == 0) continue;
                 Ui.Label(col, RoleInfo.FactionName(faction), 38, Ui.FactionColor(faction), TextAnchor.MiddleLeft, FontStyle.Bold);
@@ -2398,6 +2438,7 @@ namespace FitneFesat.Game
             SettingsHeading(col, "Kurallar");
             foreach (RoomSettings.Rule r in Enum.GetValues(typeof(RoomSettings.Rule)))
             {
+                if (!RoomSettings.RuleApplies(r, s.IsSimple)) continue;
                 var rule = r;
                 StepperRow(col, RoomSettings.RuleNames[(int)r], s.Value(r).ToString(), edit,
                     s.CanStep(r, -1), s.CanStep(r, 1),
@@ -2411,6 +2452,8 @@ namespace FitneFesat.Game
                 Ui.Button(col, "Varsayılanlara dön", () => ChangeSettings(x =>
                 {
                     var d = RoomSettings.Default();
+                    x.mode = d.mode;
+                    x.killers = d.killers;
                     x.seconds = d.seconds;
                     x.rules = d.rules;
                     x.offRoles.Clear();

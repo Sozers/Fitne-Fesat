@@ -131,6 +131,72 @@ namespace FitneFesat.Core.Tests
         }
 
         [Test]
+        public void BasitModdaYalnizAhaliVeKatilVar()
+        {
+            var s = RoomSettings.Default();
+            s.mode = (int)RoomSettings.Mode.Basit;
+            var rng = new Random(9);
+            for (int players = 6; players <= 15; players++)
+            {
+                var roles = Distribution.Draw(players, rng, s);
+                int expected = players >= 10 ? 3 : 2;
+                Assert.AreEqual(players, roles.Count);
+                Assert.AreEqual(expected, roles.Count(r => r == Role.Fedai), players + " kişi");
+                Assert.AreEqual(players - expected, roles.Count(r => r == Role.Ahali), players + " kişi");
+            }
+        }
+
+        [Test]
+        public void BasitModdaKatilSayisiAyarlanirAmaYariyaUlasmaz()
+        {
+            var s = RoomSettings.Default();
+            s.mode = (int)RoomSettings.Mode.Basit;
+            s.StepKillers(1);
+            Assert.AreEqual(1, s.killers);
+            Assert.AreEqual(1, Distribution.Draw(12, new Random(1), s).Count(r => r == Role.Fedai));
+            for (int i = 0; i < 10; i++) s.StepKillers(1);
+            Assert.AreEqual(RoomSettings.MaxKillers, s.killers);
+            Assert.AreEqual(4, Distribution.SimpleKillers(15, s.killers));
+            Assert.AreEqual(2, Distribution.SimpleKillers(6, s.killers));
+            Assert.AreEqual(3, Distribution.SimpleKillers(8, s.killers));
+            Assert.AreEqual("Otomatik", RoomSettings.Default().KillersText());
+
+            var bad = new RoomSettings { mode = 7, killers = 99 }.Sanitized();
+            Assert.IsFalse(bad.IsSimple);
+            Assert.AreEqual(RoomSettings.MaxKillers, bad.killers);
+        }
+
+        [Test]
+        public void BasitModdaYalnizYargilamaVeBeraberlikKurallariGosterilir()
+        {
+            var shown = Enum.GetValues(typeof(RoomSettings.Rule)).Cast<RoomSettings.Rule>()
+                .Where(r => RoomSettings.RuleApplies(r, true)).ToList();
+            CollectionAssert.AreEquivalent(new[] { RoomSettings.Rule.Yargilama, RoomSettings.Rule.Beraberlik }, shown);
+            Assert.AreEqual(6, Enum.GetValues(typeof(RoomSettings.Rule)).Cast<RoomSettings.Rule>().Count(r => RoomSettings.RuleApplies(r, false)));
+        }
+
+        // Basit modda her grup büyüklüğü için 20 tam oyun: oyun biter, kazanan Kasaba ya da Kumpas
+        // (ya da beraberlik), roller yalnız Ahali ve Fedai.
+        [Test]
+        public void BasitModdaOyunlarSonaErer([Range(6, 15)] int count)
+        {
+            var s = RoomSettings.Default();
+            s.mode = (int)RoomSettings.Mode.Basit;
+            var names = Enumerable.Range(1, count).Select(i => "Kişi " + i).ToList();
+            for (int seed = 0; seed < 20; seed++)
+            {
+                var game = Game.Create(names, seed, new Balance(), s);
+                Assert.IsTrue(game.Players.All(p => p.Role == Role.Ahali || p.Role == Role.Fedai));
+                var rng = new Random(seed * 31 + count);
+                int steps = 2000;
+                while (game.Phase != Phase.GameOver && steps-- > 0) RoundTests.Step(game, rng);
+                Assert.AreEqual(Phase.GameOver, game.Phase, count + " kişi, deneme " + seed);
+                Assert.IsTrue(game.Result == Outcome.Town || game.Result == Outcome.Plot || game.Result == Outcome.Draw,
+                    count + " kişi, deneme " + seed + ": " + game.Result);
+            }
+        }
+
+        [Test]
         public void TumRollerKapaliykenOyunKurulabilir()
         {
             var s = RoomSettings.Default();
