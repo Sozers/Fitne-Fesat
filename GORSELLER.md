@@ -62,6 +62,10 @@ Dosya adları rolün koddaki kimliğidir (Türkçe karakter yok, numara yok). Ma
 
 Başlıklarda [El Messiri Bold](Assets/FitneVeFesat/YaziTipleri/ElMessiri/), açıklamalarda [Alegreya](Assets/FitneVeFesat/Fonts/) kullanılır. Lisans metinleri yazı tiplerinin yanındadır.
 
+## Stüdyo logosu
+
+`Assets/FitneVeFesat/UI/Giris/mysterious_cengaver.jpg` (1024×1280): Mysterious Cengaver Studios logosu, Realmbreaker'daki açılış kartıyla aynı görsel. Açılışta beyaz, köşeleri yuvarlak kartın içinde gösterilir (`TASARIM.md` 13. bölüm, Açılış).
+
 ## Portrelerle ilgili notlar
 
 - Portreler RGB'dir (şeffaflık yok); kart içinde çerçeveli kare olarak kullanılır. Mobil için Unity'de en büyük boyut 512 ya da 1024 ile içe aktarılmalı.

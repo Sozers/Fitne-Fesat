@@ -109,6 +109,7 @@ namespace FitneFesat.Game
             playerName = PlayerPrefs.GetString(PrefName, "");
             Sfx.Init(gameObject);
             BuildCanvas();
+            ShowStudioIntro();
         }
 
         void Start()
@@ -193,6 +194,7 @@ namespace FitneFesat.Game
             }
 
             UpdateTimer();
+            Ads.Tick();
 
             // Android'de geri tuşu Esc olarak gelir.
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
@@ -644,6 +646,11 @@ namespace FitneFesat.Game
             Ui.Fill(overlayRoot);
             overlayRoot.gameObject.AddComponent<SafeArea>();
 
+            // Lobideki reklam şeridinin arkası: şerit gelince güvenli alanın üstünde koyu bir bant.
+            var adStrip = Ui.Panel(root, new Color(0.02f, 0.03f, 0.06f, 1f), "ReklamZemini");
+            adStrip.enabled = false;
+            adStrip.gameObject.AddComponent<SafeArea>().adStrip = true;
+
             // Geçiş perdesi her şeyin üstündedir; açıkken dokunuşları da tutar.
             curtain = Ui.Panel(root, new Color(Ui.Gece.r, Ui.Gece.g, Ui.Gece.b, 0f), "Perde");
             Ui.Fill(curtain.rectTransform);
@@ -680,6 +687,9 @@ namespace FitneFesat.Game
                 roomsBox = body = null;
                 nameInput = addressInput = null;
                 builtPage = page;
+                // Reklam şeridi yalnız lobide.
+                if (page == Page.Lobby) Ads.ShowLobbyBanner();
+                else Ads.HideBanner();
                 switch (page)
                 {
                     case Page.Menu: BuildMenu(); break;
@@ -697,6 +707,157 @@ namespace FitneFesat.Game
             else if (page == Page.Lobby) RenderLobby();
             else if (page == Page.Game) RenderGame();
         }
+
+        // ------------------------------------------------------------ Açılış: stüdyo logosu
+        //
+        // Önce Mysterious Cengaver kartı (yaklaşık 1,7 sn), sonra oyunun amblemi (yaklaşık 1,2 sn), ardından
+        // menüye karışarak kaybolur. Dokununca hemen geçilir. Reklam onayı (gerekirse) açılıştan sonra sorulur.
+        // Unity'nin kendi açılış ekranı kapalıdır (MobileArt.ConfigureLaunch).
+
+        const float IntroSeconds = 1.7f;
+        const float IntroCrossSeconds = 0.45f;
+        const float IntroEmblemSeconds = 1.2f;
+        const float IntroFadeSeconds = 0.55f;
+
+        void ShowStudioIntro()
+        {
+            if (art == null || art.studioLogo == null)
+            {
+                Ads.Start();
+                return;
+            }
+            StartCoroutine(StudioIntro());
+        }
+
+        System.Collections.IEnumerator StudioIntro()
+        {
+            var layer = Ui.Panel(root, Ui.Gece, "Giris");
+            Ui.Fill(layer.rectTransform);
+            layer.raycastTarget = true;
+            var group = layer.gameObject.AddComponent<CanvasGroup>();
+            bool skip = false;
+            var tap = layer.gameObject.AddComponent<Button>();
+            tap.transition = Selectable.Transition.None;
+            tap.onClick.AddListener(() => skip = true);
+
+            // Oyunun amblemi kartın arkasında bekler, kart kaybolurken belirir.
+            CanvasGroup emblemGroup = null;
+            if (art.gameSplash != null)
+            {
+                var emblem = Ui.Panel(layer.transform, Color.white, "Amblem");
+                emblem.sprite = art.gameSplash;
+                emblem.raycastTarget = false;
+                var fitter = emblem.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fitter.aspectRatio = art.gameSplash.rect.width / art.gameSplash.rect.height;
+                emblemGroup = emblem.gameObject.AddComponent<CanvasGroup>();
+                emblemGroup.alpha = 0f;
+            }
+
+            // Beyaz, köşeleri yuvarlak kart; içinde logo.
+            var card = Ui.Panel(layer.transform, Color.white, "Kart");
+            card.sprite = RoundedSprite();
+            card.type = Image.Type.Sliced;
+            card.raycastTarget = false;
+            var crt = card.rectTransform;
+            crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.54f);
+            crt.pivot = new Vector2(0.5f, 0.5f);
+            crt.sizeDelta = new Vector2(620, 775);
+            var cardShadow = card.gameObject.AddComponent<Shadow>();
+            cardShadow.effectColor = new Color(0, 0, 0, 0.6f);
+            cardShadow.effectDistance = new Vector2(0, -18);
+            var logo = Ui.Panel(card.transform, Color.white, "Logo");
+            logo.sprite = art.studioLogo;
+            logo.preserveAspect = true;
+            logo.raycastTarget = false;
+            Ui.Fill(logo.rectTransform, 22, 22, 22, 22);
+            var cardGroup = card.gameObject.AddComponent<CanvasGroup>();
+
+            var text = Ui.Label(layer.transform, "S U N A R", 34, new Color32(0xD8, 0xC7, 0x99, 0xFF), TextAnchor.MiddleCenter, FontStyle.Bold);
+            text.raycastTarget = false;
+            var trt = text.rectTransform;
+            trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0.54f);
+            trt.pivot = new Vector2(0.5f, 1f);
+            trt.sizeDelta = new Vector2(600, 60);
+            var textGroup = text.gameObject.AddComponent<CanvasGroup>();
+
+            // Kart aşağıdan hafifçe yükselerek belirir, yazı biraz sonra gelir.
+            const float riseSeconds = 0.8f;
+            bool introShot = false;
+            for (float t = 0f; t < IntroSeconds && !skip; t += Time.unscaledDeltaTime)
+            {
+                // Geliştirme sınaması: kart tam görünürken ekran görüntüsü (Snap yarım saniye bekleyip çeker).
+                if (!introShot && t > 0.6f && !string.IsNullOrEmpty(shotDir))
+                {
+                    introShot = true;
+                    StartCoroutine(Snap("Giris"));
+                }
+                float k = EaseOut(Mathf.Clamp01(t / riseSeconds));
+                cardGroup.alpha = k;
+                crt.anchoredPosition = new Vector2(0, -24f * (1f - k));
+                crt.localScale = Vector3.one * Mathf.Lerp(0.97f, 1f, k);
+                float kt = EaseOut(Mathf.Clamp01((t - 0.3f) / riseSeconds));
+                textGroup.alpha = kt;
+                trt.anchoredPosition = new Vector2(0, -410f - 24f * (1f - kt));
+                yield return null;
+            }
+
+            if (emblemGroup != null && !skip)
+            {
+                for (float t = 0f; t < IntroCrossSeconds && !skip; t += Time.unscaledDeltaTime)
+                {
+                    float k = t / IntroCrossSeconds;
+                    cardGroup.alpha = textGroup.alpha = 1f - k;
+                    emblemGroup.alpha = k;
+                    yield return null;
+                }
+                cardGroup.alpha = textGroup.alpha = 0f;
+                emblemGroup.alpha = 1f;
+                if (!string.IsNullOrEmpty(shotDir)) StartCoroutine(Snap("Amblem"));
+                for (float t = 0f; t < IntroEmblemSeconds && !skip; t += Time.unscaledDeltaTime) yield return null;
+            }
+
+            layer.raycastTarget = false;
+            tap.enabled = false;
+            for (float t = 0f; t < IntroFadeSeconds; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = 1f - t / IntroFadeSeconds;
+                yield return null;
+            }
+            Destroy(layer.gameObject);
+            Ads.Start();
+        }
+
+        static float EaseOut(float x)
+        {
+            return 1f - Mathf.Pow(1f - x, 3f);
+        }
+
+        // Kodla çizilen, köşeleri yuvarlak beyaz kare; 9 dilimli büyütülür.
+        static Sprite RoundedSprite()
+        {
+            const int size = 96;
+            const float radius = 36f;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float cx = Mathf.Clamp(x + 0.5f, radius, size - radius);
+                    float cy = Mathf.Clamp(y + 0.5f, radius, size - radius);
+                    float dx = x + 0.5f - cx;
+                    float dy = y + 0.5f - cy;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(radius - d + 0.5f) * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
+        }
+
+        // ------------------------------------------------------------ Zemin
 
         void SetBackdrop(Sprite sprite, Color veil)
         {
@@ -854,6 +1015,9 @@ namespace FitneFesat.Game
             Toggle(PrefKeepAwake, "Ekranı açık tut", art.iconReady, art.iconNotReady);
             Ui.Space(col, 16);
             Ui.Button(col, "Nasıl oynanır?", ShowHowTo, Ui.Look.Primary, 46, 140, icon: art.iconHowto);
+            // Avrupa'da reklam onayını değiştirme hakkı (Google'ın onay penceresi gerekli gördüyse).
+            if (Ads.PrivacyOptionsRequired)
+                Ui.Button(col, "Reklam gizlilik seçenekleri", Ads.ShowPrivacyOptions, Ui.Look.Normal, 40, 128);
             if (PlayerPrefs.HasKey(PrefName) || PlayerPrefs.HasKey(PrefAddress))
                 Ui.Button(col, "Kayıtlı ad ve IP'yi sil", () =>
                     Confirm("Kaydı sil?", "Bu telefonda saklanan oyuncu adıyla son oda adresi silinecek.", "Sil", () =>

@@ -153,8 +153,11 @@ namespace FitneFesat.EditorTools
 
         static void ConfigurePlayer()
         {
-            PlayerSettings.companyName = "Fitne ve Fesat";
+            PlayerSettings.companyName = "Mysterious Cengaver";
             PlayerSettings.productName = "Fitne&Fesat";
+            // Unity'nin açılış ekranı kapalıdır (MobileArt.ConfigureLaunch): açılış oyunun içinde,
+            // önce stüdyo kartı, sonra oyunun amblemi (AppMain.StudioIntro).
+            ConfigureAdMob();
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.fitnefesat.oyun");
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.fitnefesat.oyun");
@@ -185,6 +188,29 @@ namespace FitneFesat.EditorTools
             PlayerSettings.visibleInBackground = true;
             PlayerSettings.forceSingleInstance = false;
             PlayerSettings.usePlayerLog = true;
+        }
+
+        // AdMob uygulama kimlikleri. Şimdilik Google'ın deneme kimlikleri; AdMob hesabı açılınca
+        // gerçekleri buraya, reklam birimi kimlikleri Ads.cs içindeki AdIds'e yazılır. Kimlikler gizli değildir.
+        const string AdMobAndroidAppId = "ca-app-pub-3940256099942544~3347511713";
+        const string AdMobIosAppId = "ca-app-pub-3940256099942544~1458002511";
+
+        // Eklentinin ayar dosyası (Assets/GoogleMobileAds/Resources) eklentinin içinde gizli bir sınıftır;
+        // kimlikler alan adlarıyla yazılır.
+        static void ConfigureAdMob()
+        {
+            var type = System.Type.GetType("GoogleMobileAds.Editor.GoogleMobileAdsSettings, GoogleMobileAds.Editor");
+            var load = type?.GetMethod("LoadInstance", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            if (!(load?.Invoke(null, null) is ScriptableObject settings))
+            {
+                Debug.LogWarning("Fitne&Fesat: AdMob eklentisi bulunamadı, reklam ayarları yazılmadı.");
+                return;
+            }
+            var so = new SerializedObject(settings);
+            so.FindProperty("adMobAndroidAppId").stringValue = AdMobAndroidAppId;
+            so.FindProperty("adMobIOSAppId").stringValue = AdMobIosAppId;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(settings);
         }
 
         static void ImportTextures()
@@ -335,6 +361,9 @@ namespace FitneFesat.EditorTools
             art.titleFont = AssetDatabase.LoadAssetAtPath<Font>(Root + "/Fonts/ElMessiri.ttf");
             art.bodyFont = AssetDatabase.LoadAssetAtPath<Font>(Root + "/Fonts/Alegreya.ttf");
             if (art.titleFont == null || art.bodyFont == null) Debug.LogWarning("Fitne&Fesat: yazı tipleri bulunamadı.");
+            art.studioLogo = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/UI/Giris/mysterious_cengaver.jpg");
+            if (art.studioLogo == null) Debug.LogWarning("Fitne&Fesat: stüdyo logosu bulunamadı.");
+            art.gameSplash = MobileArt.Load<Sprite>("Uygulama/splash");
             EditorUtility.SetDirty(art);
             return art;
         }

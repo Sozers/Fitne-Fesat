@@ -117,6 +117,12 @@ namespace FitneFesat.Game
         public Font titleFont;
         public Font bodyFont;
 
+        // Açılıştaki stüdyo kartı (Mysterious Cengaver Studios).
+        public Sprite studioLogo;
+
+        // Stüdyo kartından sonra gelen oyun amblemi (UI/Arayuz/Uygulama/splash.png).
+        public Sprite gameSplash;
+
         public Sprite Badge(Faction faction)
         {
             if (faction == Faction.Kumpas) return badgePlot;

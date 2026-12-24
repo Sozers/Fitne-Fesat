@@ -160,14 +160,12 @@ namespace FitneFesat.EditorTools
                     PlayerSettings.SetPlatformIcons(target, kind, slots);
                 }
             }
-            var splash = Load<Sprite>("Uygulama/splash");
-            PlayerSettings.SplashScreen.background = splash;
-            PlayerSettings.SplashScreen.backgroundPortrait = splash;
-            PlayerSettings.SplashScreen.blurBackgroundImage = false;
-            PlayerSettings.SplashScreen.overlayOpacity = 0;
-            PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Static;
-            PlayerSettings.SplashScreen.show = true;
+            // Unity'nin açılış ekranı kapalı. Açılış oyunun içinde gösterilir: önce Mysterious Cengaver
+            // stüdyo kartı, ardından bu amblem (splash.png), sonra menü (AppMain.StudioIntro).
+            // Yükleme anındaki boş ekran, kartın zeminiyle aynı gece rengindedir.
+            PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.showUnityLogo = false;
+            PlayerSettings.SplashScreen.backgroundColor = new Color32(0x0B, 0x10, 0x21, 0xFF);
         }
     }
 }

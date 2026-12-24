@@ -118,3 +118,5 @@ MonoBehaviour:
   tezhipKapi: {fileID: 21300000, guid: 0c52629fcc6864b4bad0caebe0c870aa, type: 3}
   titleFont: {fileID: 12800000, guid: fb09da6a510093e47b1891f19086ea94, type: 3}
   bodyFont: {fileID: 12800000, guid: e779a3c39b6a0444c90738bbcad56c41, type: 3}
+  studioLogo: {fileID: 21300000, guid: 9749511b732556e45b76ed3051a3cf90, type: 3}
+  gameSplash: {fileID: 21300000, guid: 09ff297f4147a2443b53ace994047687, type: 3}

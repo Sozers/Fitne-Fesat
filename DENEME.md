@@ -26,7 +26,7 @@ Her cihaza aynı sürümü kurun. Bağlantı denemesi iki telefonla yapılabilir
 - [ ] Gece seçimleri, özel sabah haberleri ve kişisel notlar yalnız ilgili oyuncuda görünüyor. Ölen oyuncunun onayı beklenmiyor.
 - [ ] Bir katılımcı oyundan kopup aynı adla dönünce önceki rolüne ve güncel aşamaya ulaşıyor.
 - [ ] Oylamada seçimi değiştirme, oyu geri çekme ve divan kararı doğru işliyor. Sonuçta kazananlar aynı. Yeni turda önceki turun notları görünmüyor.
-- [ ] Bu sürümün hiçbir ekranında reklam yok. Bir ağ bağlandıktan sonra reklam yalnız oyun sonunda ve tur başına en çok bir kez gösterilebilmeli.
+- [ ] Telefonda lobinin üstünde Google'ın deneme reklam şeridi ("Test Ad") görünüyor, lobi içeriği şeridin altında kalıyor; oyun başlayınca şerit kayboluyor. İnternet kapalıyken lobi boşluk bırakmadan açılıyor. Oyun ekranlarında reklam yok. Windows denemesinde reklam yok.
 
 ## Geri bildirim
 

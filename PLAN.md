@@ -6,7 +6,7 @@
 
 Oda sahibinin telefonu oyunu yönetir. 6–15 kişi aynı ortamda kendi telefonlarıyla oynar. Windows denemelerinde hem 6 hem 15 istemciyle birer oyun tamamlandı. Sıradaki öncelik [gerçek telefonlarda oda bulma ve oynanış denemesi](DENEME.md).
 
-Ana dal `FitneFesat`. [8 numaralı çekme isteği](https://github.com/Sozers/Fitne-Fesat/pull/8) birleşti. Aşağıdaki tamamlanmış işler `codex/gorsel-paketi` dalındaki eklemeleri de kapsıyor. Bu dalın ana dala alınması inceleme bekliyor.
+Ana dal `FitneFesat`. 8 numaralı (Claude) ve 9 numaralı (Codex, `codex/gorsel-paketi`) çekme istekleri birleşti. İşler `claude/<konu>` ya da `codex/<konu>` dallarında yapılıp çekme isteğiyle birleşir.
 
 **Yapımcı** hesapları, yayın kararlarını ve cihaz denemelerini üstlenir. **Yardımcı** uygulamayı, otomatik testleri ve belgeleri günceller.
 
@@ -17,7 +17,7 @@ Ana dal `FitneFesat`. [8 numaralı çekme isteği](https://github.com/Sozers/Fit
 - [x] Android ve iOS için Unity 6000.6.9f1 projesi hazır. Oyun 2D, URP ve dikey ekran kullanıyor.
 - [x] Yalnız gerçek oyuncular yüz yüze oynuyor. Telefonlar yerel ağ üzerinden bağlanıyor. Bot veya anlatıcı gerekmiyor.
 - [x] Roller rastgele dağıtılıyor. Subaşı her oyunda var. İki Fedai çıkabiliyor. Kadı'nın sorgusu otomatik. Rol sayısı 15'e indirildi.
-- [x] Oyun ücretsiz olacak. Yapımcı reklamların **yalnızca oyun sonunda** gösterilmesine karar verdi. Reklam ağı seçimi açık.
+- [x] Oyun ücretsiz ve reklamlı. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam şimdilik yalnız lobide, üstte küçük şerit. (Codex'in notunda daha önceki "yalnız oyun sonunda" kararı geçiyordu; oyun sonu reklamı ayrıca karar bekliyor.)
 
 ### Kurallar ve tasarım
 - [x] [Oyun tasarımı](TASARIM.md) sekiz Kasaba, üç Kumpas ve dört Tarafsız rolünü, kazanma koşullarını, gece sırasını, etkileşimleri ve dağılımları içeriyor.
@@ -39,6 +39,7 @@ Ana dal `FitneFesat`. [8 numaralı çekme isteği](https://github.com/Sozers/Fit
 - [x] Uygulama simgesi, Android uyarlanabilir simgesinin iki katmanı ve dikey açılış ekranı eklendi.
 - [x] Dört sekme simgesi, gece ve gündüz simgeleri, küçük düğme, alt çubuk, onay penceresi, seçim çerçevesi, oy mührü, not şeridi ve zindan parmaklığı tamamlandı. Bu 13 parça ve 35 simge [telefon atlasına](Assets/FitneVeFesat/UI/Arayuz/Telefon.spriteatlasv2) alındı. Esneyen parçaların dokuz dilim sınırları ayarlandı.
 - [x] Başlangıç, gece, sabah, oylama, divan, idam ve oyun sonu için [yedi ses kaydı](Assets/Resources/Sesler/) eklendi. Aşama sesleri yalnız oda sahibinden çalıyor. Dokunma sesi yok. Ses ve titreşim kapatılabiliyor.
+- [x] Açılış: Unity'nin açılış ekranı yerine önce Mysterious Cengaver Studios kartı (Realmbreaker'daki gibi beyaz kart, altında "SUNAR"), sonra oyunun amblemi.
 
 ### Derleme ve doğrulama
 - [x] [Otomatik testlerde](Tests/FitneFesat.Core.Tests/) oyun kuralları, adres girişi ve oyun sonu reklam koşulları için 53 test geçti.
@@ -47,8 +48,8 @@ Ana dal `FitneFesat`. [8 numaralı çekme isteği](https://github.com/Sozers/Fit
 - [x] Windows'tan iOS Xcode projesi çıkarıldı. Bonjour kaydı, yerel ağ izin metni ve `RoomServices.mm` kaynak dosyasının projeye alındığı doğrulandı. Derleme ve cihaz adımları [iOS belgesinde](IOS.md).
 
 ### Reklam ve mağaza hazırlığı
-- [x] Reklam gösterimi için yalnız kesinleşmiş sonuç ekranında, tur başına en fazla bir kez çalışan kontrol eklendi. Bu sürümde reklam sağlayıcısı bulunmuyor ve reklam gösterilmiyor.
-- [x] [Türkçe mağaza metni ve yayın kontrol listesi](Magaza/README.md), [yedi dikey ekran görüntüsü](Magaza/Ekranlar/) ve reklamsız deneme sürümü için [gizlilik taslağı](Magaza/gizlilik.html) hazır.
+- [x] Oyun sonu reklamı için yalnız kesinleşmiş sonuç ekranında, tur başına en fazla bir kez çalışan denetim eklendi (`EndOfGameAds`); ona bağlı reklam şimdilik yok.
+- [x] [Türkçe mağaza metni ve yayın kontrol listesi](Magaza/README.md), [yedi dikey ekran görüntüsü](Magaza/Ekranlar/) ve [gizlilik taslağı](Magaza/gizlilik.html) hazır.
 
 ## Yapılacaklar
 
@@ -60,9 +61,12 @@ Ana dal `FitneFesat`. [8 numaralı çekme isteği](https://github.com/Sozers/Fit
 - [ ] Bildirilen hataları düzeltmek ve oyun sonuçlarına göre denge ayarlarını gözden geçirmek **(Yardımcı)**
 
 ### Reklam
-- [ ] Reklam ağını seçmek. Unity LevelPlay ve Google AdMob seçenekleri açık **(Yapımcı)**
-- [ ] Seçilen ağın SDK'sını bağlamak ve yalnızca oyun sonunda test reklamıyla doğrulamak **(Yardımcı)**
-- [ ] Sağlayıcının veri kullanımına ve dağıtım bölgelerine göre onay akışını, gerekiyorsa iOS izleme iznini uygulamak **(Yapımcı, Yardımcı)**
+- [x] Reklam ağı: Google AdMob; ilk yer lobide üstte küçük şerit **(Yapımcı)**
+- [x] Lobi şeridi, Google onay penceresi, Ayarlar'da gizlilik seçenekleri; şimdilik deneme kimlikleri (`TASARIM.md` 13. bölüm)
+- [ ] AdMob hesabı; uygulama ve reklam birimi kimliklerinin oyuna yazılması **(Yapımcı, Yardımcı)**
+- [ ] AdMob panelinde Avrupa onay mesajının (GDPR) açılması **(Yapımcı)**
+- [ ] Oyun sonunda tam ekran reklam da olsun mu, karar (denetimi hazır: `EndOfGameAds`) **(Yapımcı)**
+- [ ] iOS'ta izleme izni (ATT) penceresi **(Yardımcı)**
 
 ### iOS
 - [ ] Apple geliştirici hesabını ve imza bilgilerini hazırlamak **(Yapımcı)**

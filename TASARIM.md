@@ -6,11 +6,12 @@ Durum: ilk sürüm. Kaynak: yapımcının roller ve mekanikler belgesi; boşlukl
 
 - Tür: gizli roller ve sosyal çıkarım. Gece roller gizlice eylem yapar, gündüz herkes tartışır ve oylar.
 - Oynanış: yalnız gerçek oyuncular oynar; bot yoktur. Arkadaşlar aynı ortamda, yüz yüze oynar. Her oyuncunun kendi telefonu vardır, telefonlar yerel ağ (LAN) üzerinden bağlanır.
+- Neden yerel ağ: sunucu masrafı olmasın diye. Oyunu oda kuran telefon yönetir; oyunun kendisi internet istemez. Oyuncuların telefonlarında internet vardır (Wi-Fi ya da mobil veri); reklamlar onunla gelir.
 - Telefon ile yüz yüze olanın ayrımı: gece eylemleri, sonuçlar ve oylama telefondan yapılır; konuşma ve tartışma yüz yüze yapılır.
 - Yönetim: oyun kendi kendini yönetir. Aşamaları, süreleri, gece çözümünü ve açıklamaları uygulama yürütür; anlatıcı ya da yönetici oyuncu gerekmez.
 - Platform: Android ve iOS. Ekran: yalnız mobil, dikey.
 - Oyuncu sayısı: 6–15.
-- Oyun ücretsizdir. Reklam yalnızca oyun sonu ekranında, oyun başına en fazla bir kez gösterilebilir. Lobi, gece, tartışma, oylama ve diğer oyun aşamalarında reklam gösterilmez. Ağ seçilene kadar reklam kapalıdır.
+- Oyun ücretsizdir, reklamlıdır. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam şimdilik yalnız lobide, ekranın üstünde küçük şerit (13. bölüm, Reklam). Gece, tartışma, oylama ve öteki oyun aşamalarında reklam gösterilmez.
 - İlke: derinlik karmaşık kurallardan değil, roller arasındaki etkileşimlerden ve oyuncuların birbirine söylediği yalanlardan gelir. Saldırı ve savunma seviyeleri, karmaşık bağışıklıklar ve ölüm sonrası saldırılar şimdilik yoktur.
 
 ## 2. Taraflar ve kazanma koşulları
@@ -352,3 +353,13 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - **Dokunma sesi yoktur**: gece kimin kaç kez dokunduğu duyulursa rolü ele verir.
 - Ses Ayarlar'dan açılıp kapatılır. Oda sahibi lobiden ve Günlük sekmesinden de değiştirebilir. Tercih telefonda saklanır.
 - Yedi kayıt `Assets/Resources/Sesler/` klasöründedir. Bir dosya eksikse o aşamada önceki kodla üretilen ses kullanılır. Titreşim her telefonda ayrı yönetilir.
+
+**Açılış**
+- Unity'nin kendi açılış ekranı kapalıdır. Uygulama açılınca önce Mysterious Cengaver Studios kartı (beyaz kartta logo, altında "SUNAR") yaklaşık 1,7 saniye, ardından oyunun amblemi (`UI/Arayuz/Uygulama/splash.png`) yaklaşık 1,2 saniye görünür, sonra menüye karışarak kaybolur. Dokununca hemen geçilir.
+
+**Reklam**
+- Ağ: Google AdMob. Yer: lobi, ekranın üstünde, güvenli alanın hemen altında 320×50 şerit; lobi içeriği şeridin altına kayar. Oyun ekranlarında (gece, tartışma, oylama, yargılama) reklam yoktur.
+- Oyun sonu ekranında reklam için hazır bir denetim vardır (`EndOfGameAds`: kesinleşmiş sonuçta, oyun başına en fazla bir kez); ona bağlı bir reklam şimdilik yoktur.
+- Oyun reklama bağlı değildir: internet yoksa, onay verilmezse ya da reklam gelmezse yer ayrılmaz, hiçbir şey beklenmez.
+- Açılıştan sonra, gerekiyorsa (Avrupa) Google'ın onay penceresi gösterilir; Ayarlar'daki "Reklam gizlilik seçenekleri" düğmesiyle sonradan değiştirilebilir.
+- Windows denemesinde reklam yoktur. Şimdilik Google'ın deneme kimlikleri kullanılır; gerçek kimlikler AdMob hesabı açılınca yazılır (`ProjectSetup.cs`, `Ads.cs`).
