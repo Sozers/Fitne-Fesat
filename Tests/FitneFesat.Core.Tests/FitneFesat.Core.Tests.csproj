@@ -8,6 +8,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/FitneVeFesat/Scripts/Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../Assets/FitneVeFesat/Scripts/Game/EndOfGameAds.cs" Link="Game/EndOfGameAds.cs" />
+    <Compile Include="../../Assets/FitneVeFesat/Scripts/Net/Protocol.cs" Link="Net/Protocol.cs" />
+    <Compile Include="../../Assets/FitneVeFesat/Scripts/Net/RoomAddress.cs" Link="Net/RoomAddress.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

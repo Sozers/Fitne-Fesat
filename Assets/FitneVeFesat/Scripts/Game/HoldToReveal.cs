@@ -28,6 +28,8 @@ namespace FitneFesat.Game
         public void OnPointerDown(PointerEventData eventData) { Show(true); }
         public void OnPointerUp(PointerEventData eventData) { Show(false); }
         public void OnPointerExit(PointerEventData eventData) { Show(false); }
+        void OnApplicationFocus(bool focused) { if (!focused) Show(false); }
+        void OnApplicationPause(bool paused) { if (paused) Show(false); }
         void OnDisable() { Show(false); }
     }
 }

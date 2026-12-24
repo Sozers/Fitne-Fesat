@@ -28,6 +28,8 @@ namespace FitneFesat.EditorTools
             ConfigurePlayer();
             CutTezhipIcons();
             ImportTextures();
+            MobileArt.PackControls();
+            MobileArt.ConfigureLaunch();
             ImportAtlas();
             var art = CreateArtLibrary();
             CreateScene(art);
@@ -60,27 +62,53 @@ namespace FitneFesat.EditorTools
 
         const string AndroidApk = "Builds/Android/FitneFesat.apk";
 
-        // Telefona doğrudan kurulacak APK (mağaza için ileride .aab gerekecek).
-        // Komut satırından: Unity.exe -batchmode -buildTarget Android -projectPath . -executeMethod FitneFesat.EditorTools.ProjectSetup.SetupAndBuildAndroid -quit
         [MenuItem("Fitne ve Fesat/Android APK Derle")]
-        public static void BuildAndroid()
+        public static void BuildAndroid() => BuildAndroidPackage(AndroidApk, false);
+
+        [MenuItem("Fitne ve Fesat/Android Deneme AAB Derle")]
+        public static void BuildTestBundle()
+        {
+            if (PlayerSettings.Android.useCustomKeystore)
+                throw new BuildFailedException("Deneme paketi için özel imzayı kapatın.");
+            BuildAndroidPackage("Builds/Android/FitneFesat-Deneme.aab", true);
+        }
+
+        // Mağaza anahtarı yalnızca Unity'nin yerel Publishing Settings ekranında seçilir.
+        // Eksik bilgilerde deneme imzasına sessizce dönme.
+        [MenuItem("Fitne ve Fesat/Android Mağaza AAB Derle")]
+        public static void BuildStoreBundle()
+        {
+            if (!PlayerSettings.Android.useCustomKeystore ||
+                !File.Exists(PlayerSettings.Android.keystoreName) ||
+                string.IsNullOrWhiteSpace(PlayerSettings.Android.keyaliasName) ||
+                string.IsNullOrEmpty(PlayerSettings.Android.keystorePass) ||
+                string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
+                throw new BuildFailedException("Önce Publishing Settings bölümünde yükleme anahtarını ve parolaları ayarlayın.");
+            BuildAndroidPackage("Builds/Android/FitneFesat-Magaza.aab", true);
+        }
+
+        static void BuildAndroidPackage(string output, bool bundle)
         {
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            EditorUserBuildSettings.buildAppBundle = false;
-            Directory.CreateDirectory(Path.GetDirectoryName(AndroidApk));
-            var options = new BuildPlayerOptions
+            bool previous = EditorUserBuildSettings.buildAppBundle;
+            try
             {
-                scenes = new[] { ScenePath },
-                locationPathName = AndroidApk,
-                target = BuildTarget.Android,
-                targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.None
-            };
-            var report = BuildPipeline.BuildPlayer(options);
-            if (report.summary.result != BuildResult.Succeeded)
-                throw new BuildFailedException("Android derlemesi başarısız: " + report.summary.result);
-            Debug.Log($"Fitne&Fesat: Android APK hazır: {AndroidApk} ({report.summary.totalSize / (1024 * 1024)} MB)");
+                EditorUserBuildSettings.buildAppBundle = bundle;
+                Directory.CreateDirectory(Path.GetDirectoryName(output));
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { ScenePath },
+                    locationPathName = output,
+                    target = BuildTarget.Android,
+                    targetGroup = BuildTargetGroup.Android,
+                    options = BuildOptions.None
+                });
+                if (report.summary.result != BuildResult.Succeeded)
+                    throw new BuildFailedException("Android derlemesi başarısız: " + report.summary.result);
+                Debug.Log($"Fitne&Fesat: {output} hazır ({new FileInfo(output).Length / 1048576f:F1} MiB)");
+            }
+            finally { EditorUserBuildSettings.buildAppBundle = previous; }
         }
 
         public static void SetupAndBuildAndroid()
@@ -127,10 +155,8 @@ namespace FitneFesat.EditorTools
         {
             PlayerSettings.companyName = "Mysterious Cengaver";
             PlayerSettings.productName = "Fitne&Fesat";
-            // Açılışta Unity'nin kendi ekranı yerine oyunun stüdyo kartı gösterilir (AppMain.StudioIntro).
-            PlayerSettings.SplashScreen.show = false;
-            PlayerSettings.SplashScreen.showUnityLogo = false;
-            PlayerSettings.SplashScreen.backgroundColor = new Color32(0x0B, 0x10, 0x21, 0xFF);
+            // Unity'nin açılış ekranı kapalıdır (MobileArt.ConfigureLaunch): açılış oyunun içinde,
+            // önce stüdyo kartı, sonra oyunun amblemi (AppMain.StudioIntro).
             ConfigureAdMob();
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.fitnefesat.oyun");
@@ -195,10 +221,20 @@ namespace FitneFesat.EditorTools
                 if (path.EndsWith("FitneFesat_UI_Atlas.png")) continue; // Atlası kendi içe aktarma betiği böler.
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (importer == null) continue;
+                if (path.StartsWith(MobileArt.Root))
+                {
+                    MobileArt.Import(importer);
+                    continue;
+                }
                 bool portrait = path.Contains("/Portreler/");
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
-                importer.mipmapEnabled = false;
+                importer.mipmapEnabled = portrait;
+                if (portrait)
+                {
+                    importer.filterMode = FilterMode.Trilinear;
+                    importer.mipMapBias = -.6f;
+                }
                 importer.alphaIsTransparency = true;
                 importer.maxTextureSize = portrait ? 1024 : 2048;
                 importer.textureCompression = TextureImporterCompression.CompressedHQ;
@@ -215,16 +251,90 @@ namespace FitneFesat.EditorTools
                 AssetDatabase.CreateAsset(art, ArtPath);
             }
 
+            art.headingFont = AssetDatabase.LoadAssetAtPath<Font>(Root + "/YaziTipleri/ElMessiri/ElMessiri-Bold.ttf");
             art.portraits = new Sprite[RoleInfo.All.Length];
             foreach (var role in RoleInfo.All)
             {
                 string path = $"{Root}/Portreler/{RoleInfo.PortraitFolder(role)}/{RoleInfo.Key(role)}.png";
                 art.portraits[(int)role] = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-                if (art.portraits[(int)role] == null) Debug.LogWarning($"Fitne&Fesat: {RoleInfo.Name(role)} portresi yok ({path}).");
+                if (art.portraits[(int)role] == null) throw new BuildFailedException($"Fitne&Fesat: {RoleInfo.Name(role)} portresi yok ({path}).");
             }
-            art.menuBackground = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/UI/main_menu_background.png");
+            art.menuBackground = MobileArt.Load<Sprite>("ArkaPlanlar/bg_menu");
+            art.tabTown = MobileArt.Load<Sprite>("Telefon/tab_town");
+            art.tabRole = MobileArt.Load<Sprite>("Telefon/tab_role");
+            art.tabLog = MobileArt.Load<Sprite>("Telefon/tab_log");
+            art.tabCodex = MobileArt.Load<Sprite>("Telefon/tab_codex");
+            art.phaseDay = MobileArt.Load<Sprite>("Telefon/ic_phase_day");
+            art.phaseNight = MobileArt.Load<Sprite>("Telefon/ic_phase_night");
+            art.smallButton = MobileArt.Load<Sprite>("Telefon/btn_small");
+            art.bottomBand = MobileArt.Load<Sprite>("Telefon/ui_bottom_bar");
+            art.dialog = MobileArt.Load<Sprite>("Telefon/ui_dialog");
+            art.selectFrame = MobileArt.Load<Sprite>("Telefon/ui_select_frame");
+            art.voteSeal = MobileArt.Load<Sprite>("Telefon/ui_vote_seal");
+            art.noteRibbon = MobileArt.Load<Sprite>("Telefon/ui_note_tag");
+            art.jailBars = MobileArt.Load<Sprite>("Telefon/ui_jail_bars");
+            art.nightBackground = MobileArt.Load<Sprite>("ArkaPlanlar/bg_night");
+            art.morningBackground = MobileArt.Load<Sprite>("ArkaPlanlar/bg_morning");
+            art.dayBackground = MobileArt.Load<Sprite>("ArkaPlanlar/bg_day");
+            art.townEnd = MobileArt.Load<Sprite>("ArkaPlanlar/bg_end_town");
+            art.plotEnd = MobileArt.Load<Sprite>("ArkaPlanlar/bg_end_plot");
+            art.cannibalEnd = MobileArt.Load<Sprite>("ArkaPlanlar/bg_end_cannibal");
+            art.drawEnd = MobileArt.Load<Sprite>("ArkaPlanlar/bg_end_draw");
 
-            // Arayüz parçaları atlastan gelir (Individual klasöründeki kopyalar kullanılmaz, derlemeye girmez).
+            art.buttonWide = MobileArt.Load<Sprite>("Parcalar/btn_normal");
+            art.buttonConfirm = MobileArt.Load<Sprite>("Parcalar/btn_confirm");
+            art.buttonDanger = MobileArt.Load<Sprite>("Parcalar/btn_danger");
+            art.buttonPressed = MobileArt.Load<Sprite>("Parcalar/btn_pressed");
+            art.buttonCircle = MobileArt.Load<Sprite>("Parcalar/btn_round");
+            art.panelVertical = MobileArt.Load<Sprite>("Parcalar/ui_scroll_panel");
+            art.timerRing = MobileArt.Load<Sprite>("Parcalar/ui_timer_ring");
+            art.titleFrame = MobileArt.Load<Sprite>("Parcalar/ui_logo_frame");
+            art.cardFront = MobileArt.Load<Sprite>("Parcalar/ui_card_front");
+            art.cardBack = MobileArt.Load<Sprite>("Parcalar/ui_card_back");
+            art.plate = MobileArt.Load<Sprite>("Parcalar/ui_player_plate");
+            art.deadPlate = MobileArt.Load<Sprite>("Parcalar/ui_player_plate_dead");
+            art.jailedPlate = MobileArt.Load<Sprite>("Parcalar/ui_player_plate_jailed");
+            art.badgeTown = MobileArt.Load<Sprite>("Parcalar/badge_town");
+            art.badgePlot = MobileArt.Load<Sprite>("Parcalar/badge_plot");
+            art.badgeNeutral = MobileArt.Load<Sprite>("Parcalar/badge_neutral");
+
+            art.iconDeathPlot = MobileArt.Load<Sprite>("Simgeler/ic_death_plot");
+            art.iconDeathShot = MobileArt.Load<Sprite>("Simgeler/ic_death_shot");
+            art.iconDeathCannibal = MobileArt.Load<Sprite>("Simgeler/ic_death_cannibal");
+            art.iconDeathExecute = MobileArt.Load<Sprite>("Simgeler/ic_death_execute");
+            art.iconDeathRemorse = MobileArt.Load<Sprite>("Simgeler/ic_death_remorse");
+            art.iconDeath = MobileArt.Load<Sprite>("Simgeler/ic_death");
+            art.iconInnocent = MobileArt.Load<Sprite>("Simgeler/ic_innocent");
+            art.iconSuspicious = MobileArt.Load<Sprite>("Simgeler/ic_suspicious");
+            art.iconVisitor = MobileArt.Load<Sprite>("Simgeler/ic_visitor");
+            art.iconProtected = MobileArt.Load<Sprite>("Simgeler/ic_protected");
+            art.iconDistracted = MobileArt.Load<Sprite>("Simgeler/ic_distracted");
+            art.iconJailed = MobileArt.Load<Sprite>("Simgeler/ic_jailed");
+            art.iconVote = MobileArt.Load<Sprite>("Simgeler/ic_vote");
+            art.iconVoteDouble = MobileArt.Load<Sprite>("Simgeler/ic_vote_double");
+            art.iconAbstain = MobileArt.Load<Sprite>("Simgeler/ic_abstain");
+            art.iconTime = MobileArt.Load<Sprite>("Simgeler/ic_time");
+            art.iconSentence = MobileArt.Load<Sprite>("Simgeler/ic_sentence");
+            art.iconTie = MobileArt.Load<Sprite>("Simgeler/ic_tie");
+            art.iconOwner = MobileArt.Load<Sprite>("Simgeler/ic_owner");
+            art.iconYou = MobileArt.Load<Sprite>("Simgeler/ic_you");
+            art.iconReady = MobileArt.Load<Sprite>("Simgeler/ic_ready");
+            art.iconNotReady = MobileArt.Load<Sprite>("Simgeler/ic_not_ready");
+            art.iconJoin = MobileArt.Load<Sprite>("Simgeler/ic_join");
+            art.iconLobby = MobileArt.Load<Sprite>("Simgeler/ic_lobby");
+            art.iconBack = MobileArt.Load<Sprite>("Simgeler/ic_back");
+            art.iconSettings = MobileArt.Load<Sprite>("Simgeler/ic_settings");
+            art.iconSoundOn = MobileArt.Load<Sprite>("Simgeler/ic_sound_on");
+            art.iconSoundOff = MobileArt.Load<Sprite>("Simgeler/ic_sound_off");
+            art.iconNetOn = MobileArt.Load<Sprite>("Simgeler/ic_net_on");
+            art.iconNetOff = MobileArt.Load<Sprite>("Simgeler/ic_net_off");
+            art.iconHowto = MobileArt.Load<Sprite>("Simgeler/ic_howto");
+            art.iconRules = MobileArt.Load<Sprite>("Simgeler/ic_rules");
+            art.iconHost = MobileArt.Load<Sprite>("Simgeler/ic_host");
+            art.iconName = MobileArt.Load<Sprite>("Simgeler/ic_name");
+            art.iconExit = MobileArt.Load<Sprite>("Simgeler/ic_exit");
+
+            // Mevcut atlasın başlık şeridi, ilerleme çubuğu ve gece eşyaları kullanılır.
             var atlas = AssetDatabase.LoadAllAssetsAtPath(AtlasPath).OfType<Sprite>().ToDictionary(s => s.name);
             Sprite Get(string name)
             {
@@ -233,11 +343,7 @@ namespace FitneFesat.EditorTools
                 return null;
             }
             art.titleBanner = Get("ui_title_banner");
-            art.buttonWide = Get("ui_button_wide");
-            art.buttonCircle = Get("ui_button_circle");
-            art.panelVertical = Get("ui_panel_vertical");
             art.progressFrame = Get("ui_progress_frame");
-            art.badgeShield = Get("ui_badge_shield");
             art.iconKama = Get("icon_kama");
             art.iconMedicine = Get("icon_medicine");
             art.iconScale = Get("icon_scale");
@@ -257,6 +363,7 @@ namespace FitneFesat.EditorTools
             if (art.titleFont == null || art.bodyFont == null) Debug.LogWarning("Fitne&Fesat: yazı tipleri bulunamadı.");
             art.studioLogo = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/UI/Giris/mysterious_cengaver.jpg");
             if (art.studioLogo == null) Debug.LogWarning("Fitne&Fesat: stüdyo logosu bulunamadı.");
+            art.gameSplash = MobileArt.Load<Sprite>("Uygulama/splash");
             EditorUtility.SetDirty(art);
             return art;
         }

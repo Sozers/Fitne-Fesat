@@ -1,84 +1,81 @@
 # Fitne&Fesat — yol haritası
 
-Son güncelleme: 24 Aralık 2026.
+24 Aralık 2026 tarihinde güncellendi.
 
 ## Şu anki durum
 
-Oyun baştan sona oynanabiliyor: 6–15 kişi, telefonlar yerel ağda (LAN) bağlanıyor, oyunu oda kuran telefon yönetiyor. Windows'ta telefon gibi dikey pencerelerle denenebiliyor, Android için APK çıkıyor. Eksik olanlar çoğunlukla dış işler: gerçek telefon denemesi, görseller, ses dosyaları, reklam ve mağazalar.
+Oda sahibinin telefonu oyunu yönetir. 6–15 kişi aynı ortamda kendi telefonlarıyla oynar. Windows denemelerinde hem 6 hem 15 istemciyle birer oyun tamamlandı. Sıradaki öncelik [gerçek telefonlarda oda bulma ve oynanış denemesi](DENEME.md).
 
-Dallar: `FitneFesat` ana daldır; işler `claude/<konu>` dallarında yapılıp çekme isteğiyle birleşir.
+Ana dal `FitneFesat`. 8 numaralı (Claude) ve 9 numaralı (Codex, `codex/gorsel-paketi`) çekme istekleri birleşti. İşler `claude/<konu>` ya da `codex/<konu>` dallarında yapılıp çekme isteğiyle birleşir.
 
-Kim yapacak: **(Yapımcı)** yalnız yapımcının yapabileceği işler (hesap, karar, görsel üretimi, telefonla deneme); **(Yardımcı)** depoda çalışan yapay zekâ yardımcısının yapabileceği işler.
+**Yapımcı** hesapları, yayın kararlarını ve cihaz denemelerini üstlenir. **Yardımcı** uygulamayı, otomatik testleri ve belgeleri günceller.
 
 ## Yapılanlar
 
 ### Temel ve kararlar
-- [x] Depo, ortak çalışma kuralları (`AGENTS.md`); ana dal `FitneFesat`, Realmbreaker ayrı dalda
-- [x] Yapımcının kararları
-  - [x] Oynanış: yalnız gerçek oyuncular, aynı ortamda yüz yüze; telefonlar yerel ağ (LAN) üzerinden bağlı; bot yok
-  - [x] Yönetim: oyun kendi kendini yönetir, anlatıcı ya da yönetici oyuncu gerekmez
-  - [x] Oyuncu sayısı: 6–15
-  - [x] Para kazanma: ücretsiz, reklamlı
-  - [x] Platform: Android ve iOS (ikisi birden)
-  - [x] Roller rastgele dağıtılır; Subaşı her oyunda vardır; aynı anda iki Fedai çıkabilir; Kadı'nın sorgusu otomatiktir; Müneccim oyundan çıkarıldı
-- [x] Unity 6000.6.9f1 mobil projesi (2D, URP, dikey ekran)
+- [x] Depo ve [ortak çalışma kuralları](AGENTS.md) hazır. Realmbreaker ayrı dalda tutuluyor.
+- [x] Android ve iOS için Unity 6000.6.9f1 projesi hazır. Oyun 2D, URP ve dikey ekran kullanıyor.
+- [x] Yalnız gerçek oyuncular yüz yüze oynuyor. Telefonlar yerel ağ üzerinden bağlanıyor. Bot veya anlatıcı gerekmiyor.
+- [x] Roller rastgele dağıtılıyor. Subaşı her oyunda var. İki Fedai çıkabiliyor. Kadı'nın sorgusu otomatik. Rol sayısı 15'e indirildi.
+- [x] Oyun ücretsiz ve reklamlı. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam şimdilik yalnız lobide, üstte küçük şerit. (Codex'in notunda daha önceki "yalnız oyun sonunda" kararı geçiyordu; oyun sonu reklamı ayrıca karar bekliyor.)
 
 ### Kurallar ve tasarım
-- [x] `TASARIM.md`: oyun döngüsü, taraflar, 15 rol (Kasaba 8, Kumpas 3, Tarafsız 4), kazanma koşulları, gece işlem sırası, rol etkileşimleri, dağılımlar, denge ayarları
-- [x] Ağdan bağımsız, saf C# kurallar çekirdeği ve testleri (`Tests/FitneFesat.Core.Tests`, 32 test)
-- [x] Oyun döngüsü: ilk gün tanışma, gece, sabah haberleri, tartışma, gündüz yargılaması (divan, savunma, hüküm, son sözler, idam), yeni süreler (`TASARIM.md` 5. bölüm)
+- [x] [Oyun tasarımı](TASARIM.md) sekiz Kasaba, üç Kumpas ve dört Tarafsız rolünü, kazanma koşullarını, gece sırasını, etkileşimleri ve dağılımları içeriyor.
+- [x] Saf C# kurallar çekirdeği, ilk gün tanışma, gece, sabah haberleri, tartışma ve gündüz yargılaması tamamlandı. Divan, savunma, hüküm, son sözler ve idam aşamalarının süreleri ayarlandı.
 
 ### Ağ
-- [x] Yerel ağ katmanı: oda kurma, odaları UDP ile bulma, adresle katılma, kopan oyuncunun aynı adla dönmesi
-- [x] Telefonların birbirini bulması: Android çoklu yayın kilidi ve izni, alt ağ yayınıyla oda arama, Windows denemesinde keşifle katılma
+- [x] Yerel ağda oda kurma, yakındaki odalara katılma ve bağlantısı kesilen oyuncunun aynı adla dönmesi eklendi.
+- [x] Windows ve Android'de UDP ile alt ağda oda arama çalışıyor. Android'de çoklu yayın izni ve kilidi eklendi.
+- [x] Android için NSD ve iOS için Bonjour ile oda ilanı ve arama eklendi. İki platform aynı `_fitnefesat._tcp` hizmetini kullanıyor. Cihaz sonuçları [deneme listesine](DENEME.md) işlenecek.
+- [x] Oda adresi elle girilebiliyor. Varsayılan bağlantı noktası doluysa kullanılan bağlantı noktası da gösteriliyor ve kaydediliyor.
 
-### Arayüz
-- [x] Mobil arayüz, ilk sürüm: menü, lobi, rol kartı, gece eylemi, sabah sonuçları, tartışma sayacı, oylama, oyun sonu
-- [x] Arayüz atlası: tezhipli düğmeler, rol kartı panosu, taraf rozeti, süre çubuğu, gece simgeleri, gece arka planı; rol portreleri
-- [x] Arayüz cilası, ilk adım: roller ansiklopedisi, ekran geçişleri, düğme animasyonu, kasaba halkı ızgarası, tematik ölüm efekti (`TASARIM.md` 12. bölüm)
-- [x] Telefon arayüzü: sabit eylem çubuğu, alt sekmeler (Kasaba, Rolüm, Günlük, Roller), ortak oyuncu ızgarası, basılı tutunca açılan rol kartı, oyuncu notları, güvenli alan, geri tuşu, onay pencereleri (`TASARIM.md` 13. bölüm)
-- [x] Yazı tipleri: El Messiri (başlıklar) ve Alegreya (metin), ikisi de OFL lisanslı
-- [x] Tezhip simgeleri: ateş, mektup, halka, hançer, kapı (sekmelerde, sabah haberinde, onay pencerelerinde)
-- [x] Açılışta Mysterious Cengaver Studios logosu (Realmbreaker'daki gibi beyaz kart, altında "SUNAR")
-- [x] Ses sistemi: oda sahibinin telefonunda aşama sesleri (gong, çan, davul; şimdilik kodla üretiliyor), dokunma sesi yok, açma kapama düğmesi
-- [x] `GORSELLER.md` (eldeki görseller) ve `GORSEL_PROMPTLARI.md` (üretilecek görsellerin prompt'ları, 3. sürüm)
+### Arayüz, görseller ve ses
+- [x] Dikey ana menüde yazı alanı yok. Oyuncu adı ve adres **Oyna** bölümünde. **Ayarlar** bölümünden kayıtlı ad ve adres silinebiliyor.
+- [x] Lobi, basılı tutunca açılan rol kartı, gece eylemi, sabah sonuçları, tartışma sayacı, oylama ve oyun sonu ekranları hazır.
+- [x] Kasaba, Rolüm, Günlük ve Roller sekmeleri, sabit eylem çubuğu, ortak oyuncu ızgarası, özel notlar, güvenli alan, geri tuşu ve onay pencereleri eklendi.
+- [x] Rol ansiklopedisi, ekran geçişleri, düğme animasyonu, ölüm efekti, El Messiri ve Alegreya yazı tipleri ile tezhip simgeleri eklendi.
+- [x] 15 rol portresi ve 76 parçalık [görsel paket](GORSELLER.md) oyuna bağlandı. [Görsel üretim metinleri](GORSEL_PROMPTLARI.md) üçüncü sürümde.
+- [x] Boğaz kıyısında ateş başındaki rollerin bulunduğu ana menü, gece, sabah, gündüz ve dört oyun sonu arka planı eklendi.
+- [x] Uygulama simgesi, Android uyarlanabilir simgesinin iki katmanı ve dikey açılış ekranı eklendi.
+- [x] Dört sekme simgesi, gece ve gündüz simgeleri, küçük düğme, alt çubuk, onay penceresi, seçim çerçevesi, oy mührü, not şeridi ve zindan parmaklığı tamamlandı. Bu 13 parça ve 35 simge [telefon atlasına](Assets/FitneVeFesat/UI/Arayuz/Telefon.spriteatlasv2) alındı. Esneyen parçaların dokuz dilim sınırları ayarlandı.
+- [x] Başlangıç, gece, sabah, oylama, divan, idam ve oyun sonu için [yedi ses kaydı](Assets/Resources/Sesler/) eklendi. Aşama sesleri yalnız oda sahibinden çalıyor. Dokunma sesi yok. Ses ve titreşim kapatılabiliyor.
+- [x] Açılış: Unity'nin açılış ekranı yerine önce Mysterious Cengaver Studios kartı (Realmbreaker'daki gibi beyaz kart, altında "SUNAR"), sonra oyunun amblemi.
 
-### Derleme
-- [x] Windows deneme sürümü: telefon gibi dikey pencereler (`Araclar/deneme.bat`)
-- [x] Android derlemesi (APK, IL2CPP, ARM64)
-- [x] iOS hazırlığı: Unity iOS modülü, iOS ayarları, Info.plist'e yerel ağ izni (`NSLocalNetworkUsageDescription`), Windows'ta Xcode projesi çıkarma; adımlar `IOS.md`
+### Derleme ve doğrulama
+- [x] [Otomatik testlerde](Tests/FitneFesat.Core.Tests/) oyun kuralları, adres girişi ve oyun sonu reklam koşulları için 53 test geçti.
+- [x] Windows deneme sürümü derlendi. Dikey pencerelerde otomatik oda keşfiyle 6 ve 15 istemcili oyunlar tamamlandı. Her oyunda tüm istemciler aynı sonucu aldı. Elle denemek için `Araclar/deneme.bat` kullanılabilir.
+- [x] Android APK ve deneme imzalı AAB derlendi. Her ikisinde IL2CPP, ARM64, imza ve NSD kodu kontrol edildi. [Mağaza AAB komutu](Magaza/README.md) özel imza bilgilerini denetliyor.
+- [x] Windows'tan iOS Xcode projesi çıkarıldı. Bonjour kaydı, yerel ağ izin metni ve `RoomServices.mm` kaynak dosyasının projeye alındığı doğrulandı. Derleme ve cihaz adımları [iOS belgesinde](IOS.md).
+
+### Reklam ve mağaza hazırlığı
+- [x] Oyun sonu reklamı için yalnız kesinleşmiş sonuç ekranında, tur başına en fazla bir kez çalışan denetim eklendi (`EndOfGameAds`); ona bağlı reklam şimdilik yok.
+- [x] [Türkçe mağaza metni ve yayın kontrol listesi](Magaza/README.md), [yedi dikey ekran görüntüsü](Magaza/Ekranlar/) ve [gizlilik taslağı](Magaza/gizlilik.html) hazır.
 
 ## Yapılacaklar
 
-### Sıradaki adımlar
-- [ ] `claude/yazi-simge-ses` çekme isteğinin açılıp `FitneFesat` dalına birleştirilmesi **(Yapımcı)**
-- [ ] Windows'ta deneme ve geri bildirim: kurallar, süreler, ekranlar **(Yapımcı)**
-- [ ] Gerçek telefonlarda LAN denemesi: en az iki Android telefon; aynı Wi-Fi ve hotspot **(Yapımcı)**
-- [ ] Denemelerden çıkan hataların ve denge ayarlarının düzeltilmesi **(Yardımcı)**
-
-### Görseller ve ses
-- [ ] Telefon arayüzü parçaları: sekme simgeleri, küçük düğme, alt çubuk, onay penceresi, seçim çerçevesi, oy mührü, not şeridi, zindan parmaklığı, gece ve gündüz simgeleri (`GORSEL_PROMPTLARI.md` 6. bölüm) **(Yapımcı)**
-- [ ] Dikey ana menü görseli ve öteki arka planlar: gece, sabah, gündüz, oyun sonları (`GORSEL_PROMPTLARI.md` 1. bölüm) **(Yapımcı)**
-- [ ] Uygulama simgesi, Android uyarlanabilir simgesi ve açılış ekranı (`GORSEL_PROMPTLARI.md` 4. bölüm) **(Yapımcı)**
-- [ ] Gelen görsellerin atlasa eklenmesi, 9 dilimli kesilmesi ve arayüze bağlanması **(Yardımcı)**
-- [ ] Gerçek ses dosyaları (`Assets/Resources/Sesler/`); gelene kadar kodla üretilen sesler çalar **(Yapımcı, Yardımcı)**
+### Öncelikli denemeler
+- [ ] Bu dalın çekme isteğini inceleyip `FitneFesat` dalına birleştirmek **(Yapımcı)**
+- [ ] Windows'ta kuralları, süreleri ve ekranları elle değerlendirip geri bildirim vermek **(Yapımcı)**
+- [ ] [Telefon denemesinde](DENEME.md) en az iki Android ile aynı Wi-Fi ve kişisel erişim noktasında oda bulmayı, adresle katılmayı ve yeniden bağlanmayı doğrulamak **(Yapımcı)**
+- [ ] 6–15 gerçek oyuncuyla tam tur oynayıp rol gizliliğini, sesleri, süreleri ve dengeyi değerlendirmek **(Yapımcı)**
+- [ ] Bildirilen hataları düzeltmek ve oyun sonuçlarına göre denge ayarlarını gözden geçirmek **(Yardımcı)**
 
 ### Reklam
 - [x] Reklam ağı: Google AdMob; ilk yer lobide üstte küçük şerit **(Yapımcı)**
-- [x] Lobi şeridi, Google onay penceresi, menüde gizlilik seçenekleri; şimdilik deneme kimlikleri (`TASARIM.md` 13. bölüm)
+- [x] Lobi şeridi, Google onay penceresi, Ayarlar'da gizlilik seçenekleri; şimdilik deneme kimlikleri (`TASARIM.md` 13. bölüm)
 - [ ] AdMob hesabı; uygulama ve reklam birimi kimliklerinin oyuna yazılması **(Yapımcı, Yardımcı)**
 - [ ] AdMob panelinde Avrupa onay mesajının (GDPR) açılması **(Yapımcı)**
-- [ ] Başka reklam yerleri gerekirse karar (ör. oyun sonunda tam ekran) **(Yapımcı)**
+- [ ] Oyun sonunda tam ekran reklam da olsun mu, karar (denetimi hazır: `EndOfGameAds`) **(Yapımcı)**
 - [ ] iOS'ta izleme izni (ATT) penceresi **(Yardımcı)**
 
 ### iOS
-- [ ] Apple geliştirici hesabı (yıllık ücretli) **(Yapımcı)**
-- [ ] Bulutta derleme: Unity Build Automation (Personal hesapta aylık 100 Mac dakikası) ve TestFlight; adımlar `IOS.md` **(Yapımcı, Yardımcı)**
-- [ ] iPhone'da oda bulma: Bonjour (iOS) ve NSD (Android) eklentileri; ya da Apple'dan çoklu yayın yetkisi (`com.apple.developer.networking.multicast`) **(Yardımcı)**
+- [ ] Apple geliştirici hesabını ve imza bilgilerini hazırlamak **(Yapımcı)**
+- [ ] [iOS adımlarını](IOS.md) izleyerek Mac veya Unity Build Automation üzerinde Xcode derlemesi almak ve TestFlight'a yüklemek **(Yapımcı, Yardımcı)**
+- [ ] İki iPhone arasında ve Android ile iPhone arasında iki yönde oda bulma, katılma ve yerel ağ iznini denemek **(Yapımcı)**
 
 ### Mağazaya çıkış
-- [ ] Google Play geliştirici hesabı (tek seferlik ücretli) **(Yapımcı)**
-- [ ] Gizlilik politikası sayfası (reklam ağı nedeniyle gerekli) **(Yapımcı, Yardımcı)**
-- [ ] İmzalı Android paketi (AAB) ve imza anahtarı; anahtar depoya konmaz **(Yapımcı, Yardımcı)**
-- [ ] Mağaza sayfaları: açıklama, ekran görüntüleri, yaş derecelendirmesi **(Yapımcı, Yardımcı)**
-- [ ] Kapalı deneme (Play kapalı test, TestFlight), sonra yayın **(Yapımcı)**
+- [ ] Google Play geliştirici hesabını hazırlamak **(Yapımcı)**
+- [ ] Android yükleme anahtarını depo dışında güvenle saklamak ve mağaza için imzalı AAB üretmek **(Yapımcı, Yardımcı)**
+- [ ] Yayıncı ve iletişim bilgilerini tamamlamak, son veri akışına göre gizlilik metnini güncelleyip yayımlamak ve mağaza beyanlarını doldurmak **(Yapımcı, Yardımcı)**
+- [ ] Mağaza metnini ve gerçek cihaz görüntülerini son sürümle doğrulamak, iPhone görüntülerini almak ve yaş derecelendirme anketlerini tamamlamak **(Yapımcı, Yardımcı)**
+- [ ] Play kapalı testi ve TestFlight denemesinden sonra mağazalarda yayımlamak **(Yapımcı)**

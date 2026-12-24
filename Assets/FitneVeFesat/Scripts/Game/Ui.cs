@@ -35,10 +35,7 @@ namespace FitneFesat.Game
             }
         }
 
-        // Oyunun yazı tipleri (AppMain açılışta doldurur): başlıklar ve kalın yazılar El Messiri,
-        // gövde metni Alegreya. Yoksa Unity'nin yerleşik yazı tipi kullanılır.
-        public static Font TitleFont;
-        public static Font BodyFont;
+        static Font BodyFont => Art != null ? Art.bodyFont : null;
         // Alegreya'nın küçük harfleri aynı puntoda daha küçük durur; okunurluk için biraz büyütülür.
         const float BodyScale = 1.08f;
 
@@ -72,13 +69,13 @@ namespace FitneFesat.Game
         {
             var rt = Rect("Yazi", parent);
             var t = rt.gameObject.AddComponent<Text>();
-            bool heading = style == FontStyle.Bold || style == FontStyle.BoldAndItalic;
-            t.font = heading ? (TitleFont != null ? TitleFont : Font) : (BodyFont != null ? BodyFont : Font);
+            bool heading = style == FontStyle.Bold && size >= 40 && Art != null && Art.headingFont != null;
+            t.font = heading ? Art.headingFont : (BodyFont != null ? BodyFont : Font);
             t.text = text;
             t.fontSize = heading || BodyFont == null ? size : Mathf.RoundToInt(size * BodyScale);
             t.color = color;
             t.alignment = align;
-            t.fontStyle = style;
+            t.fontStyle = heading ? FontStyle.Normal : style;
             t.supportRichText = true;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Overflow;
@@ -86,27 +83,37 @@ namespace FitneFesat.Game
             return t;
         }
 
-        // Düğme görünümleri: atlas varken parşömen düğme tonlanır, yoksa düz renk kullanılır.
         public enum Look { Normal, Selected, Primary, Confirm, Danger, Muted }
 
-        // Atlas görselleri (AppMain açılışta doldurur).
-        public static Sprite ButtonSprite;
-        public static Sprite PanelSprite;
-        public static Sprite ProgressSprite;
-        public static Sprite BadgeSprite;
-        public static Sprite BannerSprite;
+        public static ArtLibrary Art;
+        public static Sprite ButtonSprite => Art != null ? Art.buttonWide : null;
+        public static Sprite PanelSprite => Art != null ? Art.panelVertical : null;
+        public static Sprite ProgressSprite => Art != null ? Art.progressFrame : null;
+        public static Sprite BannerSprite => Art != null ? Art.titleBanner : null;
 
-        static Color Tint(Look look)
+        public static void Fit(Text label, int minimum, int maximum)
         {
-            switch (look)
-            {
-                case Look.Selected: return new Color(1f, 0.78f, 0.38f);
-                case Look.Primary: return new Color(1f, 0.9f, 0.62f);
-                case Look.Confirm: return new Color(0.74f, 0.93f, 0.66f);
-                case Look.Danger: return new Color(1f, 0.6f, 0.55f);
-                case Look.Muted: return new Color(0.7f, 0.7f, 0.7f);
-                default: return Color.white;
-            }
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = minimum;
+            label.resizeTextMaxSize = maximum;
+        }
+
+        public static Image Decoration(Transform parent, Sprite sprite, float left, float bottom, float right, float top)
+        {
+            var image = Panel(parent, Color.white, sprite != null ? sprite.name : "Resim");
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            Region(image.rectTransform, left, bottom, right, top);
+            return image;
+        }
+
+        public static void Region(RectTransform rt, float left, float bottom, float right, float top)
+        {
+            rt.anchorMin = new Vector2(left, bottom);
+            rt.anchorMax = new Vector2(right, top);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
 
         static Color Flat(Look look)
@@ -131,29 +138,51 @@ namespace FitneFesat.Game
         }
 
         public static Button Button(Transform parent, string label, UnityAction onClick, Look look = Look.Normal,
-            int size = 46, float height = 130, bool interactable = true)
+            int size = 46, float height = 130, bool interactable = true, Sprite icon = null)
         {
+            bool dark = look == Look.Confirm || look == Look.Danger;
             var img = Panel(parent, Color.white, "Dugme");
             if (ButtonSprite != null)
             {
-                Skin(img, ButtonSprite, height);
-                img.color = Tint(look);
+                Sprite skin = look == Look.Confirm ? Art.buttonConfirm :
+                    look == Look.Danger ? Art.buttonDanger : ButtonSprite;
+                Skin(img, skin, height);
+                if (look == Look.Selected) img.color = new Color(1f, .72f, .32f);
+                if (look == Look.Muted) img.color = new Color(.85f, .84f, .78f);
             }
             else img.color = Flat(look);
-            Color textColor = ButtonSprite == null && look != Look.Normal && look != Look.Primary && look != Look.Selected ? Krem : Murekkep;
+
             var button = img.gameObject.AddComponent<Button>();
+            button.targetGraphic = img;
             img.gameObject.AddComponent<PressScale>();
+            if (!dark && interactable && Art != null && Art.buttonPressed != null)
+            {
+                button.transition = Selectable.Transition.SpriteSwap;
+                button.spriteState = new SpriteState { pressedSprite = Art.buttonPressed };
+            }
             var colors = button.colors;
-            colors.disabledColor = new Color(0.75f, 0.75f, 0.75f, 0.6f);
+            colors.disabledColor = new Color(0.74f, 0.74f, 0.74f, 0.86f);
             button.colors = colors;
             button.interactable = interactable;
             if (onClick != null) button.onClick.AddListener(onClick);
             var le = img.gameObject.AddComponent<LayoutElement>();
-            le.minHeight = height;
-            le.preferredHeight = height;
+            le.minHeight = le.preferredHeight = height;
+            le.minWidth = le.preferredWidth = 0;
+            le.flexibleWidth = 1;
 
-            var text = Label(img.transform, label, size, textColor, TextAnchor.MiddleCenter, look == Look.Selected ? FontStyle.Bold : FontStyle.Normal);
-            Fill(text.rectTransform, height * 0.42f, 8, height * 0.42f, 8);
+            var text = Label(img.transform, label, size, dark ? Color.white : Murekkep,
+                TextAnchor.MiddleCenter, look == Look.Normal || look == Look.Muted ? FontStyle.Normal : FontStyle.Bold);
+            text.supportRichText = false;
+            Fit(text, 20, size);
+            float inset = height * 0.58f;
+            if (icon != null)
+            {
+                var glyph = Decoration(img.transform, icon, 0, 0.5f, 0, 0.5f).rectTransform;
+                glyph.name = "Simge";
+                glyph.sizeDelta = new Vector2(height * 0.88f, height * 0.88f);
+                glyph.anchoredPosition = new Vector2(height * 1.02f, 0);
+            }
+            Fill(text.rectTransform, icon == null ? inset : height * 1.42f, 10, inset, 10);
             return button;
         }
 
@@ -244,10 +273,10 @@ namespace FitneFesat.Game
             var text = Label(bg.transform, "", size, Murekkep);
             text.supportRichText = false;
             text.raycastTarget = false;
-            Fill(text.rectTransform, height * 0.42f, 10, height * 0.42f, 10);
+            Fill(text.rectTransform, height * 0.72f, 10, height * 0.72f, 10);
 
             var ph = Label(bg.transform, placeholder, size, new Color(0.35f, 0.3f, 0.25f, 0.6f), TextAnchor.MiddleLeft, FontStyle.Italic);
-            Fill(ph.rectTransform, height * 0.42f, 10, height * 0.42f, 10);
+            Fill(ph.rectTransform, height * 0.72f, 10, height * 0.72f, 10);
 
             var input = bg.gameObject.AddComponent<InputField>();
             input.textComponent = text;
@@ -262,6 +291,7 @@ namespace FitneFesat.Game
             var img = Panel(parent, Color.white, "Resim");
             img.sprite = sprite;
             img.preserveAspect = true;
+            img.raycastTarget = false;
             if (sprite == null) img.color = new Color(1, 1, 1, 0.1f);
             var le = img.gameObject.AddComponent<LayoutElement>();
             le.minHeight = height;

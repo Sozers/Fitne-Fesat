@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa3b268cca77efb4fb83c466e6735502, type: 3}
   m_Name: ArtLibrary
   m_EditorClassIdentifier: FitneFesat.Game::FitneFesat.Game.ArtLibrary
+  headingFont: {fileID: 12800000, guid: e824a296508deef45b0028d27a275ccf, type: 3}
   portraits:
   - {fileID: 21300000, guid: f515156ca7f5afc47b614fd4511e9cce, type: 3}
   - {fileID: 21300000, guid: c9bab735c3d00334abfe971e71285a4d, type: 3}
@@ -28,13 +29,80 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 66a69cda426b3e943bf117879b92c155, type: 3}
   - {fileID: 21300000, guid: 71ce5cacccfdd644f92cc6848b890f28, type: 3}
   - {fileID: 21300000, guid: 9179050cbe3f94941ba5ef112af68084, type: 3}
-  menuBackground: {fileID: 21300000, guid: deffc96bcfa191b4d85cfa960b976b2e, type: 3}
+  menuBackground: {fileID: 21300000, guid: 6c6a180d0020f044ab2767f789879a46, type: 3}
+  nightBackground: {fileID: 21300000, guid: fc2805d5050f1ff4288076cee656c4df, type: 3}
+  morningBackground: {fileID: 21300000, guid: 6bf0fe10ada6f34409ca61b356c07b06, type: 3}
+  dayBackground: {fileID: 21300000, guid: b4adb97a5f1294145acacf828f789485, type: 3}
+  townEnd: {fileID: 21300000, guid: 5c476d39544e9c54b987bc6a8fa45dee, type: 3}
+  plotEnd: {fileID: 21300000, guid: 4583cad0ede820941824b32eae933159, type: 3}
+  cannibalEnd: {fileID: 21300000, guid: 42221ce5b2b56de4eb4be2021e698f20, type: 3}
+  drawEnd: {fileID: 21300000, guid: cc4535f47b1cd024caf0197a36710356, type: 3}
+  buttonWide: {fileID: -654818658, guid: fa6e92cf8e2e2b34db8a9c7edcaa135b, type: 3}
+  buttonConfirm: {fileID: 1120017406, guid: 17c2cd45bdf32164086645a1594cb1e1, type: 3}
+  buttonDanger: {fileID: -386125264, guid: e0c4d6c75d63c824b8c4380b67d7fbb2, type: 3}
+  buttonPressed: {fileID: -1395904450, guid: 8be979339c9572d48867f64f975244a8, type: 3}
+  buttonCircle: {fileID: 21300000, guid: 242d5ba860491fc4fb56e35abfb3b204, type: 3}
+  panelVertical: {fileID: 21300000, guid: a6e35c6ed089bf248b630b23717bd9c4, type: 3}
+  timerRing: {fileID: 21300000, guid: f8c5b1d26fa95224db14ccb7434e0f7e, type: 3}
+  titleFrame: {fileID: 21300000, guid: 71a7329ad5602194fa76a1a99573314d, type: 3}
+  cardFront: {fileID: 21300000, guid: 29e6a77bd5fb7d54fb26b9deb80e7eeb, type: 3}
+  cardBack: {fileID: 21300000, guid: 9bcda3b0221cef642b56522053936826, type: 3}
+  plate: {fileID: 2101207833, guid: 233769f08d620934f939817ec4e81906, type: 3}
+  deadPlate: {fileID: 1109027853, guid: 386e763cb15621f44a4c929511accefd, type: 3}
+  jailedPlate: {fileID: 630792456, guid: 7d806830ee2dce643adf96cd6b958287, type: 3}
+  badgeTown: {fileID: 21300000, guid: 6ac384fdc693e384e99079e385e86fdc, type: 3}
+  badgePlot: {fileID: 21300000, guid: 3a06993170aa45a4c9477c276e355839, type: 3}
+  badgeNeutral: {fileID: 21300000, guid: 0364f979877419f47bab2dff840873fd, type: 3}
+  tabTown: {fileID: 1259379810, guid: b7903b5ddfd832845a220c8f4960c2fd, type: 3}
+  tabRole: {fileID: 1144428116, guid: 8529a799518832145b6c5e9bcbad15cc, type: 3}
+  tabLog: {fileID: 1867052088, guid: ad8937b1f0b33b34ba1c08ee46fbab57, type: 3}
+  tabCodex: {fileID: 860395234, guid: 651f583f7fce8e24fbf101649fbbc45d, type: 3}
+  phaseDay: {fileID: 1952140438, guid: 802f454b4883f94429524ee6f5c54ced, type: 3}
+  phaseNight: {fileID: 420289417, guid: 2c838bdbf733d244dba798b98e664190, type: 3}
+  smallButton: {fileID: 881051830, guid: 12fa636cafccee143b19ab5fb123107e, type: 3}
+  bottomBand: {fileID: 442901546, guid: 3b92792daf1ee204b8ff4b6457115bd9, type: 3}
+  dialog: {fileID: -2115413258, guid: 60f3e39855c131940a2564401273297e, type: 3}
+  selectFrame: {fileID: -1502121482, guid: a15178d822489a3438193750081f6a96, type: 3}
+  voteSeal: {fileID: 589904203, guid: 390d1714a19380646aac688ccc52ea21, type: 3}
+  noteRibbon: {fileID: 1766135659, guid: 09ed2ac7fa1ac37489ed6463d55f6e32, type: 3}
+  jailBars: {fileID: -1188051238, guid: 3ba571586f988e24cabd547ce995fa00, type: 3}
+  iconDeathPlot: {fileID: 21300000, guid: 3c7d40bd3b69eb241bfc6525207dde3e, type: 3}
+  iconDeathShot: {fileID: 21300000, guid: 693cdfcb9a96c1344b068af09fe36cd2, type: 3}
+  iconDeathCannibal: {fileID: 21300000, guid: 44c4074e3ee927346a5d42ef6b6b4b00, type: 3}
+  iconDeathExecute: {fileID: 21300000, guid: ddff81d93fd198b4d99492e2432e36bf, type: 3}
+  iconDeathRemorse: {fileID: 21300000, guid: 423d2343755007f4eab5c7c173b79fe5, type: 3}
+  iconDeath: {fileID: 21300000, guid: b00433cdd7fe18144b53171e113242cc, type: 3}
+  iconInnocent: {fileID: 21300000, guid: c9b45eaea13e93a47a87d0faeb65fd30, type: 3}
+  iconSuspicious: {fileID: 21300000, guid: 0bb6162f6cb02244d99af74a16b6818c, type: 3}
+  iconVisitor: {fileID: 21300000, guid: e205a5f9ca2f47648b2deab990549533, type: 3}
+  iconProtected: {fileID: 21300000, guid: bdc0ceac5a8f7ed4eb4eaf31d01470bd, type: 3}
+  iconDistracted: {fileID: 21300000, guid: 9ba4e36aa4827854f88c47a2edb0b8e8, type: 3}
+  iconJailed: {fileID: 21300000, guid: cfc8e1cbcabc4e640a5a5da51ef9c20c, type: 3}
+  iconVote: {fileID: 21300000, guid: 53695f22e7d1c844caadb0c6ba570e3a, type: 3}
+  iconVoteDouble: {fileID: 21300000, guid: 219ede730cd54ac42beeb05e27b984ae, type: 3}
+  iconAbstain: {fileID: 21300000, guid: e0a8bfb04c002b14a92083d3b5475302, type: 3}
+  iconTime: {fileID: 21300000, guid: d93e2ff92060c194d91dff8318fccb10, type: 3}
+  iconSentence: {fileID: 21300000, guid: 97e0a44cc95994f46b9bce50c4236344, type: 3}
+  iconTie: {fileID: 21300000, guid: 00ebe326cc9b81146a6f91c9f42900f7, type: 3}
+  iconOwner: {fileID: 21300000, guid: bb357098289c4304da1e8d5e95fb7a99, type: 3}
+  iconYou: {fileID: 21300000, guid: 97f3940cb39ebf0409ee719fdc69871a, type: 3}
+  iconReady: {fileID: 21300000, guid: 1c9f28235614a0f4b9b1b586917be2c1, type: 3}
+  iconNotReady: {fileID: 21300000, guid: a1eb6d7eff93c4248baf35e5ddb5c4bb, type: 3}
+  iconJoin: {fileID: 21300000, guid: 7d80cda5fffafdd479e314a2bfb9f141, type: 3}
+  iconLobby: {fileID: 21300000, guid: 735eb2ddfff39f747bf7a23001c7dc84, type: 3}
+  iconBack: {fileID: 21300000, guid: 0c6c7a40fa9e5db49ae3c41145e26e9e, type: 3}
+  iconSettings: {fileID: 21300000, guid: e090af7f737b0134aab08c393fe59383, type: 3}
+  iconSoundOn: {fileID: 21300000, guid: 08c874fdbc979c248b0bdaeb88a408ec, type: 3}
+  iconSoundOff: {fileID: 21300000, guid: 26d84b5f315cb94438dfa58b65752fe1, type: 3}
+  iconNetOn: {fileID: 21300000, guid: 8577c78d8f657c843bfad7e94b1a9d2a, type: 3}
+  iconNetOff: {fileID: 21300000, guid: f10c3081a61aa7642a21737c82f32c29, type: 3}
+  iconHowto: {fileID: 21300000, guid: 3723969e8af6fde4faf60730a398aebc, type: 3}
+  iconRules: {fileID: 21300000, guid: 7c68b439cfe0cd0498f30971c3b22250, type: 3}
+  iconHost: {fileID: 21300000, guid: 426d29914b90c7c46bca2b35c1f23759, type: 3}
+  iconName: {fileID: 21300000, guid: 42350d5cc5fdf7044bfaba97ef03cf29, type: 3}
+  iconExit: {fileID: 21300000, guid: 7e5a743dd54965c4f975497b542f8ce0, type: 3}
   titleBanner: {fileID: 1398519865, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
-  buttonWide: {fileID: -2020087707, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
-  buttonCircle: {fileID: -340599759, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
-  panelVertical: {fileID: 300314459, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
   progressFrame: {fileID: 808593944, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
-  badgeShield: {fileID: -158163149, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
   iconKama: {fileID: 1191110442, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
   iconMedicine: {fileID: -1020480830, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
   iconScale: {fileID: 1337899097, guid: b7d9a7f2bdf7111428089de6656d14df, type: 3}
@@ -51,3 +119,4 @@ MonoBehaviour:
   titleFont: {fileID: 12800000, guid: fb09da6a510093e47b1891f19086ea94, type: 3}
   bodyFont: {fileID: 12800000, guid: e779a3c39b6a0444c90738bbcad56c41, type: 3}
   studioLogo: {fileID: 21300000, guid: 9749511b732556e45b76ed3051a3cf90, type: 3}
+  gameSplash: {fileID: 21300000, guid: 09ff297f4147a2443b53ace994047687, type: 3}

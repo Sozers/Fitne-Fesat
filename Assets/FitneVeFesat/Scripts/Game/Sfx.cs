@@ -9,8 +9,7 @@ namespace FitneFesat.Game
     // - Aşama sesleri yalnız oda sahibinin telefonunda çalar; yüz yüze oyunda tek telefon anlatıcı olur,
     //   on telefon aynı anda ses çıkarmaz.
     // - Dokunma sesi yoktur: gece kimin kaç kez dokunduğu duyulursa rolü ele verir.
-    // Ses dosyaları henüz yok; sesler kodla üretilir (gong, çan, davul). Dosyalar gelince
-    // Resources/Sesler/<ad> olarak konduğunda onlar çalınır.
+    // Resources/Sesler altındaki kayıtlar eksikse eski seslere dönülür.
     public static class Sfx
     {
         public enum Cue { GameStart, Night, Morning, Voting, Trial, Execution, GameOver }
@@ -23,8 +22,13 @@ namespace FitneFesat.Game
 
         public static bool Enabled
         {
-            get => PlayerPrefs.GetInt(PrefKey, 1) == 1;
-            set => PlayerPrefs.SetInt(PrefKey, value ? 1 : 0);
+            get => PlayerPrefs.GetInt(PrefKey, PlayerPrefs.GetInt("ses", 1)) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(PrefKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+                if (!value && source != null) source.Stop();
+            }
         }
 
         public static void Init(GameObject owner)

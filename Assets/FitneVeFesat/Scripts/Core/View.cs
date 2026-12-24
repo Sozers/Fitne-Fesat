@@ -3,6 +3,27 @@ using System.Collections.Generic;
 
 namespace FitneFesat.Core
 {
+    // Sonuç ve bildirim türleri metinden bağımsız iletilir. İsimler ya da çeviriler simgeyi değiştirmez.
+    public enum Outcome { Pending, Town, Plot, Cannibal, Draw }
+
+    public enum NoticeKind
+    {
+        Plain, Death, Plot, Shot, Cannibal, Execution, Remorse, Innocent, Suspicious, Visitor,
+        Protected, Distracted, Jailed, DoubleVote, Vote, Abstain, Sentence, Tie
+    }
+
+    [Serializable]
+    public struct Notice
+    {
+        public string text;
+        public NoticeKind kind;
+        public Notice(string text, NoticeKind kind = NoticeKind.Plain)
+        {
+            this.text = text;
+            this.kind = kind;
+        }
+    }
+
     // Her oyuncunun telefonuna gönderilen görünüm. Yalnız o oyuncunun bilmesi gerekenleri içerir.
     // Alanlar açık (public field) tutulur; Unity'nin JsonUtility'si ile ağ üzerinden gider.
 
@@ -78,14 +99,15 @@ namespace FitneFesat.Core
         public string dayNotice = "";   // Son hükmün sonucu.
 
         // Bildirimler
-        public List<string> morningPublic = new List<string>();
-        public List<string> morningPrivate = new List<string>();
-        public List<string> publicLog = new List<string>();
-        public List<string> myLog = new List<string>();
+        public List<Notice> morningPublic = new List<Notice>();
+        public List<Notice> morningPrivate = new List<Notice>();
+        public List<Notice> publicLog = new List<Notice>();
+        public List<Notice> myLog = new List<Notice>();
         public List<string> rolesInGame = new List<string>();
 
         // Oyun sonu
         public bool over;
+        public Outcome outcome;
         public string resultTitle = "";
         public List<string> winners = new List<string>();
         public List<string> finalRoles = new List<string>();

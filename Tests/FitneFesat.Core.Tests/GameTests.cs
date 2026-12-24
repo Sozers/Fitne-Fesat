@@ -62,7 +62,7 @@ namespace FitneFesat.Core.Tests
             }
         }
 
-        static List<string> Notes(Game g, Role r) => g.BuildView(Id(g, r)).morningPrivate;
+        static List<string> Notes(Game g, Role r) => g.BuildView(Id(g, r)).morningPrivate.Select(n => n.text).ToList();
 
         static readonly Role[] Basic =
         {
@@ -122,7 +122,7 @@ namespace FitneFesat.Core.Tests
             Assert.IsTrue(g.SetNightTarget(Id(g, Role.Zorba), Id(g, Role.Subasi)));
             g.ResolveNight();
             Assert.IsFalse(Of(g, Role.Subasi).Alive);
-            Assert.That(g.BuildView(Id(g, Role.Ahali)).morningPublic[0], Does.Contain("Subaşı"));
+            Assert.That(g.BuildView(Id(g, Role.Ahali)).morningPublic[0].text, Does.Contain("Subaşı"));
         }
 
         [Test]
@@ -314,6 +314,59 @@ namespace FitneFesat.Core.Tests
         }
 
         [Test]
+        public void Rol_sirasi_portreler_ve_zindan_secenekleriyle_uyusur()
+        {
+            var roles = new[] { Role.Aga, Role.Kadi, Role.Subasi, Role.Kabadayi, Role.Hekim,
+                Role.Gozcu, Role.Cengi, Role.Ahali, Role.Zorba, Role.Fedai, Role.Mufteri,
+                Role.Dervis, Role.Yamyam, Role.Kanli, Role.Maskara };
+            CollectionAssert.AreEqual(roles, RoleInfo.All);
+            var g = Make(roles);
+            g.ResolveNight();
+            g.BeginDiscussion();
+            Assert.IsTrue(g.SetJail(Id(g, Role.Kadi), Id(g, Role.Subasi)));
+            ToNextNight(g);
+            var options = g.BuildView(Id(g, Role.Subasi)).choices2;
+            CollectionAssert.AreEqual(roles.Select(RoleInfo.Name), options);
+            for (int i = 0; i < roles.Length; i++)
+            {
+                Assert.AreEqual(i, (int)roles[i]);
+                Assert.AreEqual(roles[i].ToString(), RoleInfo.Key(roles[i]));
+            }
+            Assert.IsFalse(g.SetClaim(Id(g, Role.Subasi), roles.Length));
+        }
+
+        [Test]
+        public void Olen_oyuncu_gece_izler_ve_gece_onu_beklemez()
+        {
+            var g = Make(Basic);
+            int victim = Id(g, Role.Ahali);
+            g.SetNightTarget(Id(g, Role.Zorba), victim);
+            g.SetNightTarget(Id(g, Role.Subasi), Id(g, Role.Fedai));
+            g.ResolveNight();
+            Assert.AreEqual(NoticeKind.Plot, g.BuildView(victim).morningPublic.Single().kind);
+            Assert.AreEqual(NoticeKind.Suspicious, g.BuildView(Id(g, Role.Subasi)).morningPrivate.Single().kind);
+            Assert.IsEmpty(g.BuildView(victim).morningPrivate);
+            Assert.IsEmpty(g.BuildView(victim).myLog);
+            ToNextNight(g);
+            var spectator = g.BuildView(victim);
+            Assert.AreEqual(PromptModes.None, spectator.promptMode);
+            Assert.IsEmpty(spectator.options);
+            Assert.IsEmpty(spectator.choices2);
+            foreach (var p in g.Players.Where(p => p.Alive)) g.Confirm(p.Id);
+            Assert.IsTrue(g.NightReady());
+        }
+
+        [Test]
+        public void Yamyam_kazandiginda_sonuc_butun_oyunculara_gider()
+        {
+            var g = Make(Role.Yamyam, Role.Subasi, Role.Dervis);
+            Assert.AreEqual(Outcome.Pending, g.BuildView(0).outcome);
+            g.SetNightTarget(Id(g, Role.Yamyam), Id(g, Role.Subasi));
+            g.ResolveNight();
+            foreach (var p in g.Players) Assert.AreEqual(Outcome.Cannibal, g.BuildView(p.Id).outcome);
+        }
+
+        [Test]
         public void Gece_herkes_onaylayinca_erken_biter()
         {
             var g = Make(Basic);
@@ -382,6 +435,7 @@ namespace FitneFesat.Core.Tests
             });
             Assert.AreEqual(Phase.GameOver, g.Phase);
             Assert.That(g.ResultTitle, Does.Contain("Kasaba"));
+            Assert.AreEqual(Outcome.Town, g.BuildView(0).outcome);
             Assert.Contains(Id(g, Role.Dervis), g.Winners);
             Assert.IsFalse(g.Winners.Contains(Id(g, Role.Zorba)));
         }
@@ -399,6 +453,7 @@ namespace FitneFesat.Core.Tests
             });
             Assert.AreEqual(Phase.GameOver, g.Phase);
             Assert.That(g.ResultTitle, Does.Contain("Kumpas"));
+            Assert.AreEqual(Outcome.Plot, g.BuildView(0).outcome);
         }
 
         [Test]
@@ -413,6 +468,7 @@ namespace FitneFesat.Core.Tests
             }
             Assert.AreEqual(Phase.GameOver, g.Phase);
             Assert.That(g.ResultTitle, Does.Contain("Berabere"));
+            Assert.AreEqual(Outcome.Draw, g.BuildView(0).outcome);
         }
 
         // ------------------------------------------------------------ İlk gün ve yargılama

@@ -25,6 +25,10 @@ namespace FitneFesat.EditorTools
             var root = plist.root;
 
             root.SetString("NSLocalNetworkUsageDescription", LocalNetworkReason);
+            const string service = "_fitnefesat._tcp";
+            var services = root.values.TryGetValue("NSBonjourServices", out var value)
+                ? value.AsArray() : root.CreateArray("NSBonjourServices");
+            if (!services.values.Exists(s => s.AsString() == service)) services.AddString(service);
             // Oyunun dili Türkçe; sistemin uygulama adına gösterdiği metinler de Türkçe olur.
             root.SetString("CFBundleDevelopmentRegion", "tr");
             // Oyun yalnız düz TCP/UDP kullanır, şifreleme içermez; TestFlight'a her yüklemede
