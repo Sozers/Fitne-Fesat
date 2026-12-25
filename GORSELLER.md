@@ -49,7 +49,7 @@ Dosya adları rolün koddaki kimliğidir (Türkçe karakter yok, numara yok). Ma
 
 ## Tezhip simgeleri
 
-`Assets/FitneVeFesat/UI/Tezhip/`: `Kaynak/Tezhip_Ikon_Seti.png` sayfasından "Projeyi Hazırla" komutu keser (beyaz zemin şeffaflaşır, kenarlar yumuşar, simge kendi boyutuna kırpılır). Hilal ve yıldız alınmaz (amblem kullanılmaz kararı).
+`Assets/FitneVeFesat/UI/Tezhip/`: `Kaynak/Tezhip_Ikon_Seti.png` sayfasından "Projeyi Hazırla" komutu keser (beyaz zemin şeffaflaşır, kenarlar yumuşar, simge kendi boyutuna kırpılır). Hilal ve yıldız şimdilik kesilmez, oyunda kullanılan bir yeri yok. Hilal ve kültürel motifler artık serbesttir (yapımcı kararı, 25 Aralık 2026); bayrak ve sancak kullanılmaz.
 
 | Dosya | Kullanım |
 | --- | --- |
