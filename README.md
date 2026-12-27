@@ -36,7 +36,7 @@ Menü ekranlarını oda kurmadan kaydetmek için Windows deneme sürümünü `-m
 
 İlk açılışta Windows Güvenlik Duvarı ağ izni sorabilir; yerel ağda oynamak için izin verin.
 
-Pencereler elle de açılabilir: `FitneFesat.exe -ad Ali -oda-kur`, `FitneFesat.exe -ad Ayse -katil kesif` (ağda ilk bulunan odaya katılır) ya da `-katil 127.0.0.1` (adrese katılır). Ayrı bilgisayarlar aynı ağdaysa oda listede görünür ya da oda sahibinin adresi yazılır.
+Pencereler elle de açılabilir: `FitneFesat.exe -ad Ali -oda-kur`, `FitneFesat.exe -ad Gevher -katil kesif` (ağda ilk bulunan odaya katılır) ya da `-katil 127.0.0.1` (adrese katılır). Ayrı bilgisayarlar aynı ağdaysa oda listede görünür ya da oda sahibinin adresi yazılır.
 
 ## Telefonlarda oynama (yerel ağ)
 

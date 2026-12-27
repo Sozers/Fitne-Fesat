@@ -11,7 +11,7 @@ if not exist "%EXE%" (
 )
 set N=%1
 if "%N%"=="" set N=6
-set NAMES=Ali Ayse Mehmet Zeynep Hasan Elif Mustafa Fatma Ahmet Emine Huseyin Hatice Ibrahim Meryem Osman
+set NAMES=Ali Gevher Mehmet Leyla Hasan Saliha Mustafa Rabia Ahmet Nigar Huseyin Peri Ibrahim Esma Osman
 set /a i=0
 for %%n in (%NAMES%) do (
   if !i! LSS %N% (
