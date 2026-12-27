@@ -111,27 +111,27 @@ namespace FitneFesat.Core
             switch (role)
             {
                 case Role.Aga:
-                    return "Gündüz kimliğini bir kez açıklayabilirsin. Açıkladıktan sonra oyun iki sayılır, ama Hekim artık seni koruyamaz.";
+                    return "İlk günden sonra gündüz kimliğini açıklayabilirsin. Verdiğin oy daha fazla sayılır, ancak Hekim artık seni koruyamaz.";
                 case Role.Kadi:
-                    return "Gündüz bir oyuncu seçersin, o gece zindana girer: yeteneğini kullanamaz ve saldırılardan korunur. Gece sorgudaki yanıtına bakıp onu infaz edebilirsin (2 hak). Bir Kasaba üyesini infaz edersen infaz hakkını kaybedersin.";
+                    return "İlk günden sonra bir oyuncuyu gece için zindana alabilirsin. Saldırılardan korunur ve yeteneğini kullanamaz. Sorgudan sonra infaz edebilirsin. Bir Kasaba üyesini infaz edersen kalan haklarını kaybedersin.";
                 case Role.Subasi:
                     return "Her gece bir oyuncuyu araştırırsın: Masum ya da Şüpheli. Zorba masum görünür; Müfteri'nin iftira attığı kişi şüpheli görünür.";
                 case Role.Kabadayi:
-                    return "Gece bir oyuncuyu öldürmeye çalışırsın (2 hak, ilk gece yok). Bir Kasaba üyesini öldürürsen ertesi gece vicdan azabından canına kıyarsın.";
+                    return "İlk geceden sonra saldırı hakkın varsa bir oyuncuya ateş edebilirsin. Bir Kasaba üyesini öldürürsen ertesi gece vicdan azabından canına kıyarsın.";
                 case Role.Hekim:
-                    return "Her gece bir oyuncuyu saldırılardan korursun. Kendini oyun boyunca bir kez koruyabilirsin. Kimliğini açıklamış Ağa'yı koruyamazsın.";
+                    return "Her gece bir oyuncuyu saldırılardan korursun. Kendini koruma hakkını oda ayarları belirler. Kimliğini açıklamış Ağa'yı koruyamazsın.";
                 case Role.Gozcu:
                     return "Her gece bir oyuncuyu gözetlersin ve onu ziyaret edenlerin adlarını öğrenirsin.";
                 case Role.Cengi:
                     return "Her gece bir oyuncunun dikkatini dağıtırsın; o gece yeteneğini kullanamaz. Kadı'yı engelleyemezsin. Yamyam'ı ziyaret edersen seni öldürür.";
                 case Role.Ahali:
-                    return "Özel yeteneğin yok. Gece geceyi onayla; gündüz tartış, çıkarım yap ve oyunla Kasaba'yı kurtar.";
+                    return "Gece seçimin yok, yalnızca onay ver. Gündüz anlatılanları karşılaştır, çelişkileri bul ve şüphelendiğin kişiye oy ver.";
                 case Role.Zorba:
                     return "Kumpas'ın lideri. Her gece öldürülecek kişiyi sen seçersin. Subaşı'ya masum görünürsün. Fedai yoksa saldırıyı kendin yaparsın.";
                 case Role.Fedai:
-                    return "Zorba'nın seçtiği hedefe saldırırsın. Zorba yoksa ya da seçmezse hedefi sen seçersin. Subaşı'ya şüpheli görünürsün.";
+                    return "Kıdemli Fedai saldırır. Zorba hedef seçmediyse kıdemli Fedai’nin seçimi geçerlidir. Yedek Fedai hedef önerir. Subaşı seni şüpheli görür.";
                 case Role.Mufteri:
-                    return "Her gece bir oyuncuya sahte delil koyarsın; Subaşı o gece onu araştırırsa şüpheli görür. Son kalan Kumpas üyesi olursan saldırı yeteneği kazanırsın.";
+                    return "Her gece birine sahte delil yerleştirirsin. Subaşı o gece onu araştırırsa şüpheli görür. Son kalan Kumpas üyesi olursan saldırı yeteneği kazanırsın.";
                 case Role.Dervis:
                     return "Hiçbir tarafa ait değilsin. Oyun bittiğinde hayattaysan kazanırsın.";
                 case Role.Yamyam:
@@ -139,7 +139,7 @@ namespace FitneFesat.Core
                 case Role.Kanli:
                     return "Sana bir Kasaba üyesi hedef verildi. Onu gündüz oylamasıyla idam ettirirsen kazanırsın. Hedefin başka bir yolla ölürse Maskara olursun.";
                 case Role.Maskara:
-                    return "Kendini şüpheli göster ve gündüz idam edilmeyi başar; idam edilirsen kazanırsın. Gece ölürsen kaybedersin.";
+                    return "Gündüz kendini şüpheli göster. Divanda idam edilirsen kazanırsın. Gece ölürsen kaybedersin.";
                 default:
                     return "";
             }

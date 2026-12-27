@@ -325,6 +325,10 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 
 ## 13. Telefon arayüzü
 
+- Nasıl oynanır ekranından ve lobiden Roller ile Oyun modları açılır. Rol rehberinde tarafların hedefleri, portreler ve yetenekler yer alır. Oyun içindeki Roller sekmesi o maçta bulunan rolleri işaretler.
+- Oyun modları sayfası Basit ve Normal modlarını karşılaştırır. Hızlı, Klasik ve Rahat seçenekleri iki modda da kullanılabilen süre ayarlarıdır.
+- Oyuncu adları gündüz açık, gece koyu bir şerit üzerinde okunur. Rol veya seçim bilgisi varsa şerit ikinci satırı da kapsar.
+
 **Ana menü ve oda arama**
 
 - Dikey menüde altı rol Boğaz kıyısında ateş başında oturur. Üstte oyun adı, altta kitap simgesiyle açılan Nasıl oynanır, Oyna ve dişli simgesiyle açılan Ayarlar bulunur. Menüde yazı alanı yoktur.

@@ -602,6 +602,8 @@ namespace FitneFesat.Game
             yield return Snap("Nasil_oynanir");
             ShowRoleCodex();
             yield return Snap("Roller");
+            ShowModes();
+            yield return Snap("Modlar");
             Application.Quit();
         }
         // Oda ayarları penceresi: üst, orta, alt; ardından birkaç değişiklik ve varsayılana dönüş.
@@ -992,6 +994,58 @@ namespace FitneFesat.Game
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
         }
 
+        // Kodla çizilen, kenarları yavaşça saydamlaşan beyaz kare; yazı şeridinin zemini (9 dilimli).
+        static Sprite softSprite;
+        static Sprite SoftSprite()
+        {
+            if (softSprite != null) return softSprite;
+            const int size = 128;
+            const float feather = 48f;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = Mathf.Max(0f, feather - (x + 0.5f), (x + 0.5f) - (size - feather));
+                    float dy = Mathf.Max(0f, feather - (y + 0.5f), (y + 0.5f) - (size - feather));
+                    float t = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / feather);
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)((1f - t * t * (3f - 2f * t)) * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            softSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(feather, feather, feather, feather));
+            return softSprite;
+        }
+
+        static readonly Color NightBand = new Color(.01f, .02f, .06f, .78f);
+        static readonly Color DayBand = new Color(.985f, .95f, .86f, .82f);
+
+        // Resmin üstündeki yazının arkasına kenarları yumuşak bir şerit koyar: yazı rahat okunur,
+        // şeridin dışında resim görünmeye devam eder. Şerit yazının biraz dışına taşar.
+        Text BandLabel(Transform parent, string text, int size, Color color, TextAnchor align, FontStyle style, bool dark)
+        {
+            var box = Ui.Rect("Serit", parent);
+            var layout = box.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            var band = Ui.Panel(box, dark ? NightBand : DayBand, "SeritZemini");
+            band.sprite = SoftSprite();
+            band.type = Image.Type.Sliced;
+            band.raycastTarget = false;
+            band.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var rt = band.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(-36, -12);
+            rt.offsetMax = new Vector2(36, 12);
+
+            return Ui.Label(box, text, size, color, align, style);
+        }
+
         // ------------------------------------------------------------ Zemin
 
         void SetBackdrop(Sprite sprite, Color veil)
@@ -1172,6 +1226,7 @@ namespace FitneFesat.Game
             OpenOverlay(out var col, "Anladım");
             Icon(col, art.iconRules, 132);
             Ui.Label(col, "Nasıl oynanır?", 54, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            GuideLinks(col);
             void Step(string title, string text)
             {
                 Ui.Label(col, title, 40, Ui.KumpasRengi, TextAnchor.MiddleLeft, FontStyle.Bold);
@@ -1182,7 +1237,29 @@ namespace FitneFesat.Game
             Step("Gece", "Ekranını gizli tut. Rolünün izin verdiği seçimi yap ve geceyi onayla. Özel yeteneğin yoksa yalnızca onayla.");
             Step("Gündüz", "Sabah haberlerini oku, yüz yüze tartış ve şüphelendiğin oyuncuya oy ver. Çoğunlukla divana çıkan kişiyi dinle ve gizlice hükmünü ver.");
             Step("Amacın", "Kasaba, Kumpas ve Yamyam birbirini saf dışı bırakmaya çalışır. Diğer tarafsız rollerin kendi kazanma koşulları var. Ölürsen konuşmadan oyunu izle.");
-            Ui.Button(col, "Rolleri incele", ShowRoleCodex, Ui.Look.Primary, 42, 124);
+        }
+
+        void GuideLinks(Transform parent)
+        {
+            var links = Ui.Row(parent, 14, 112);
+            Ui.Button(links, "Roller", ShowRoleCodex, Ui.Look.Normal, 40, 112);
+            Ui.Button(links, "Oyun modları", ShowModes, Ui.Look.Normal, 40, 112);
+        }
+
+        void ShowModes()
+        {
+            OpenOverlay(out var col);
+            Ui.Label(col, "Oyun modları", 52, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(col, "Oda sahibi lobide Oda ayarları menüsünden modu seçer.", 34, Ui.Murekkep);
+            void Section(string title, string body)
+            {
+                Ui.Label(col, title, 41, Ui.KumpasRengi, TextAnchor.MiddleLeft, FontStyle.Bold);
+                Ui.Label(col, body, 35, Ui.Murekkep);
+            }
+            Section("Basit · İlk oyun için", "Yalnızca Ahali ve Fedailer var. Ahali gündüz katilleri bulup divana çıkarmaya çalışır. Fedailer gece tek bir hedefe saldırır. Kıdemli Fedai hedefi seçer, diğerleri öneride bulunur.");
+            Section("Normal · Özel roller", "Kasaba bilgi toplar ve birbirini korur. Kumpas gizlice saldırır. Tarafsızlar kendi hedeflerinin peşindedir. Örneğin Subaşı birini araştırabilir, Müfteri ise masum birini şüpheli gösterebilir.");
+            Section("Süre seçimi", "Her iki modda da Hızlı, Klasik veya Rahat seçebilirsin. Tartışmaya daha çok zaman ayırmak için Rahat seç. Aşama sürelerini tek tek de değiştirebilirsin.");
+            Ui.Button(col, "Rolleri incele", ShowRoleCodex, Ui.Look.Normal, 40, 112);
         }
 
         static bool Enabled(string key) => PlayerPrefs.GetInt(key, 1) == 1;
@@ -1228,7 +1305,7 @@ namespace FitneFesat.Game
             Ui.Space(body, 20);
             Banner(body, lobby.room, 70, 240);
             if (isHost)
-                Ui.Label(body, $"Oda adresi  <b>{lobby.hostAddress}</b>\nAynı Wi-Fi ağındaki arkadaşların Oyna bölümünden katılabilir.", 38, Ui.Krem, TextAnchor.MiddleCenter);
+                BandLabel(body, $"Oda adresi  <b>{lobby.hostAddress}</b>\nAynı Wi-Fi ağındaki arkadaşların Oyna bölümünden katılabilir.", 38, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Normal, true);
 
             int count = lobby.players.Count;
             Ui.Label(body, $"{count} oyuncu  <size=34>({lobby.minPlayers}–{lobby.maxPlayers} kişi)</size>", 46, Ui.Altin, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -1259,7 +1336,7 @@ namespace FitneFesat.Game
                 rolesLine + (rs.RulesAreDefault ? "" : "  ·  Kurallar değişti"),
                 34, Ui.Krem, TextAnchor.MiddleCenter);
             Ui.Button(body, isHost ? "Oda ayarları" : "Oda ayarlarını gör", () => ShowRoomSettings(), Ui.Look.Primary, 42, 126, icon: art.iconSettings);
-            Ui.Button(body, "Bütün rolleri tanı", ShowRoleCodex, Ui.Look.Normal, 42, 126);
+            GuideLinks(body);
             if (!isHost) Ui.Label(body, "Oda sahibinin oyunu başlatması bekleniyor…", 40, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
 
             string msg = !string.IsNullOrEmpty(message) ? message : lobby.message;
@@ -1547,7 +1624,8 @@ namespace FitneFesat.Game
 
             if (newPhase) CloseOverlay();
             Sprite scene = art.Background((Phase)view.phase, view.outcome);
-            var veil = Day ? new Color(.974f, .895f, .717f, .73f) : NightVeil;
+            // Gündüz resmi hafifçe örtülür; yazılar kendi şeritleriyle okunur (BandLabel).
+            var veil = Day ? new Color(.974f, .895f, .717f, .36f) : NightVeil;
             SetBackdrop(scene, veil);
             phaseText.text = view.phaseTitle;
             phaseIcon.sprite = view.over ? art.tezhipHalka : Day ? art.phaseDay : art.phaseNight;
@@ -1606,7 +1684,7 @@ namespace FitneFesat.Game
         // Ekranın yönergesi: ne yapılacağını söyleyen tek, büyük cümle.
         void Hint(string text, int size = 44)
         {
-            var label = Ui.Label(body, text, size, AccentColor, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var label = BandLabel(body, text, size, AccentColor, TextAnchor.MiddleCenter, FontStyle.Bold, !Day);
             if (!Day)
             {
                 var shadow = label.gameObject.AddComponent<Shadow>();
@@ -1617,7 +1695,7 @@ namespace FitneFesat.Game
 
         void Note(string text, int size = 34)
         {
-            Ui.Label(body, text, size, SoftColor, TextAnchor.MiddleCenter, FontStyle.Italic);
+            BandLabel(body, text, size, SoftColor, TextAnchor.MiddleCenter, FontStyle.Italic, !Day);
         }
 
         void NoticeRow(Transform parent, Notice notice, Color textColor, int size)
@@ -1940,8 +2018,12 @@ namespace FitneFesat.Game
                 Ui.Decoration(prt, art.selectFrame, -.035f, -.035f, 1.035f, 1.035f);
             }
 
-            Color nameColor = e.alive ? nameBase : new Color(nameBase.r, nameBase.g, nameBase.b, .82f);
-            var name = Ui.Label(cell, e.name, 32, nameColor, TextAnchor.MiddleCenter, e.you || isSelected ? FontStyle.Bold : FontStyle.Normal);
+            // Etiket, portreye dokunmayı veya uzun basmayı engellemez.
+            bool darkTag = nameBase == Ui.Krem;
+            var tag = Ui.Panel(cell, darkTag ? new Color32(15, 21, 43, 239) : new Color32(255, 241, 206, 241), "IsimZemini");
+            tag.raycastTarget = false;
+            Ui.Region(tag.rectTransform, .025f, .14f, .975f, .30f);
+            var name = Ui.Label(cell, e.name, 34, nameBase, TextAnchor.MiddleCenter, FontStyle.Bold);
             name.font = Ui.Font;
             name.supportRichText = false;
             Band(name, .14f, .30f, 34);
@@ -1958,8 +2040,9 @@ namespace FitneFesat.Game
             }
             if (sub.Length > 0)
             {
-                Color subColor = isSelected ? Ui.Kirmizi : known.HasValue ? Ui.FactionColor(RoleInfo.FactionOf(known.Value)) : Ui.Gri;
-                if (!Day && !jailSelection)
+                tag.rectTransform.anchorMin = new Vector2(.025f, 0);
+                Color subColor = isSelected ? Ui.Kirmizi : known.HasValue ? Ui.FactionColor(RoleInfo.FactionOf(known.Value)) : Ui.Murekkep;
+                if (darkTag)
                     subColor = isSelected ? AccentColor : Color.Lerp(subColor, Color.white, .72f);
                 var subLabel = Ui.Label(cell, sub, 30, subColor, TextAnchor.MiddleCenter, isSelected ? FontStyle.Bold : FontStyle.Normal);
                 subLabel.font = Ui.Font;
@@ -2145,8 +2228,8 @@ namespace FitneFesat.Game
             var rt = label.rectTransform;
             rt.anchorMin = new Vector2(0, bottom);
             rt.anchorMax = new Vector2(1, top);
-            rt.offsetMin = new Vector2(4, 0);
-            rt.offsetMax = new Vector2(-4, 0);
+            rt.offsetMin = new Vector2(10, 0);
+            rt.offsetMax = new Vector2(-10, 0);
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Truncate;
             label.resizeTextForBestFit = true;
@@ -2512,8 +2595,8 @@ namespace FitneFesat.Game
         // Oyun sırasında bu oyunda bulunan roller işaretlenir.
         void BuildCodex(Transform col, Color textColor)
         {
-            Ui.Label(col, "Roller ansiklopedisi", 50, textColor == Ui.Krem ? Ui.Altin : Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Ui.Label(col, "Kimin hangi rolde olduğunu yalnız kendisi bilir. Ölenin rolü herkese açıklanır.", 30, textColor, TextAnchor.MiddleCenter, FontStyle.Italic);
+            BandLabel(col, "Rol rehberi", 50, textColor == Ui.Krem ? Ui.Altin : Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold, textColor == Ui.Krem);
+            BandLabel(col, "Kumpas üyeleri birbirini tanır. Ağa kimliğini açıklayabilir. Ölenlerin rolünü herkes görür.", 32, textColor, TextAnchor.MiddleCenter, FontStyle.Italic, textColor == Ui.Krem);
 
             var inGame = view != null ? new HashSet<string>(view.rolesInGame.Select(r => r.Split('×')[0].Trim())) : null;
             foreach (Faction faction in Enum.GetValues(typeof(Faction)))
@@ -2525,6 +2608,10 @@ namespace FitneFesat.Game
                 var title = Ui.Label(header.transform, RoleInfo.FactionName(faction), 40, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Bold);
                 Ui.Fill(title.rectTransform);
 
+                string goal = faction == Faction.Kasaba ? "Kumpas üyelerini ve varsa Yamyam’ı saf dışı bırak."
+                    : faction == Faction.Kumpas ? "Ekibinle Kasaba’yı ve varsa Yamyam’ı saf dışı bırak."
+                    : "Her tarafsız rolün kendi kazanma koşulu vardır.";
+                BandLabel(col, goal, 36, textColor, TextAnchor.MiddleCenter, FontStyle.Normal, textColor == Ui.Krem);
                 foreach (var role in RoleInfo.All.Where(r => RoleInfo.FactionOf(r) == faction))
                     CodexEntry(col, role, inGame != null && inGame.Contains(RoleInfo.Name(role)), textColor);
             }
@@ -2533,9 +2620,15 @@ namespace FitneFesat.Game
         void CodexEntry(Transform parent, Role role, bool inThisGame, Color textColor)
         {
             var row = Ui.Rect("Rol", parent);
+            if (parent == body)
+            {
+                var paper = row.gameObject.AddComponent<Image>();
+                paper.color = textColor == Ui.Krem ? NightBand : DayBand;
+                paper.raycastTarget = false;
+            }
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 20;
-            layout.padding = new RectOffset(0, 0, 8, 8);
+            layout.padding = new RectOffset(12, 12, 14, 14);
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
@@ -2553,7 +2646,7 @@ namespace FitneFesat.Game
             if (textColor == Ui.Krem) color = Color.Lerp(color, Color.white, 0.55f);
             string mark = inThisGame ? $"  <size=26><color={Ui.Hex(textColor == Ui.Krem ? Ui.Altin : Ui.Kirmizi)}>• bu oyunda</color></size>" : "";
             Ui.Label(text, RoleInfo.Name(role) + mark, 42, color, TextAnchor.MiddleLeft, FontStyle.Bold);
-            Ui.Label(text, RoleInfo.Description(role), 30, textColor);
+            Ui.Label(text, RoleInfo.Description(role), 36, textColor);
         }
     }
 }
