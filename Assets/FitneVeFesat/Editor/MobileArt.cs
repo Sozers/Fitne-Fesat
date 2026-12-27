@@ -120,9 +120,9 @@ namespace FitneFesat.EditorTools
                 case "ui_select_frame": return new Vector4(275, 270, 275, 270);
                 case "ui_note_tag": return new Vector4(168, 36, 168, 36);
                 case "bg_menu": return new Vector4(120, 1260, 120, 268);
-                case "bg_night": return new Vector4(112, 668, 112, 510);
+                case "bg_night": return new Vector4(112, 1292, 112, 440);
                 case "bg_morning": return new Vector4(112, 490, 112, 860);
-                case "bg_day": return new Vector4(140, 560, 140, 640);
+                case "bg_day": return new Vector4(112, 1292, 112, 250);
                 case "bg_end_cannibal": return new Vector4(112, 890, 112, 425);
                 case "bg_end_draw":
                 case "bg_end_plot":

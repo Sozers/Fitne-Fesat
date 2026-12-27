@@ -12,6 +12,9 @@
 
 # İkili dosyalar (görseller Git LFS ile tutulur)
 *.png filter=lfs diff=lfs merge=lfs -text
+# Gece ve gündüz sahneleri doğrudan PNG olarak saklanır.
+Assets/FitneVeFesat/UI/Arayuz/ArkaPlanlar/bg_day.png -filter -diff -merge -text
+Assets/FitneVeFesat/UI/Arayuz/ArkaPlanlar/bg_night.png -filter -diff -merge -text
 *.jpg filter=lfs diff=lfs merge=lfs -text
 *.jpeg filter=lfs diff=lfs merge=lfs -text
 *.psd filter=lfs diff=lfs merge=lfs -text

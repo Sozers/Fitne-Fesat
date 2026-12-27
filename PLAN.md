@@ -4,6 +4,8 @@
 
 ## Şu anki durum
 
+- [x] Gündüz ve gece oyuncu etiketlerinin kontrastı artırıldı. Nasıl oynanır ekranına ve lobiye rol rehberi ile oyun modlarının açıklamaları eklendi.
+
 **Oyun telefon denemesine hazır. Mağaza yayını için doğrulamalar sürüyor.** 6–15 kişi aynı ortamda kendi telefonlarıyla oynar. Oda sahibinin telefonu oyunu yönetir. Sıradaki öncelik [gerçek telefonlarda oda bulma ve oynanış denemesi](DENEME.md). Kapalı test ve mağaza kaydı henüz doğrulanmadı.
 
 Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çekme isteği açar. [Odaya dönüş ve oylama düzeltmeleri](https://github.com/Sozers/Fitne-Fesat/pull/11) ile [lobi ayarları](https://github.com/Sozers/Fitne-Fesat/pull/12) birlikte ağ protokolünü kullanıyor; Basit mod ile protokol 8'e çıktı.
