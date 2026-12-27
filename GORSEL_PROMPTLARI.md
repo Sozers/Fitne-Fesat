@@ -3,7 +3,8 @@
 Var olan görsellerin (rol portreleri, `FitneFesat_UI_Atlas.png`, `main_menu_background.png`) üslubunu korumak için yazıldı. Üretilen dosyalar ve Unity bağlantıları [görsel kılavuzunda](GORSELLER.md) yer alır.
 
 **1. sürümden farklar (yapımcının denemesinden sonra):**
-- Bayrak, sancak, flama yok. Hilal hiçbir amblemde yok; yalnız gece gökyüzünde ay olarak bulunabilir.
+- Bayrak, sancak, flama yok.
+- Hilal ve kültürel motifler (tezhip, çini, lale, kandil, kubbe gibi) kullanılabilir; gece gökyüzündeki hilal de kalır (yapımcı kararı, 25 Aralık 2026).
 - Her mesajda tek görsel; çoklu sayfa (simge sayfası, durum sayfası) kaldırıldı.
 - Prompt'lar kısaldı; minyatür perspektifi ve düz boya açıkça isteniyor, gravür taraması yasak.
 
@@ -330,4 +331,4 @@ Bir portrenin üstüne bindirilir: Kadı'nın zindan seçiminde ve hapsedilen oy
 | `ic_phase_night` | Gece | a full round gold moon above three tiny gold stars and a low silhouette of Ottoman rooftops with one small dome |
 | `ic_phase_day` | Gündüz | a gold sun with short wavy rays and a small red tulip at its center |
 
-Gece simgesinde ay dolunaydır; hilal kullanılmaz.
+Gece simgesindeki ay şimdilik dolunaydır; hilal de kullanılabilir.
