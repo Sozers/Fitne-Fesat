@@ -1026,8 +1026,15 @@ namespace FitneFesat.Game
         // şeridin dışında resim görünmeye devam eder. Şerit yazının biraz dışına taşar.
         Text BandLabel(Transform parent, string text, int size, Color color, TextAnchor align, FontStyle style, bool dark)
         {
+            return Ui.Label(BandBox(parent, dark), text, size, color, align, style);
+        }
+
+        // Şeritli kutu: içine konan satırlar (sabah haberleri, günlük) tek bir şeridin üstünde durur.
+        RectTransform BandBox(Transform parent, bool dark)
+        {
             var box = Ui.Rect("Serit", parent);
             var layout = box.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 10;
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
@@ -1042,8 +1049,7 @@ namespace FitneFesat.Game
             rt.anchorMax = Vector2.one;
             rt.offsetMin = new Vector2(-36, -12);
             rt.offsetMax = new Vector2(36, 12);
-
-            return Ui.Label(box, text, size, color, align, style);
+            return box;
         }
 
         // ------------------------------------------------------------ Zemin
@@ -1800,11 +1806,16 @@ namespace FitneFesat.Game
         void RenderMorning()
         {
             Banner(body, "Sabah oldu", 60, 180);
-            foreach (var line in view.morningPublic) NoticeRow(body, line, TextColor, 40);
+            if (view.morningPublic.Count > 0)
+            {
+                var news = BandBox(body, !Day);
+                foreach (var line in view.morningPublic) NoticeRow(news, line, TextColor, 40);
+            }
             if (view.morningPrivate.Count > 0)
             {
                 Hint("Yalnız sana", 38);
-                foreach (var line in view.morningPrivate) NoticeRow(body, line, TextColor, 38);
+                var mine = BandBox(body, !Day);
+                foreach (var line in view.morningPrivate) NoticeRow(mine, line, TextColor, 38);
             }
             Note("Tartışma birazdan başlıyor.");
             PlayerGrid(body, null, -1, null);
@@ -2285,11 +2296,19 @@ namespace FitneFesat.Game
         {
             Hint("Yalnız sana", 44);
             if (view.myLog.Count == 0) Note("Henüz bir şey yok.");
-            foreach (var line in view.myLog) NoticeRow(body, line, TextColor, 36);
+            else
+            {
+                var mine = BandBox(body, !Day);
+                foreach (var line in view.myLog) NoticeRow(mine, line, TextColor, 36);
+            }
             Ui.Space(body, 20);
             Hint("Herkesin bildikleri", 44);
             if (view.publicLog.Count == 0) Note("Henüz bir şey yok.");
-            foreach (var line in view.publicLog) NoticeRow(body, line, TextColor, 36);
+            else
+            {
+                var all = BandBox(body, !Day);
+                foreach (var line in view.publicLog) NoticeRow(all, line, TextColor, 36);
+            }
             if (isHost)
             {
                 Ui.Space(body, 20);

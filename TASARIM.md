@@ -328,6 +328,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Nasıl oynanır ekranından ve lobiden Roller ile Oyun modları açılır. Rol rehberinde tarafların hedefleri, portreler ve yetenekler yer alır. Oyun içindeki Roller sekmesi o maçta bulunan rolleri işaretler.
 - Oyun modları sayfası Basit ve Normal modlarını karşılaştırır. Hızlı, Klasik ve Rahat seçenekleri iki modda da kullanılabilen süre ayarlarıdır.
 - Oyuncu adları gündüz açık, gece koyu bir şerit üzerinde okunur. Rol veya seçim bilgisi varsa şerit ikinci satırı da kapsar.
+- Yönergeler, notlar, sabah haberleri, günlük satırları ve lobideki oda adresi, arka plan resminin üstünde kenarları yumuşak bir şeritte durur (gündüz krem, gece koyu). Yazı okunur, şeridin dışında resim görünür. Gündüz resminin üstündeki krem örtü hafiftir, resim soluk görünmez.
 
 **Ana menü ve oda arama**
 
