@@ -2226,13 +2226,14 @@ namespace FitneFesat.Game
         }
 
         // Adın üstündeki çizgi, yazının genişliği kadar.
-        static void StrikeThrough(Text name, float maxWidth)
+        static void StrikeThrough(Text name, float maxWidth, float raise = 0)
         {
             var strike = Ui.Panel(name.transform, new Color(0.5f, 0.1f, 0.08f, 0.9f), "Cizgi");
             strike.raycastTarget = false;
             var srt = strike.rectTransform;
             srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f);
             srt.sizeDelta = new Vector2(Mathf.Min(name.preferredWidth + 12f, maxWidth), Mathf.Max(4f, name.fontSize / 9f));
+            srt.anchoredPosition = new Vector2(0, raise);
         }
 
         // Divandaki ya da idam edilen oyuncunun büyük portresi ve adı.
@@ -2253,7 +2254,7 @@ namespace FitneFesat.Game
             // Ad, portrenin altındaki boş kartuşa yazılır. Bütün portreler kare ve kartuş hepsinde aynı yerde:
             // resmin alttan %3–%11'i, yatayda ortada. Resim kutunun ortasına çizildiği için konum yüksekliğe göre verilir.
             // Ölüm örtüsü kartuşu koyulaştırır; o zaman ad açık renkle yazılır.
-            var name = Ui.Label(pic.transform, e.name + (e.you ? " (sen)" : ""), Mathf.Max(40, Mathf.RoundToInt(height * .085f)),
+            var name = Ui.Label(pic.transform, e.name + (e.you ? " (sen)" : ""), Mathf.Max(40, Mathf.RoundToInt(height * .075f)),
                 deathMark ? Ui.Krem : Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
             name.raycastTarget = false;
             name.supportRichText = false;
@@ -2261,7 +2262,6 @@ namespace FitneFesat.Game
             nrt.anchorMin = nrt.anchorMax = new Vector2(.5f, 0);
             nrt.pivot = new Vector2(.5f, .5f);
             nrt.sizeDelta = new Vector2(height * .74f, height * .082f);
-            nrt.anchoredPosition = new Vector2(0, height * .071f);
             // Otomatik sığdırma başlık yazı tipinin satır payı yüzünden adı çok küçültüyor; boyut elle seçilir:
             // harfler kartuş yüksekliğini doldurur, uzun ad kartuşun genişliğine sığana kadar küçülür.
             name.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -2270,7 +2270,10 @@ namespace FitneFesat.Game
             float maxWidth = height * .74f;
             if (name.preferredWidth > maxWidth)
                 name.fontSize = Mathf.Max(16, Mathf.FloorToInt(name.fontSize * maxWidth / name.preferredWidth));
-            if (deathMark) StrikeThrough(name, height * .74f);
+            // Kartuşun ortası resmin alttan %6,9'u. Başlık yazı tipi harfleri satır kutusunun üst yanına çizer
+            // (ekran görüntüsünde ölçüldü: yazı boyunun ~%19'u kadar yukarıda); kutu o kadar aşağı indirilir.
+            nrt.anchoredPosition = new Vector2(0, height * .069f - name.fontSize * .19f);
+            if (deathMark) StrikeThrough(name, height * .74f, name.fontSize * .16f);
 
             // Bilinen rol ve oyuncunun kendi notu portrenin altında, okunaklı bir şeritte.
             bool showRole = known.HasValue && (deathMark || e.you || e.teammate || e.agaRevealed);
