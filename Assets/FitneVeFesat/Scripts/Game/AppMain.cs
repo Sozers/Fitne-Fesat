@@ -1403,6 +1403,8 @@ namespace FitneFesat.Game
         // Oyuncuların kendi notları (yalnız bu telefonda; oyun bitince silinir).
         readonly Dictionary<int, string> notes = new Dictionary<int, string>();
         readonly List<LayoutElement> gridRows = new List<LayoutElement>();
+        // Portreli ekranlarda yazıları ekranın altına (resimdeki meydana) iten boşluk; bkz. PushDown.
+        LayoutElement pushDown;
 
         void BuildFrame(bool withTop, bool withTabs)
         {
@@ -1638,6 +1640,7 @@ namespace FitneFesat.Game
             phaseIcon.sprite = view.over ? art.tezhipHalka : Day ? art.phaseDay : art.phaseNight;
 
             gridRows.Clear();
+            pushDown = null;
             Ui.Clear(body);
             BuildTabs();
 
@@ -1666,7 +1669,24 @@ namespace FitneFesat.Game
                     Canvas.ForceUpdateCanvases();
                 }
             }
+            // Ekranda boş yer kaldıysa yazılar alta, meydanın üstüne iner; sığmayan ekranda boşluk sıfır kalır.
+            if (pushDown != null && bodyScroll != null)
+            {
+                float free = bodyScroll.viewport.rect.height - body.rect.height;
+                if (free > 0)
+                {
+                    pushDown.minHeight = pushDown.preferredHeight = free;
+                    Canvas.ForceUpdateCanvases();
+                }
+            }
             if (bodyScroll != null) bodyScroll.verticalNormalizedPosition = scroll;
+        }
+
+        // Bundan sonra eklenen yazılar ekranın altına yaslanır (portre üstte, yönerge meydanda).
+        void PushDown()
+        {
+            pushDown = Ui.Rect("AltaIt", body).gameObject.AddComponent<LayoutElement>();
+            pushDown.minHeight = pushDown.preferredHeight = 0;
         }
 
         void RenderPhase()
@@ -1870,6 +1890,7 @@ namespace FitneFesat.Game
         {
             Banner(body, "Divan", 60, 180);
             BigPortrait(view.accused, 460, false);
+            PushDown();
             if (IAmAccused) Hint("Divandasın! Kendini yüksek sesle savun.");
             else Note($"{AccusedName} divana çıkarıldı. Savunmasını dinleyin; birazdan hüküm vereceksiniz.", 36);
             if (view.alive) DayActions();
@@ -1879,6 +1900,7 @@ namespace FitneFesat.Game
         {
             Banner(body, "Hüküm", 60, 180);
             BigPortrait(view.accused, 380, false);
+            PushDown();
             if (view.canJudge)
             {
                 Hint($"{AccusedName} suçlu mu?");
@@ -1897,6 +1919,7 @@ namespace FitneFesat.Game
         {
             Banner(body, "Son sözler", 60, 180);
             BigPortrait(view.accused, 460, false);
+            PushDown();
             if (!string.IsNullOrEmpty(view.dayNotice))
                 Ui.Label(body, view.dayNotice, 38, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
             if (IAmAccused) Hint("Suçlu bulundun. Son sözlerini söyle.");
@@ -1908,6 +1931,7 @@ namespace FitneFesat.Game
         {
             Banner(body, "İdam", 60, 180);
             BigPortrait(view.executed, 520, true);
+            PushDown();
             var e = view.players.FirstOrDefault(p => p.id == view.executed);
             if (e != null) Hint($"{e.name} idam edildi. Rolü: {e.role}.", 40);
             Note("Gece birazdan çökecek.");
