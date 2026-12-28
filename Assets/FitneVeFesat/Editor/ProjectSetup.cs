@@ -87,6 +87,57 @@ namespace FitneFesat.EditorTools
             BuildAndroidPackage("Builds/Android/FitneFesat-Magaza.aab", true);
         }
 
+        // Komut satırından mağaza AAB'si (Araclar/android_magaza_aab.ps1 çağırır). Parolalar yalnız ortam
+        // değişkenlerinden okunur ve projeye yazılmaz; anahtar ayarları derlemeden sonra eski hâline döner.
+        //   FF_ANAHTAR          yükleme anahtarının yolu (varsayılan Imza/yukleme.keystore)
+        //   FF_ANAHTAR_ADI      anahtarın takma adı (varsayılan fitnefesat)
+        //   FF_ANAHTAR_PAROLA   anahtar deposunun parolası
+        //   FF_TAKMA_PAROLA     takma adın parolası (boşsa FF_ANAHTAR_PAROLA)
+        // Sürüm kodu: -androidSurumKodu N (Google Play her yüklemede öncekinden büyük bir sayı ister).
+        public static void BuildStoreBundleFromEnvironment()
+        {
+            string Env(string name, string fallback = null)
+            {
+                string v = System.Environment.GetEnvironmentVariable(name);
+                return string.IsNullOrEmpty(v) ? fallback : v;
+            }
+            string keystore = Path.GetFullPath(Env("FF_ANAHTAR", "Imza/yukleme.keystore"));
+            string storePass = Env("FF_ANAHTAR_PAROLA");
+            if (!File.Exists(keystore))
+                throw new BuildFailedException("Yükleme anahtarı bulunamadı: " + keystore);
+            if (string.IsNullOrEmpty(storePass))
+                throw new BuildFailedException("FF_ANAHTAR_PAROLA ortam değişkeni boş.");
+
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-androidSurumKodu");
+            int code = PlayerSettings.Android.bundleVersionCode;
+            if (i >= 0 && i + 1 < args.Length && !int.TryParse(args[i + 1], out code))
+                throw new BuildFailedException("-androidSurumKodu bir sayı olmalı.");
+
+            bool oldUse = PlayerSettings.Android.useCustomKeystore;
+            string oldStore = PlayerSettings.Android.keystoreName, oldAlias = PlayerSettings.Android.keyaliasName;
+            int oldCode = PlayerSettings.Android.bundleVersionCode;
+            try
+            {
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = keystore;
+                PlayerSettings.Android.keystorePass = storePass;
+                PlayerSettings.Android.keyaliasName = Env("FF_ANAHTAR_ADI", "fitnefesat");
+                PlayerSettings.Android.keyaliasPass = Env("FF_TAKMA_PAROLA", storePass);
+                PlayerSettings.Android.bundleVersionCode = code;
+                Debug.Log($"Fitne&Fesat: mağaza AAB'si, sürüm {PlayerSettings.bundleVersion}, sürüm kodu {code}");
+                BuildAndroidPackage("Builds/Android/FitneFesat-Magaza.aab", true);
+            }
+            finally
+            {
+                PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = "";
+                PlayerSettings.Android.keystoreName = oldStore;
+                PlayerSettings.Android.keyaliasName = oldAlias;
+                PlayerSettings.Android.useCustomKeystore = oldUse;
+                PlayerSettings.Android.bundleVersionCode = oldCode;
+            }
+        }
+
         static void BuildAndroidPackage(string output, bool bundle)
         {
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
