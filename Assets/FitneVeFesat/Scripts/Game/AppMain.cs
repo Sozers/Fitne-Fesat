@@ -605,6 +605,15 @@ namespace FitneFesat.Game
             yield return Snap("Roller");
             ShowModes();
             yield return Snap("Modlar");
+            var practice = new PracticeRound();
+            foreach (int choice in new[] { -1, PracticeRound.First, -1, PracticeRound.First, -1, 1 })
+            {
+                ShowPractice(practice);
+                yield return Snap("Ornek_" + practice.Phase);
+                practice.Advance(choice);
+            }
+            ShowPractice(practice);
+            yield return Snap("Ornek_Sonuc");
             Application.Quit();
         }
         // Oda ayarları penceresi: üst, orta, alt; ardından birkaç değişiklik ve varsayılana dönüş.
@@ -1189,9 +1198,6 @@ namespace FitneFesat.Game
         void BuildSettings()
         {
             var col = Submenu("Ayarlar");
-            Heading(col, "Oyun dili", art.iconRules);
-            Ui.Label(col, "Türkçe", 48, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Ui.Space(col, 16);
             Heading(col, "Ses ve ekran", art.iconSettings);
             void Toggle(string key, string label, Sprite on, Sprite off)
             {
@@ -1214,7 +1220,7 @@ namespace FitneFesat.Game
             // Avrupa'da reklam onayını değiştirme hakkı (Google'ın onay penceresi gerekli gördüyse).
             if (Ads.PrivacyOptionsRequired)
                 Ui.Button(col, "Reklam gizlilik seçenekleri", Ads.ShowPrivacyOptions, Ui.Look.Normal, 40, 128);
-            if (PlayerPrefs.HasKey(PrefName) || PlayerPrefs.HasKey(PrefAddress))
+            if (PlayerPrefs.HasKey(PrefName) || PlayerPrefs.HasKey(PrefAddress) || returnTicket.HasTicket)
                 Ui.Button(col, "Kayıtlı ad ve IP'yi sil", () =>
                     Confirm("Kaydı sil?", "Bu telefondaki ad, son oda adresi ve oyuna dönüş bileti silinecek.", "Sil", () =>
                     {
@@ -1226,6 +1232,13 @@ namespace FitneFesat.Game
                         builtPage = (Page)(-1);
                         dirty = true;
                     }), Ui.Look.Normal, 40, 128);
+            Ui.Space(col, 16);
+            Heading(col, "Destek ve gizlilik", art.iconDocument);
+            const string site = "https://sozers.github.io/Fitne-Fesat/";
+            var links = Ui.Row(col, 12, 128);
+            Ui.Button(links, "Destek", () => Application.OpenURL(site + "destek.html"), Ui.Look.Normal, 42, 128);
+            Ui.Button(links, "Gizlilik", () => Application.OpenURL(site + "gizlilik.html"), Ui.Look.Normal, 42, 128);
+            Ui.Label(col, $"Türkçe  ·  Sürüm {Application.version}  ·  Ağ sürümü {NetConfig.ProtocolVersion}", 34, Ui.Krem, TextAnchor.MiddleCenter);
         }
 
         void ShowHowTo()
@@ -1233,6 +1246,7 @@ namespace FitneFesat.Game
             OpenOverlay(out var col, "Anladım");
             Icon(col, art.iconRules, 132);
             Ui.Label(col, "Nasıl oynanır?", 54, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Button(col, "Örnek turu dene", () => ShowPractice(new PracticeRound()), Ui.Look.Confirm, 44, 132);
             GuideLinks(col);
             void Step(string title, string text)
             {
@@ -1244,6 +1258,103 @@ namespace FitneFesat.Game
             Step("Gece", "Ekranını gizli tut. Rolünün izin verdiği seçimi yap ve geceyi onayla. Özel yeteneğin yoksa yalnızca onayla.");
             Step("Gündüz", "Sabah haberlerini oku, yüz yüze tartış ve şüphelendiğin oyuncuya oy ver. Çoğunlukla divana çıkan kişiyi dinle ve gizlice hükmünü ver.");
             Step("Amacın", "Kasaba, Kumpas ve Yamyam birbirini saf dışı bırakmaya çalışır. Diğer tarafsız rollerin kendi kazanma koşulları var. Ölürsen konuşmadan oyunu izle.");
+        }
+
+        void ShowPractice(PracticeRound lesson)
+        {
+            OpenOverlay(out var col, "Örnek turdan çık", fade: false);
+            var layout = col.GetComponent<VerticalLayoutGroup>();
+            layout.spacing = 34;
+            var v = lesson.View;
+            void Title(string title, Sprite image)
+            {
+                Ui.Label(col, "Örnek tur  ·  " + title, 54, Ui.KumpasRengi, TextAnchor.MiddleCenter, FontStyle.Bold);
+                Icon(col, image, 388);
+            }
+            void Tell(string text) => Ui.Label(col, text, 42, Ui.Murekkep, TextAnchor.MiddleCenter);
+            void Clue() => Ui.Label(col, v.morningPrivate.First().text, 46, Ui.Lacivert, TextAnchor.MiddleCenter, FontStyle.Bold);
+            void CenterContent()
+            {
+                // Kısa ekranlarda taşan metin kaydırılabilir. Uzun ekranlarda kartı ortala.
+                LayoutRebuilder.ForceRebuildLayoutImmediate(col);
+                float extra = ((RectTransform)col.parent).rect.height - LayoutUtility.GetPreferredHeight(col);
+                if (extra > 0) layout.padding = new RectOffset(0, 0, Mathf.FloorToInt(extra / 2f), 0);
+            }
+            void Next(string text, int choice = -1, Ui.Look look = Ui.Look.Normal)
+            {
+                Ui.Button(col, text, () =>
+                {
+                    if (lesson.Advance(choice)) ShowPractice(lesson);
+                }, look, 44, 134);
+            }
+            void Candidates(bool voting)
+            {
+                foreach (var id in new[] { PracticeRound.First, PracticeRound.Second })
+                {
+                    var p = v.players[id];
+                    Next(voting ? $"{p.name}  ·  {p.votes} oy" : p.name, id);
+                }
+            }
+
+            if (lesson.Finished)
+            {
+                var defendant = v.players[lesson.Defendant];
+                Title("Sonuç", defendant.alive ? art.iconInnocent : art.iconSentence);
+                Tell(v.dayNotice);
+                Tell(defendant.alive
+                    ? "Sanığın rolü gizli kaldı. Yargılama hakkınız varsa oylamaya dönersiniz."
+                    : $"İdam edilen oyuncunun rolü herkese açıklandı.\n{defendant.name}  ·  {defendant.role}");
+                Tell("Örnek tur burada bitti. Arkadaşlarınla oynamak için ana menüden Oyna’ya dokun.");
+                Ui.Button(col, "Tekrar dene", () => ShowPractice(new PracticeRound()), Ui.Look.Normal, 42, 128);
+                Ui.Button(col, "Rehbere dön", ShowHowTo, Ui.Look.Normal, 42, 128);
+                CenterContent();
+                return;
+            }
+
+            switch (lesson.Phase)
+            {
+                case Phase.Discussion:
+                    Title("Tanışma", art.Portrait(v.myRole));
+                    Tell("Altı kişilik bir kasabada Subaşı sensin. Her gece bir kişiyi araştırırsın.");
+                    Tell("İlk gün oylama yok. Ali ve Gevher birbirini suçluyor. Gece kimi araştıracağına karar ver.");
+                    Next("Geceye geç");
+                    break;
+                case Phase.Night:
+                    Title("Gece", art.phaseNight);
+                    Tell("İki şüpheliden birini seç. Araştırmanın sonucunu sabah yalnız sen göreceksin.");
+                    Candidates(false);
+                    break;
+                case Phase.Morning:
+                    var clue = v.morningPrivate.First();
+                    Title("Sabah", art.NoticeIcon(clue.kind));
+                    Tell(v.morningPublic.First().text);
+                    Clue();
+                    Tell("Bunu arkadaşlarınla paylaşabilirsin. Unutma, Zorba masum görünebilir ve Müfteri sahte delil bırakabilir.");
+                    Next("Oylamaya geç");
+                    break;
+                case Phase.Voting:
+                    Title("Oylama", art.iconVote);
+                    Clue();
+                    Tell($"Divan için {v.votesNeeded} oy gerekiyor. Senin oyunla çoğunluk oluşacak. Kimi dinlemek istersin?");
+                    Candidates(true);
+                    break;
+                case Phase.Defense:
+                    Title("Savunma", art.iconScale);
+                    Tell(v.players[v.accused].name + " divanda.");
+                    Tell(v.accused == PracticeRound.First
+                        ? "“Beni meydanda görmüş olabilirsiniz. Osman’ın evine gitmedim.”"
+                        : "“Gece evden çıkmadım. Ali beni suçlayarak kendini kurtarmaya çalışıyor.”");
+                    Next("Hükme geç");
+                    break;
+                case Phase.Judgement:
+                    Title("Hüküm", art.voteSeal);
+                    Clue();
+                    Tell($"{v.players[v.accused].name} için gizli oyunu ver. Sanık oy kullanamaz. Eşitlikte sanık beraat eder.");
+                    Next("Masum", 0, Ui.Look.Confirm);
+                    Next("Suçlu", 1, Ui.Look.Danger);
+                    break;
+            }
+            CenterContent();
         }
 
         void GuideLinks(Transform parent)

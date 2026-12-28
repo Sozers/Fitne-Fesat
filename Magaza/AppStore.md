@@ -15,7 +15,7 @@ App Store Connect'te uygulama sayfası açılırken girilecek bilgiler. Genel ma
 | İkincil kategori | Eğlence |
 | Fiyat | Ücretsiz; uygulama içi satın alma yok |
 | Sürüm | 1.0.0 (yapı numarası her bulut derlemesinde otomatik artar) |
-| Telif | 2026 Mysterious Cengaver Studios |
+| Telif | 2026 ve hak sahibinin adı. Bireysel yayın öncesinde doğrulayın. |
 
 **Tanıtım metni** (en çok 170; sürüm göndermeden değiştirilebilir)
 
@@ -37,8 +37,6 @@ Başka oyunların adları anahtar kelimeye yazılmaz; Apple bunu reddeder.
 - Gizlilik adresi (Privacy Policy URL): https://sozers.github.io/Fitne-Fesat/gizlilik.html
 - Tanıtım adresi (Marketing URL, isteğe bağlı): https://sozers.github.io/Fitne-Fesat/
 - İletişim e-postası: MysteriousCengaver@outlook.com
-
-**Telif (Copyright):** bireysel hesapta `2026 <hesap sahibinin adı>` yazılır; mağazada satıcı adı da hesap sahibinin adıdır.
 
 ## Ekran görüntüleri
 
@@ -75,15 +73,17 @@ Apple'ın anketinde önerilen cevaplar (dereceyi Apple belirler; büyük olasıl
 
 ## İnceleme notu (App Review Information → Notes)
 
-Apple'ın incelemecisi tek bir telefonla bakar. Oyun en az 6 telefon istediği için bunu açıkça yazmak gerekir; yoksa "uygulama denenemedi" (2.1) diye geri çevrilebilir. Not İngilizce yazılır:
+Örnek turu içeren sürüm için İngilizce inceleme notu
 
 > Fitne&Fesat is a local multiplayer social deduction game for 6–15 people in the same room. Each player uses their own iPhone or Android phone; phones connect over the same Wi-Fi network (or a personal hotspot). One player creates a room and the others join it. There are no accounts, no servers and no in-app purchases.
 >
-> To try it with one device: open the app, tap "Oyna" (Play), then "Oda kur" (Create room). The lobby shows the room settings (durations, roles, Simple mode) and the role guide ("Roller"). A game needs at least 6 connected phones to start, so a full round cannot be played on a single device. A demo video of a full round on several phones: <VIDEO ADRESİ>
+> On one device, tap the book at the lower left of the main menu or open the gear and choose “Nasıl oynanır?”. Tap “Örnek turu dene” to try a guided round without a local network. Tap “Geceye geç”, investigate Ali, read the private clue, then tap “Oylamaya geç”. Vote for Ali, read the defense, tap “Hükme geç” and choose “Suçlu” (guilty) or “Masum” (innocent). The example ends at the first verdict. Tap “Örnek turdan çık” to exit.
+>
+> For a live session, tap “Oyna”, enter a nickname and tap “Oda kur”. Five more players must join from separate devices on the same network before the host can start. On each device, enter a nickname under “Oyna” and select the advertised room. The host can change game modes under “Oda ayarları”.
 >
 > The app asks for Local Network permission to find rooms (Bonjour service _fitnefesat._tcp). Ads (Google AdMob) appear only as a small banner in the lobby. The app is in Turkish.
 
-Demo videosu: birkaç telefonla oynanan bir turun kısa bir kaydı (ekran kaydı ya da telefonların bir arada çekildiği video), herkese açık ya da liste dışı bir bağlantıyla. Video olmadan da gönderilebilir, ama geri çevrilme olasılığı artar.
+Örnek tur yalnızca ilk hükme kadar ilerler. Gerçek cihazlarla çekilen çok oyunculu oyun kaydı varsa bağlantısını inceleme notuna ekleyin.
 
 ## Yapımcıdan beklenenler
 

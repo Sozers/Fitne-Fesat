@@ -326,6 +326,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 ## 13. Telefon arayüzü
 
 - Nasıl oynanır ekranından ve lobiden Roller ile Oyun modları açılır. Rol rehberinde tarafların hedefleri, portreler ve yetenekler yer alır. Oyun içindeki Roller sekmesi o maçta bulunan rolleri işaretler.
+- Nasıl oynanır ekranında tek telefonla örnek tur açılır. Oda kurmadan, süre sınırı olmadan Subaşı ile araştırma, oylama, savunma ve ilk hüküm denenir. Diğer hamleler önceden belirlenmiştir. Gerçek oyun 6–15 kişiyle oynanır.
 - Oyun modları sayfası Basit ve Normal modlarını karşılaştırır. Hızlı, Klasik ve Rahat seçenekleri iki modda da kullanılabilen süre ayarlarıdır.
 - Oyuncu adları gündüz açık, gece koyu bir şerit üzerinde okunur. Rol veya seçim bilgisi varsa şerit ikinci satırı da kapsar.
 - Yönergeler, notlar, sabah haberleri, günlük satırları ve lobideki oda adresi, arka plan resminin üstünde kenarları yumuşak bir şeritte durur (gündüz krem, gece koyu). Yazı okunur, şeridin dışında resim görünür. Gündüz resminin üstündeki krem örtü hafiftir, resim soluk görünmez.
@@ -335,7 +336,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Dikey menüde altı rol Boğaz kıyısında ateş başında oturur. Üstte oyun adı, altta kitap simgesiyle açılan Nasıl oynanır, Oyna ve dişli simgesiyle açılan Ayarlar bulunur. Menüde yazı alanı yoktur.
 - Oyuncu adını Oyna ekranında girer. Burada oda kurabilir, aynı ağdaki odaları görebilir veya IP adresiyle katılabilir. Yakındaki oda araması bu ekrandan çıkınca durur.
 - Lobi aynı adla gelen oyuncuları adlarının sonuna sayı ekleyerek ayırır. Oda sahibi her katılımcıya ayrı bir dönüş bileti gönderir. Oyun sırasında aynı cihazdaki oyuncu, son oda adresi ve lobideki adıyla döndüğünde bu bilet denetlenir. Bilet geçerliyse bağlantı yenilenir, rol ve seçimler korunur. Diğer oyuncuların biletleri gönderilmez.
-- Ayarlar ekranı desteklenen dili (Türkçe) gösterir. Aşama sesi, titreşim ve ekranın açık kalması tercihleri telefona kaydedilir. Oyuncu kayıtlı adını, son oda adresini ve dönüş biletini buradan silebilir.
+- Ayarlar ekranı dili, oyun sürümünü ve ağ sürümünü gösterir. Destek ve gizlilik sayfaları buradan açılır. Aşama sesi, titreşim ve ekranın açık kalması tercihleri telefona kaydedilir. Oyuncu kayıtlı adını, son oda adresini ve dönüş biletini buradan silebilir.
 - Sabah ve günlükteki bildirimler olay türünün simgesiyle gösterilir. Özel bilgi ve simgesi yalnızca ilgili oyuncuya iletilir. Oyun sonu arka planı Kasaba, Kumpas, Yamyam veya beraberlik sonucuna göre belirlenir.
 
 **Ekran düzeni (oyun boyunca aynı)**

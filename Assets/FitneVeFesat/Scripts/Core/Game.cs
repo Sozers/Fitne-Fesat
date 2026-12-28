@@ -429,7 +429,7 @@ namespace FitneFesat.Core
                 {
                     visit(subasi.Id, t);
                     bool suspicious = RoleInfo.LooksSuspicious(P(t).Role) || framed == t;
-                    Note(subasi.Id, $"{P(t).Name} araştırmanın sonucu: {(suspicious ? "Şüpheli" : "Masum")}.",
+                    Note(subasi.Id, $"{P(t).Name}  ·  {(suspicious ? "Şüpheli" : "Masum")}",
                         suspicious ? NoticeKind.Suspicious : NoticeKind.Innocent);
                 }
             }
@@ -569,7 +569,7 @@ namespace FitneFesat.Core
                 var dp = P(kv.Key);
                 dp.Alive = false;
                 dp.DeathText = $"{Round}. gece: {CauseText(kv.Value)}";
-                string line = $"{dp.Name} öldü ({CauseText(kv.Value)}). Rolü: {RoleInfo.Name(dp.Role)}.";
+                string line = $"{dp.Name} {CauseText(kv.Value)}. Rolü {RoleInfo.Name(dp.Role)}.";
                 var kind = DeathNotice(kv.Value);
                 morningPublic.Add(new Notice(line, kind));
                 Public($"{Round}. gece: {line}", kind);

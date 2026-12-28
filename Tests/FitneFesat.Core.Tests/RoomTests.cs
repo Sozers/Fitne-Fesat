@@ -78,6 +78,7 @@ namespace FitneFesat.Core.Tests
         [TestCase(4)]
         [TestCase(5)]
         [TestCase(6)]
+        [TestCase(7)]
         public void Eski_protokol_lobiye_giremez(int version)
         {
             Assert.IsNull(room.Join(1, new Hello { name = "Mert", version = version }, false, 15, out _, out var error));
@@ -103,14 +104,18 @@ namespace FitneFesat.Core.Tests
             {
                 var seat = Enter(1, "Yağmur");
                 var device = new ReturnTicket(dir.FullName);
+                Assert.IsFalse(device.HasTicket);
                 device.Save("10.0.0.4:47779", seat.Name, seat.Ticket);
                 room.Disconnect(1, true);
                 var afterRestart = new ReturnTicket(dir.FullName);
+                Assert.IsTrue(afterRestart.HasTicket);
                 Assert.IsEmpty(afterRestart.For("10.0.0.4", seat.Name));
                 Assert.IsEmpty(afterRestart.For("10.0.0.4:47779", "Yağmur 2"));
                 var saved = afterRestart.For("10.0.0.4:47779", seat.Name);
                 Assert.AreSame(seat, Enter(2, seat.Name, saved, true));
                 afterRestart.Clear();
+                Assert.IsFalse(afterRestart.HasTicket);
+                Assert.IsFalse(new ReturnTicket(dir.FullName).HasTicket);
                 Assert.IsEmpty(new ReturnTicket(dir.FullName).For("10.0.0.4:47779", seat.Name));
             }
             finally { dir.Delete(true); }

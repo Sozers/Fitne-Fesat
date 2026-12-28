@@ -2,6 +2,11 @@
 
 Her cihaza aynı sürümü kurun. Bağlantı denemesi iki telefonla yapılabilir. Bir turun başlaması için en az altı oyuncu gerekir. Aşağıdaki kutular fiziksel cihaz denemeleri içindir.
 
+## Tek telefonda ilk deneme
+
+- [ ] Wi-Fi kapalıyken ana menüdeki kitaptan **Örnek turu dene** seçeneğini açın. Ali'yi araştırınca şüpheli, Gevher'i araştırınca masum sonucu gelmeli. Hükümden sonra tekrar deneyin. Beraat edenin rolü gizli kalmalı.
+- [ ] Örnek turdan çıkıp Ayarlar'a dönün. Oyun ve ağ sürümü okunmalı. İnternete bağlanıp Destek ve Gizlilik düğmelerinin ilgili sayfaları açtığını kontrol edin.
+
 ## İki cihazla oda ve bağlantı
 
 | Ev sahibi | Katılan | Ağ | Beklenen sonuç | Durum |

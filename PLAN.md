@@ -1,8 +1,10 @@
 # Fitne&Fesat — yol haritası
 
-24 Aralık 2026 tarihinde güncellendi.
+28 Aralık 2026 tarihinde güncellendi.
 
 ## Şu anki durum
+
+- [x] Tek cihazda örnek tur, destek ve gizlilik bağlantıları, sürüm bilgisi ve App Store inceleme notu hazırlandı. Örnek turun sekiz karar yolu otomatik sınandı. Windows denemesinde 405 × 720 ve 405 × 878 ekranlar kontrol edildi.
 
 - [x] Gündüz ve gece oyuncu etiketlerinin kontrastı artırıldı. Nasıl oynanır ekranına ve lobiye rol rehberi ile oyun modlarının açıklamaları eklendi.
 
@@ -47,7 +49,7 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 - [x] Açılış: Unity'nin açılış ekranı yerine önce Mysterious Cengaver Studios kartı (Realmbreaker'daki gibi beyaz kart, altında "SUNAR"), sonra oyunun amblemi.
 
 ### Derleme ve doğrulama
-- [x] [98 otomatik testin](Tests/FitneFesat.Core.Tests/) tamamı geçti. Testler oda ayarlarını, Basit modu (her grup büyüklüğü için 20 tam oyun), dönüş biletini, önceki protokollerin reddini, oyun kurallarını, adres girişini ve oyun sonu reklam koşullarını kapsıyor. Her oyuncu sayısı için 30'ar oyun olmak üzere 6–15 kişilik toplam 300 senaryoda rol görünürlüğü, oylama ve sonuçlar denetleniyor.
+- [x] [107 otomatik testin](Tests/FitneFesat.Core.Tests/) tamamı geçti. Testler oda ayarlarını, Basit modu (her grup büyüklüğü için 20 tam oyun), dönüş biletini, önceki protokollerin reddini, oyun kurallarını, adres girişini ve oyun sonu reklam koşullarını kapsıyor. Her oyuncu sayısı için 30'ar oyun olmak üzere 6–15 kişilik toplam 300 senaryoda rol görünürlüğü, oylama ve sonuçlar denetleniyor.
 - [x] Oylama sırasında Ağa kimliğini açıkladığında mevcut oyuyla çoğunluk oluşuyorsa divan hemen başlıyor. Oy geri çekildiyse yeniden sayılmıyor. Oda ayarlarındaki 2 ve 3 oy gücü için sınanıyor.
 - [x] Windows deneme sürümünde 6 ve 15 istemcili oyunlar otomatik oda keşfiyle tamamlandı. Her oyunda tüm istemciler aynı sonucu aldı. Aynı isimli iki katılımcıdan biri bağlantısını kapatıp doğru rol ve kalan süreyle döndü. Elle denemek için `Araclar/deneme.bat` kullanılabilir.
 - [x] Android APK ve deneme imzalı AAB derlendi. Her ikisinde IL2CPP, ARM64, imza ve NSD kodu kontrol edildi. [Mağaza AAB komutu](Magaza/README.md) özel imza bilgilerini denetliyor.
