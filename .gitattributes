@@ -25,5 +25,8 @@ Assets/FitneVeFesat/UI/Arayuz/ArkaPlanlar/bg_night.png -filter -diff -merge -tex
 *.otf binary
 *.fbx binary
 
+# Mac ve Linux betikleri LF (bulut derleyicisi CRLF ile çalıştıramaz)
+*.sh text eol=lf
+
 # Windows betikleri CRLF
 *.bat text eol=crlf

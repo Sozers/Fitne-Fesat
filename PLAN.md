@@ -71,10 +71,11 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 - [ ] AdMob hesabı; uygulama ve reklam birimi kimliklerinin oyuna yazılması **(Yapımcı, Yardımcı)**
 - [ ] AdMob panelinde Avrupa onay mesajının (GDPR) açılması **(Yapımcı)**
 - [x] Oyun sonu tam ekran reklamı: şimdilik yok (Claude'un kararı; telefon denemeleri ve gelirden sonra yeniden bakılacak, denetimi hazır: `EndOfGameAds`)
-- [ ] iOS'ta izleme izni (ATT) penceresi **(Yardımcı)**
+- [x] iOS'ta izleme izni (ATT): Info.plist metni ve çerçeve hazır; pencereyi Google'ın onay aracı gösterir. AdMob panelinde IDFA açıklama mesajının açılması **(Yapımcı)** ([IOS.md](IOS.md))
 
 ### iOS
 - [ ] Apple geliştirici hesabını ve imza bilgilerini hazırlamak **(Yapımcı)**
+- [x] iPhone yayın hazırlığı: sürüm 1.0.0, bulutta yapı numarası, TestFlight'a otomatik yükleme betiği, [App Store bilgileri](Magaza/AppStore.md), 1320 × 2868 iPhone görüntüleri (Claude, 28 Aralık)
 - [ ] [iOS adımlarını](IOS.md) izleyerek Mac veya Unity Build Automation üzerinde Xcode derlemesi almak ve TestFlight'a yüklemek **(Yapımcı, Yardımcı)**
 - [ ] İki iPhone arasında ve Android ile iPhone arasında iki yönde oda bulma, katılma ve yerel ağ iznini denemek **(Yapımcı)**
 

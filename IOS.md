@@ -11,7 +11,11 @@ Yapımcının Mac'i yok. iPhone uygulaması bulutta, Mac'li bir sunucuda derleni
 ## Projede hazır olanlar
 
 - iOS oyuncu ayarları (`ProjectSetup.ConfigurePlayer`): paket kimliği `com.fitnefesat.oyun`, yalnız iPhone, en düşük iOS 15.0, IL2CPP, Wi-Fi sürekli açık.
-- Info.plist (`IosBuildSettings`): yerel ağ izni metni (`NSLocalNetworkUsageDescription`), Türkçe bölge, "şifreleme yok" bildirimi (TestFlight her yüklemede ihracat uyumu sormasın diye).
+- Info.plist (`IosBuildSettings`): yerel ağ izni metni (`NSLocalNetworkUsageDescription`), izleme izni metni (`NSUserTrackingUsageDescription`), Türkçe bölge, "şifreleme yok" bildirimi (TestFlight her yüklemede ihracat uyumu sormasın diye). İzleme izni çerçevesi (`AppTrackingTransparency`) projeye zayıf bağlanır.
+- Sürüm 1.0.0. Yapı numarasını bulutta `CloudBuildHooks.PreExport` derleme sayacından verir; TestFlight her yüklemede daha büyük bir sayı ister.
+- Google reklam kütüphanesi (Google Mobile Ads 13.13 ve onay aracı UMP 3.1) Xcode projesine Swift Package Manager ile eklenir; CocoaPods gerekmez. Info.plist'e AdMob kimliği ve 50 SKAdNetwork kimliğini reklam eklentisi kendisi yazar.
+- `Araclar/ios_testflight_yukle.sh`: bulut derlemesinden çıkan `.ipa` dosyasını App Store Connect'e (TestFlight) yükler.
+- App Store metinleri, gizlilik beyanı, yaş derecesi ve inceleme notu: [Magaza/AppStore.md](Magaza/AppStore.md).
 - **Fitne ve Fesat → iOS Xcode Projesi Çıkar** komutu (`ProjectSetup.BuildIos`): Windows'ta da Xcode projesi çıkarır, ayarları denetlemek için. Yapı numarası `-iosYapiNo <sayı>` ile verilebilir.
 
 ## Yapımcının adımları (Apple geliştirici hesabı açıldıktan sonra)
@@ -32,10 +36,24 @@ Sırayla. Gizli dosyalar (`.key`, `.p12`, `.mobileprovision`, `.p8`) **depoya ko
    Son komut bir şifre sorar; bu şifre Unity'ye `.p12` ile birlikte verilir. (`-legacy`: eski şifreleme biçimi; bazı araçlar OpenSSL 3'ün yeni biçimini okuyamaz.)
 3. **Provisioning profile.** Profiles → **+** → **App Store Connect** → App ID `com.fitnefesat.oyun` → 2. adımdaki sertifika → indirilen `.mobileprovision` `Imza/` klasörüne konur.
 4. **App Store Connect'te uygulama kaydı.** appstoreconnect.apple.com → Apps → **+** → New App: platform iOS, ad "Fitne&Fesat" (alınmışsa yakın bir ad), dil Türkçe, Bundle ID `com.fitnefesat.oyun`.
-5. **Unity Cloud.** cloud.unity.com'da proje oluşturulur ve GitHub deposu (`Sozers/Fitne-Fesat`) bağlanır. Build Automation → yeni hedef:
-   - Platform iOS, dal `FitneFesat`, Unity sürümü 6000.6.9f1.
-   - İmza: `Imza/dagitim.p12`, şifresi ve `Imza/*.mobileprovision`.
-6. **TestFlight.** Derlenen uygulamanın TestFlight'a nasıl yükleneceği (Unity'nin kendi yüklemesi ya da ayrı bir araç) hesap açılınca netleştirilecek.
+5. **App Store Connect API anahtarı** (yüklemeyi bulut yapsın diye). Yalnız hesap sahibi açabilir: appstoreconnect.apple.com → Users and Access → Integrations → App Store Connect API → Team Keys → **+**, rol **App Manager**. `AuthKey_<kimlik>.p8` dosyası **bir kez** indirilir, `Imza/` klasörüne konur. Sayfadaki **Key ID** ve **Issuer ID** not edilir. Anahtarın Base64 hali (PowerShell):
+   ```
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("Imza\AuthKey_XXXX.p8"))
+   ```
+6. **Unity Cloud.** cloud.unity.com'da proje oluşturulur ve GitHub deposu (`Sozers/Fitne-Fesat`) bağlanır. Build Automation → yeni hedef:
+   - Platform iOS, dal `FitneFesat`, Unity sürümü 6000.6.9f1, Xcode: sunulan en yeni sürüm (Apple yüklemelerde güncel iOS SDK'sını ister).
+   - İmza: `Imza/dagitim.p12`, şifresi ve `Imza/*.mobileprovision` (App Store türünde profil; geliştirme ya da Ad Hoc profiliyle yükleme reddedilir).
+   - Advanced Settings → **Pre-export method name:** `FitneFesat.EditorTools.CloudBuildHooks.PreExport`
+   - Advanced Settings → **Post-build script:** `Araclar/ios_testflight_yukle.sh`
+   - Environment variables: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_BASE64` (5. adımdaki değerler). Bunlar yalnız Unity panelinde durur, depoya yazılmaz.
+7. **TestFlight.** Derleme bitince betik `.ipa`'yı yükler; App Store Connect birkaç dakikada işler. TestFlight sekmesinde yapı görünür, "Internal Testing" grubuna eklenen kişiler iPhone'daki TestFlight uygulamasından kurar. İlk yüklemede ihracat uyumu sorulmaz (Info.plist'te bildirildi).
+8. **Mağazaya gönderme.** App Store Connect'te sürüm sayfası [Magaza/AppStore.md](Magaza/AppStore.md)'deki bilgilerle doldurulur, TestFlight'taki yapı seçilir ve incelemeye gönderilir.
+
+## Reklam ve izleme izni (AdMob paneli)
+
+- AdMob'da iOS uygulaması açılır; uygulama kimliği `ProjectSetup.AdMobIosAppId`'ye, lobi şeridinin reklam birimi kimliği `Ads.cs` içindeki `AdIds`'e yazılır. Şu an Google'ın deneme kimlikleri var; mağazaya deneme kimlikleriyle gönderilmez.
+- Privacy & messaging → **European regulations** (GDPR) mesajı ve iOS için **IDFA explainer** mesajı oluşturulup yayımlanır. Oyun açılışta Google'ın onay aracını çağırır; IDFA mesajı açıksa önce açıklama, ardından iPhone'un izleme izni penceresi çıkar. Panelde mesaj yoksa izin penceresi hiç çıkmaz ve reklam kimliği gönderilmez.
+- İzin penceresi bir telefonda bir kez çıkar; yeniden görmek için uygulamayı silip yeniden kurmak gerekir.
 
 ## iPhone'a özgü sınırlar
 
