@@ -329,7 +329,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Oyun modları sayfası Basit ve Normal modlarını karşılaştırır. Hızlı, Klasik ve Rahat seçenekleri iki modda da kullanılabilen süre ayarlarıdır.
 - Oyuncu adları gündüz açık, gece koyu bir şerit üzerinde okunur. Rol veya seçim bilgisi varsa şerit ikinci satırı da kapsar.
 - Yönergeler, notlar, sabah haberleri, günlük satırları ve lobideki oda adresi, arka plan resminin üstünde kenarları yumuşak bir şeritte durur (gündüz krem, gece koyu). Yazı okunur, şeridin dışında resim görünür. Gündüz resminin üstündeki krem örtü hafiftir, resim soluk görünmez.
-- Tek portreli ekranlarda (Divan, Hüküm, Son sözler, İdam) portre ve ad üstte kalır; yönerge, not ve verilen hüküm ekranın altına, arka plandaki meydanın üstüne iner. Ekran dolarsa yazılar portrenin hemen altından akar.
+- Tek portreli ekranlarda (Divan, Hüküm, Son sözler, İdam) portre ve ad üstte kalır; yönerge, not ve verilen hüküm ekranın altına, arka plandaki meydanın üstüne iner. Ekran dolarsa yazılar portrenin hemen altından akar. Oyuncunun adı portre resminin altındaki boş kartuşa yazılır; bilinen rolü ve notu portrenin altında bir şeritte durur.
 
 **Ana menü ve oda arama**
 

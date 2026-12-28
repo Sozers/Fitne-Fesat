@@ -1889,52 +1889,52 @@ namespace FitneFesat.Game
         void RenderDefense()
         {
             Banner(body, "Divan", 60, 180);
-            BigPortrait(view.accused, 460, false);
+            BigPortrait(view.accused, 560, false);
             PushDown();
             if (IAmAccused) Hint("Divandasın! Kendini yüksek sesle savun.");
-            else Note($"{AccusedName} divana çıkarıldı. Savunmasını dinleyin; birazdan hüküm vereceksiniz.", 36);
+            else Note($"{AccusedName} divana çıkarıldı. Savunmasını dinleyin; birazdan hüküm vereceksiniz.", 40);
             if (view.alive) DayActions();
         }
 
         void RenderJudgement()
         {
             Banner(body, "Hüküm", 60, 180);
-            BigPortrait(view.accused, 380, false);
+            BigPortrait(view.accused, 520, false);
             PushDown();
             if (view.canJudge)
             {
-                Hint($"{AccusedName} suçlu mu?");
-                Note("Hükmün gizlidir; süre bitene kadar değiştirebilirsin. Vermezsen çekimser sayılırsın.", 30);
+                Hint($"{AccusedName} suçlu mu?", 48);
+                Note("Hükmün gizlidir; süre bitene kadar değiştirebilirsin. Vermezsen çekimser sayılırsın.", 36);
                 if (view.myVerdict >= 0)
-                    Ui.Label(body, view.myVerdict == 1 ? "Hükmün: Suçlu" : "Hükmün: Masum", 40, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+                    BandLabel(body, view.myVerdict == 1 ? "Hükmün: Suçlu" : "Hükmün: Masum", 46, AccentColor, TextAnchor.MiddleCenter, FontStyle.Bold, !Day);
                 ActionButton("Suçlu", () => Send(Commands.Judge, view.myVerdict == 1 ? -1 : 1), view.myVerdict == 1 ? Ui.Look.Danger : Ui.Look.Normal);
                 ActionButton("Masum", () => Send(Commands.Judge, view.myVerdict == 0 ? -1 : 0), view.myVerdict == 0 ? Ui.Look.Confirm : Ui.Look.Normal);
             }
             else if (IAmAccused) Hint("Kasaba hükmünü veriyor. Bekle.");
-            else Note($"Kasaba {AccusedName} için hükmünü veriyor.", 36);
+            else Note($"Kasaba {AccusedName} için hükmünü veriyor.", 40);
             if (view.alive) DayActions();
         }
 
         void RenderLastWords()
         {
             Banner(body, "Son sözler", 60, 180);
-            BigPortrait(view.accused, 460, false);
+            BigPortrait(view.accused, 560, false);
             PushDown();
             if (!string.IsNullOrEmpty(view.dayNotice))
-                Ui.Label(body, view.dayNotice, 38, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+                BandLabel(body, view.dayNotice, 42, AccentColor, TextAnchor.MiddleCenter, FontStyle.Bold, !Day);
             if (IAmAccused) Hint("Suçlu bulundun. Son sözlerini söyle.");
-            else Note("Son sözleri dinleniyor…", 36);
+            else Note("Son sözleri dinleniyor…", 40);
             if (view.alive) DayActions();
         }
 
         void RenderExecution()
         {
             Banner(body, "İdam", 60, 180);
-            BigPortrait(view.executed, 520, true);
+            BigPortrait(view.executed, 560, true);
             PushDown();
             var e = view.players.FirstOrDefault(p => p.id == view.executed);
-            if (e != null) Hint($"{e.name} idam edildi. Rolü: {e.role}.", 40);
-            Note("Gece birazdan çökecek.");
+            if (e != null) Hint($"{e.name} idam edildi. Rolü: {e.role}.", 46);
+            Note("Gece birazdan çökecek.", 40);
         }
 
         void RenderGameOver()
@@ -2243,18 +2243,50 @@ namespace FitneFesat.Game
             var known = KnownRole(e);
             var sprite = PortraitSprite(known);
             var pic = Ui.Picture(body, sprite, height);
-            var name = Ui.Label(body, e.name + (e.you ? " (sen)" : ""), 56, TextColor, TextAnchor.MiddleCenter, FontStyle.Bold);
             if (deathMark)
             {
                 bool animate = !knownDead.Contains(e.id);
                 knownDead.Add(e.id);
                 AddDeathMark(pic, sprite, new Vector2(height * 0.45f, height * 0.5f), animate);
-                StrikeThrough(name, 900f);
             }
-            if (known.HasValue && (deathMark || e.you || e.teammate || e.agaRevealed))
-                Ui.Label(body, RoleInfo.Name(known.Value), 44, Ui.FactionColor(RoleInfo.FactionOf(known.Value)), TextAnchor.MiddleCenter, FontStyle.Italic);
-            if (notes.TryGetValue(e.id, out var note))
-                Ui.Label(body, "Notun: " + note, 34, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Italic);
+
+            // Ad, portrenin altındaki boş kartuşa yazılır. Bütün portreler kare ve kartuş hepsinde aynı yerde:
+            // resmin alttan %3–%11'i, yatayda ortada. Resim kutunun ortasına çizildiği için konum yüksekliğe göre verilir.
+            // Ölüm örtüsü kartuşu koyulaştırır; o zaman ad açık renkle yazılır.
+            var name = Ui.Label(pic.transform, e.name + (e.you ? " (sen)" : ""), Mathf.Max(40, Mathf.RoundToInt(height * .085f)),
+                deathMark ? Ui.Krem : Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
+            name.raycastTarget = false;
+            name.supportRichText = false;
+            var nrt = name.rectTransform;
+            nrt.anchorMin = nrt.anchorMax = new Vector2(.5f, 0);
+            nrt.pivot = new Vector2(.5f, .5f);
+            nrt.sizeDelta = new Vector2(height * .74f, height * .082f);
+            nrt.anchoredPosition = new Vector2(0, height * .071f);
+            // Otomatik sığdırma başlık yazı tipinin satır payı yüzünden adı çok küçültüyor; boyut elle seçilir:
+            // harfler kartuş yüksekliğini doldurur, uzun ad kartuşun genişliğine sığana kadar küçülür.
+            name.horizontalOverflow = HorizontalWrapMode.Overflow;
+            name.verticalOverflow = VerticalWrapMode.Overflow;
+            name.resizeTextForBestFit = false;
+            float maxWidth = height * .74f;
+            if (name.preferredWidth > maxWidth)
+                name.fontSize = Mathf.Max(16, Mathf.FloorToInt(name.fontSize * maxWidth / name.preferredWidth));
+            if (deathMark) StrikeThrough(name, height * .74f);
+
+            // Bilinen rol ve oyuncunun kendi notu portrenin altında, okunaklı bir şeritte.
+            bool showRole = known.HasValue && (deathMark || e.you || e.teammate || e.agaRevealed);
+            bool hasNote = notes.TryGetValue(e.id, out var note);
+            if (showRole || hasNote)
+            {
+                var box = BandBox(body, !Day);
+                if (showRole)
+                {
+                    Color faction = Ui.FactionColor(RoleInfo.FactionOf(known.Value));
+                    Ui.Label(box, RoleInfo.Name(known.Value), 46, Day ? faction : Color.Lerp(faction, Color.white, .72f),
+                        TextAnchor.MiddleCenter, FontStyle.Bold);
+                }
+                if (hasNote)
+                    Ui.Label(box, "Notun: " + note, 38, AccentColor, TextAnchor.MiddleCenter, FontStyle.Italic);
+            }
             return pic;
         }
 
