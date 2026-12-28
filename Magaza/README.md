@@ -30,6 +30,8 @@ Her oyuncunun telefonunda aynı oyun sürümü bulunmalı. Oyun Türkçedir.
 
 Yedi görüntü Windows deneme sürümünün dikey Unity arayüzünden 1080 × 1920 piksel boyutunda alındı. Oyuncu adları deneme verisidir. Yayımlamadan önce ilgili telefonlarda son sürümle karşılaştırın. iPhone görüntülerini Apple'ın istediği cihaz boyutlarında ayrıca alın.
 
+App Store'a özgü alanlar (altyazı, anahtar kelimeler, gizlilik beyanı, yaş derecesi, inceleme notu): [AppStore.md](AppStore.md).
+
 ## Yayın kontrolü
 
 - [ ] Yayıncı, destek adresi ve [gizlilik sayfası](gizlilik.html) için herkese açık adres eklendi. Taslak, seçilen reklam ağına ve son uygulamaya göre güncellendi.

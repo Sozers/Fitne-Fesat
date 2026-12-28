@@ -590,7 +590,8 @@ namespace FitneFesat.Game
         System.Collections.IEnumerator MenuShots()
         {
             System.IO.Directory.CreateDirectory(shotDir);
-            yield return new WaitForSecondsRealtime(1.2f);
+            // Açılış (stüdyo kartı ve amblem) yaklaşık 3 saniye sürer; menü ondan sonra görünür.
+            yield return new WaitForSecondsRealtime(4f);
             yield return Snap("Ana_menu");
             foreach (var next in new[] { Page.Play, Page.Settings })
             {

@@ -14,6 +14,12 @@ namespace FitneFesat.EditorTools
         const string LocalNetworkReason =
             "Fitne&Fesat, aynı Wi-Fi ağındaki arkadaşlarının telefonlarıyla oda kurmak ve odaya katılmak için yerel ağı kullanır.";
 
+        // İzleme izni (ATT). Pencereyi Google'ın onay aracı (UMP) gösterir; AdMob panelinde
+        // "IDFA açıklama mesajı" açıksa önce kendi açıklamasını, ardından iPhone'un izin penceresini açar.
+        // İzin verilmezse reklam kimliği gönderilmez, oyun aynı şekilde çalışır.
+        const string TrackingReason =
+            "Fitne&Fesat ücretsizdir ve lobideki reklamlarla desteklenir. İzin verirsen sana daha ilgili reklamlar gösterilir; izin vermesen de oyun aynı şekilde çalışır.";
+
         [PostProcessBuild(100)]
         public static void OnPostprocessBuild(BuildTarget target, string pathToBuiltProject)
         {
@@ -25,6 +31,7 @@ namespace FitneFesat.EditorTools
             var root = plist.root;
 
             root.SetString("NSLocalNetworkUsageDescription", LocalNetworkReason);
+            root.SetString("NSUserTrackingUsageDescription", TrackingReason);
             const string service = "_fitnefesat._tcp";
             var services = root.values.TryGetValue("NSBonjourServices", out var value)
                 ? value.AsArray() : root.CreateArray("NSBonjourServices");
@@ -36,6 +43,13 @@ namespace FitneFesat.EditorTools
             root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
 
             plist.WriteToFile(plistPath);
+
+            // İzin penceresinin çerçevesi; eski iOS'ta bulunmasa da uygulama açılsın diye zayıf bağlanır.
+            string projectPath = PBXProject.GetPBXProjectPath(pathToBuiltProject);
+            var project = new PBXProject();
+            project.ReadFromFile(projectPath);
+            project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "AppTrackingTransparency.framework", true);
+            project.WriteToFile(projectPath);
         }
     }
 }

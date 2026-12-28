@@ -158,7 +158,7 @@ namespace FitneFesat.EditorTools
             // Unity'nin açılış ekranı kapalıdır (MobileArt.ConfigureLaunch): açılış oyunun içinde,
             // önce stüdyo kartı, sonra oyunun amblemi (AppMain.StudioIntro).
             ConfigureAdMob();
-            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.bundleVersion = "1.0.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.fitnefesat.oyun");
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.fitnefesat.oyun");
 
