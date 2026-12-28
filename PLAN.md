@@ -81,11 +81,12 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 - [ ] İki iPhone arasında ve Android ile iPhone arasında iki yönde oda bulma, katılma ve yerel ağ iznini denemek **(Yapımcı)**
 
 ### Mağazaya çıkış
-- [ ] Google Play geliştirici hesabını hazırlamak **(Yapımcı)**
+- [x] Google Play hazırlığı: [Play Console bilgileri](Magaza/GooglePlay.md) (veri güvenliği, içerik derecelendirmesi, hedef kitle, inceleme notu), 512 simge ve 1024 × 500 tanıtım görseli, 8 güncel Android görüntüsü, parolayı gizli soran mağaza AAB betiği (Claude, 28 Aralık)
+- [ ] Google Play geliştirici hesabını hazırlamak; yeni kişisel hesapta 12 test kullanıcısıyla 14 günlük kapalı test **(Yapımcı)**
 - [ ] Android yükleme anahtarını depo dışında güvenle saklamak ve mağaza için imzalı AAB üretmek **(Yapımcı, Yardımcı)**
 - [x] İletişim adresi (MysteriousCengaver@outlook.com), [destek](docs/destek.html) ve [gizlilik](docs/gizlilik.html) sayfaları GitHub Pages'te yayında: https://sozers.github.io/Fitne-Fesat/ (Claude, 28 Aralık)
 - [ ] Mağaza gizlilik beyanlarını son veri akışına göre doldurmak ([App Store için hazır eşleme](Magaza/AppStore.md)) **(Yapımcı)**
 - [ ] AdMob `app-ads.txt` için alan adı kökünde bir site (kendi alan adı ya da `sozers.github.io` kullanıcı sitesi); yayın için zorunlu değil **(Yapımcı, Yardımcı)**
-- [x] iPhone (1320 × 2868) ve Android (1080 × 1920) mağaza görüntüleri son arayüzle alındı; Hüküm görüntüleri yeni portre düzeniyle yenilendi (Claude, 28 Aralık)
+- [x] iPhone (1320 × 2868) ve Android (1080 × 1920, 8 görüntü) mağaza görüntüleri son arayüzle alındı (Claude, 28 Aralık)
 - [ ] Mağaza metnini ve görüntüleri gerçek cihazda son sürümle doğrulamak, yaş derecelendirme anketlerini tamamlamak **(Yapımcı)**
 - [ ] Play kapalı testi ve TestFlight denemesinden sonra mağazalarda yayımlamak **(Yapımcı)**
