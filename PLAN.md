@@ -44,6 +44,7 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 - [x] Uygulama simgesi, Android uyarlanabilir simgesinin iki katmanı ve dikey açılış ekranı eklendi.
 - [x] Dört sekme simgesi, gece ve gündüz simgeleri, küçük düğme, alt çubuk, onay penceresi, seçim çerçevesi, oy mührü, not şeridi ve zindan parmaklığı tamamlandı. Bu 13 parça ve 35 simge [telefon atlasına](Assets/FitneVeFesat/UI/Arayuz/Telefon.spriteatlasv2) alındı. Esneyen parçaların dokuz dilim sınırları ayarlandı.
 - [x] Başlangıç, gece, sabah, oylama, divan, idam ve oyun sonu için [yedi ses kaydı](Assets/Resources/Sesler/) eklendi. Aşama sesleri yalnız oda sahibinden çalıyor. Dokunma sesi yok. Ses ve titreşim kapatılabiliyor.
+- [x] Divan, Hüküm, Son sözler ve İdam ekranlarında portre büyüdü; oyuncunun adı portrenin altındaki kartuşta, yönergeler alttaki meydanın üstünde ve şeritte (Claude, 28 Aralık).
 - [x] Açılış: Unity'nin açılış ekranı yerine önce Mysterious Cengaver Studios kartı (Realmbreaker'daki gibi beyaz kart, altında "SUNAR"), sonra oyunun amblemi.
 
 ### Derleme ve doğrulama
@@ -74,7 +75,7 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 - [x] iOS'ta izleme izni (ATT): Info.plist metni ve çerçeve hazır; pencereyi Google'ın onay aracı gösterir. AdMob panelinde IDFA açıklama mesajının açılması **(Yapımcı)** ([IOS.md](IOS.md))
 
 ### iOS
-- [ ] Apple geliştirici hesabını ve imza bilgilerini hazırlamak **(Yapımcı)**
+- [ ] Apple geliştirici hesabı: bireysel üyelik başvurusu yapıldı, Apple'ın onayı bekleniyor. Dağıtım sertifikası isteği (CSR) ve özel anahtar yerelde `Imza/` klasöründe hazır (depoya girmez). Onaydan sonra App ID, sertifika, profil ve App Store Connect kaydı **(Yapımcı, Yardımcı)**
 - [x] iPhone yayın hazırlığı: sürüm 1.0.0, bulutta yapı numarası, TestFlight'a otomatik yükleme betiği, [App Store bilgileri](Magaza/AppStore.md), 1320 × 2868 iPhone görüntüleri (Claude, 28 Aralık)
 - [ ] [iOS adımlarını](IOS.md) izleyerek Mac veya Unity Build Automation üzerinde Xcode derlemesi almak ve TestFlight'a yüklemek **(Yapımcı, Yardımcı)**
 - [ ] İki iPhone arasında ve Android ile iPhone arasında iki yönde oda bulma, katılma ve yerel ağ iznini denemek **(Yapımcı)**
@@ -82,6 +83,9 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 ### Mağazaya çıkış
 - [ ] Google Play geliştirici hesabını hazırlamak **(Yapımcı)**
 - [ ] Android yükleme anahtarını depo dışında güvenle saklamak ve mağaza için imzalı AAB üretmek **(Yapımcı, Yardımcı)**
-- [ ] Yayıncı ve iletişim bilgilerini tamamlamak, son veri akışına göre gizlilik metnini güncelleyip yayımlamak ve mağaza beyanlarını doldurmak **(Yapımcı, Yardımcı)**
-- [ ] Mağaza metnini ve gerçek cihaz görüntülerini son sürümle doğrulamak, iPhone görüntülerini almak ve yaş derecelendirme anketlerini tamamlamak **(Yapımcı, Yardımcı)**
+- [x] İletişim adresi (MysteriousCengaver@outlook.com), [destek](docs/destek.html) ve [gizlilik](docs/gizlilik.html) sayfaları GitHub Pages'te yayında: https://sozers.github.io/Fitne-Fesat/ (Claude, 28 Aralık)
+- [ ] Mağaza gizlilik beyanlarını son veri akışına göre doldurmak ([App Store için hazır eşleme](Magaza/AppStore.md)) **(Yapımcı)**
+- [ ] AdMob `app-ads.txt` için alan adı kökünde bir site (kendi alan adı ya da `sozers.github.io` kullanıcı sitesi); yayın için zorunlu değil **(Yapımcı, Yardımcı)**
+- [x] iPhone (1320 × 2868) ve Android (1080 × 1920) mağaza görüntüleri son arayüzle alındı; Hüküm görüntüleri yeni portre düzeniyle yenilendi (Claude, 28 Aralık)
+- [ ] Mağaza metnini ve görüntüleri gerçek cihazda son sürümle doğrulamak, yaş derecelendirme anketlerini tamamlamak **(Yapımcı)**
 - [ ] Play kapalı testi ve TestFlight denemesinden sonra mağazalarda yayımlamak **(Yapımcı)**
