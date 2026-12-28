@@ -31,7 +31,14 @@ Başka oyunların adları anahtar kelimeye yazılmaz; Apple bunu reddeder.
 
 > Oyun lobide küçük bir reklam şeridi gösterir. Gece, tartışma ve oylama sırasında reklam yoktur.
 
-**Destek adresi ve gizlilik adresi:** herkese açık bir web adresi gerekir (aşağıda "Yapımcıdan beklenenler").
+**Web adresleri** (depodaki `docs/` klasörü GitHub Pages ile yayımlanır):
+
+- Destek adresi (Support URL): https://sozers.github.io/Fitne-Fesat/destek.html
+- Gizlilik adresi (Privacy Policy URL): https://sozers.github.io/Fitne-Fesat/gizlilik.html
+- Tanıtım adresi (Marketing URL, isteğe bağlı): https://sozers.github.io/Fitne-Fesat/
+- İletişim e-postası: MysteriousCengaver@outlook.com
+
+**Telif (Copyright):** bireysel hesapta `2026 <hesap sahibinin adı>` yazılır; mağazada satıcı adı da hesap sahibinin adıdır.
 
 ## Ekran görüntüleri
 
@@ -81,7 +88,7 @@ Demo videosu: birkaç telefonla oynanan bir turun kısa bir kaydı (ekran kaydı
 ## Yapımcıdan beklenenler
 
 1. Apple Developer Program üyeliği (yıllık ücretli). Bireysel hesapta mağazada satıcı adı olarak hesap sahibinin adı görünür.
-2. Gizlilik ve destek sayfası için herkese açık bir adres ve bir iletişim e-postası. Hazır [gizlilik sayfası](gizlilik.html) GitHub Pages ile yayımlanabilir.
+2. ~~Gizlilik ve destek sayfası, iletişim e-postası~~ hazır: [gizlilik](../docs/gizlilik.html), [destek](../docs/destek.html). AdMob'un `app-ads.txt` dosyası bir alan adının kökünde durmalı; `sozers.github.io/Fitne-Fesat` alt adres olduğu için ileride kendi alan adı ya da `sozers.github.io` kullanıcı sitesi gerekir (reklam geliri için önerilir, yayın için zorunlu değil).
 3. AdMob'da iOS uygulaması, gerçek uygulama ve reklam birimi kimlikleri; "Gizlilik ve mesajlaşma" bölümünde Avrupa onay mesajı (GDPR) ve iOS için **IDFA açıklama mesajı**.
 4. Demo videosu (önerilir).
 5. [iOS derleme adımları](../IOS.md): sertifika, profil, App Store Connect kaydı, Unity Cloud ve API anahtarı.

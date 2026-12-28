@@ -34,7 +34,7 @@ App Store'a özgü alanlar (altyazı, anahtar kelimeler, gizlilik beyanı, yaş 
 
 ## Yayın kontrolü
 
-- [ ] Yayıncı, destek adresi ve [gizlilik sayfası](gizlilik.html) için herkese açık adres eklendi. Taslak, seçilen reklam ağına ve son uygulamaya göre güncellendi.
+- [x] Destek ve gizlilik sayfaları herkese açık adreste: [destek](../docs/destek.html), [gizlilik](../docs/gizlilik.html) (`docs/` klasörü, GitHub Pages). İletişim: MysteriousCengaver@outlook.com.
 - [ ] Mağaza gizlilik beyanları son paketteki veri akışına göre dolduruldu. Yerel bağlantıların, tercihler ile oda bilgilerinin ve varsa reklam sağlayıcısının etkisi incelendi.
 - [ ] Yaş derecelendirme anketlerinde rol gereği aldatma, kurmaca öldürme, yargılama ve infaz, stilize silah simgeleri, yüz yüze oyuncu etkileşimi ve reklam durumu belirtildi. Dereceyi mağazalar belirler.
 - [ ] İncelemeye, 6 kişilik bir turun nasıl başlatılacağı ve yerel ağ gereksinimi açıklandı.

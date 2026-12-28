@@ -57,7 +57,7 @@ Bilet son katıldığınız oda adresine ve adınıza bağlıdır. Telefonda ön
 
 ## Deneme ve mağaza hazırlığı
 
-[Telefon kontrol listesi](DENEME.md) iki cihazla bağlantıyı ve 6–15 kişilik bir turu ayrı ele alır. [Mağaza hazırlığı](Magaza/README.md) Android APK, deneme AAB'si ve mağaza imzası adımlarını içerir. [Gizlilik sayfası](Magaza/gizlilik.html) henüz taslaktır.
+[Telefon kontrol listesi](DENEME.md) iki cihazla bağlantıyı ve 6–15 kişilik bir turu ayrı ele alır. [Mağaza hazırlığı](Magaza/README.md) Android APK, deneme AAB'si ve mağaza imzası adımlarını içerir. [Gizlilik](docs/gizlilik.html) ve [destek](docs/destek.html) sayfaları `docs/` klasöründen GitHub Pages ile yayımlanır.
 
 ## iOS
 

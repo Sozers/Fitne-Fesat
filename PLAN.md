@@ -55,7 +55,7 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 
 ### Reklam ve mağaza hazırlığı
 - [x] Oyun sonu reklamı için yalnız kesinleşmiş sonuç ekranında, tur başına en fazla bir kez çalışan denetim eklendi (`EndOfGameAds`); ona bağlı reklam şimdilik yok.
-- [x] [Türkçe mağaza metni ve yayın kontrol listesi](Magaza/README.md), [yedi dikey ekran görüntüsü](Magaza/Ekranlar/) ve [gizlilik taslağı](Magaza/gizlilik.html) hazır.
+- [x] [Türkçe mağaza metni ve yayın kontrol listesi](Magaza/README.md), [yedi dikey ekran görüntüsü](Magaza/Ekranlar/) ve [gizlilik sayfası](docs/gizlilik.html) hazır.
 
 ## Yapılacaklar
 
