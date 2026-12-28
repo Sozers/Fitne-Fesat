@@ -21,6 +21,7 @@ Fitne&Fesat, aynı ortamda bir araya gelen 6–15 kişi için Osmanlı temalı b
 - Sabah haberlerini oku. Şüphelendiğin kişilerle ilgili özel notlar al, arkadaşlarınla yüz yüze tartış.
 - Birini divana çağır, savunmasını dinle ve gizli oyunu ver.
 - Kasaba, Kumpas ve Tarafsızlar arasındaki 15 farklı rolün yeteneklerini oyun içindeki ansiklopediden öğren.
+- Arkadaşların gelmeden önce tek telefonda örnek turu dene. Subaşı olarak birini araştır, savunmasını dinle ve hükmünü ver.
 
 Her oyuncunun telefonunda aynı oyun sürümü bulunmalı. Oyun Türkçedir.
 
@@ -37,7 +38,7 @@ App Store'a özgü alanlar (altyazı, anahtar kelimeler, gizlilik beyanı, yaş 
 - [x] Destek ve gizlilik sayfaları herkese açık adreste: [destek](../docs/destek.html), [gizlilik](../docs/gizlilik.html) (`docs/` klasörü, GitHub Pages). İletişim: MysteriousCengaver@outlook.com.
 - [ ] Mağaza gizlilik beyanları son paketteki veri akışına göre dolduruldu. Yerel bağlantıların, tercihler ile oda bilgilerinin ve varsa reklam sağlayıcısının etkisi incelendi.
 - [ ] Yaş derecelendirme anketlerinde rol gereği aldatma, kurmaca öldürme, yargılama ve infaz, stilize silah simgeleri, yüz yüze oyuncu etkileşimi ve reklam durumu belirtildi. Dereceyi mağazalar belirler.
-- [ ] İncelemeye, 6 kişilik bir turun nasıl başlatılacağı ve yerel ağ gereksinimi açıklandı.
+- [x] Tek telefonla örnek tur ve altı telefonla gerçek oyun için [inceleme notu](AppStore.md) hazırlandı.
 - [ ] İmzalı sürümle kapalı deneme tamamlandı.
 
 ## Android paketleri

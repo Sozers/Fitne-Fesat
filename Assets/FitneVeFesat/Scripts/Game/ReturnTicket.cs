@@ -8,6 +8,7 @@ namespace FitneFesat.Game
     {
         readonly string path;
         string endpoint, name, ticket;
+        public bool HasTicket => !string.IsNullOrEmpty(ticket);
 
         public ReturnTicket(string cache = null)
         {
