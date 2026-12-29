@@ -384,7 +384,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Kayıtlar `Assets/Resources/Muzik/` klasöründedir, ikisi de Wikimedia Commons'tandır: `Kanun.ogg` ("Turkish Kanun Sample", Ariel Qassis, CC BY-SA 2.5, künye zorunlu) ve `Duyek.ogg` ("Düyek (60 bpm)", Anomyq, CC0). Künye Ayarlar > Künye ekranındadır.
 
 **Açılış**
-- Unity'nin kendi açılış ekranı kapalıdır. Uygulama açılınca önce Mysterious Cengaver Studios kartı (beyaz kartta logo, altında "SUNAR") yaklaşık 1,7 saniye, ardından oyunun amblemi (`UI/Arayuz/Uygulama/splash.png`) yaklaşık 1,2 saniye görünür, sonra menüye karışarak kaybolur. Dokununca hemen geçilir.
+- Unity'nin kendi açılış ekranı kapalıdır. Uygulama açılınca önce Mysterious Cengaver Studios kartı (beyaz kartta logo, altında "SUNAR") yaklaşık 1,7 saniye, ardından oyunun lale ve hançerli amblemi (`UI/Arayuz/Uygulama/splash.png`, uygulama simgesiyle aynı, maskesiz) yaklaşık 1,2 saniye görünür, sonra menüye karışarak kaybolur. Dokununca hemen geçilir.
 
 **Reklam**
 - Ağ: Google AdMob. Yer: lobi, ekranın üstünde, güvenli alanın hemen altında 320×50 şerit; lobi içeriği şeridin altına kayar. Oyun ekranlarında (gece, tartışma, oylama, yargılama) reklam yoktur.
