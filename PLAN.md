@@ -1,6 +1,6 @@
 # Fitne&Fesat — yol haritası
 
-24 Aralık 2026 tarihinde güncellendi.
+29 Aralık 2026 tarihinde güncellendi.
 
 ## Şu anki durum
 
@@ -44,6 +44,7 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 - [x] Uygulama simgesi, Android uyarlanabilir simgesinin iki katmanı ve dikey açılış ekranı eklendi.
 - [x] Dört sekme simgesi, gece ve gündüz simgeleri, küçük düğme, alt çubuk, onay penceresi, seçim çerçevesi, oy mührü, not şeridi ve zindan parmaklığı tamamlandı. Bu 13 parça ve 35 simge [telefon atlasına](Assets/FitneVeFesat/UI/Arayuz/Telefon.spriteatlasv2) alındı. Esneyen parçaların dokuz dilim sınırları ayarlandı.
 - [x] Başlangıç, gece, sabah, oylama, divan, idam ve oyun sonu için [yedi ses kaydı](Assets/Resources/Sesler/) eklendi. Aşama sesleri yalnız oda sahibinden çalıyor. Dokunma sesi yok. Ses ve titreşim kapatılabiliyor.
+- [x] Müzik eklendi: menüde ve gündüz kanun, gece bendirle Düyek usûlü ([kayıtlar](Assets/Resources/Muzik/), telifsiz, Wikimedia Commons). Oyunda ve lobide yalnız oda sahibinden çalıyor, aşama sesinde kısılıyor. Ayarlar'da aç/kapa, üç ses seviyesi ve Künye ekranı var (Claude, 29 Aralık).
 - [x] Divan, Hüküm, Son sözler ve İdam ekranlarında portre büyüdü; oyuncunun adı portrenin altındaki kartuşta, yönergeler alttaki meydanın üstünde ve şeritte (Claude, 28 Aralık).
 - [x] Açılış: Unity'nin açılış ekranı yerine önce Mysterious Cengaver Studios kartı (Realmbreaker'daki gibi beyaz kart, altında "SUNAR"), sonra oyunun amblemi.
 
