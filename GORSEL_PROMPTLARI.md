@@ -236,7 +236,7 @@ One opaque 1024x1024 Android adaptive background. Fill with the same flat turquo
 
 ### 4.4 Açılış ekranı — `splash.png` (1024×1792)
 ```
-One single vertical image, 1024x1792. Flat deep cobalt blue with a very subtle gold floral pattern. Exactly in the center a medium-sized emblem: a black half face mask with a red tulip behind it and a thin gold dagger crossing it, inside a gold tezhip ring. Empty space below the emblem. Thin gold frame line around the edges.
+One single vertical image, 1024x1792. Flat deep cobalt blue with a very subtle gold floral pattern. Exactly in the center a medium-sized emblem: the same circular turquoise tulip and dagger emblem as app_icon.png (red Ottoman tulip crossing an ornate dagger, inside a fine black-outlined gold ring). No mask, stars or text. Empty space below the emblem. Thin gold frame line around the edges.
 ```
 
 ---
