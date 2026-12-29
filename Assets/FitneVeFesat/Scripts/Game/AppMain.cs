@@ -1107,23 +1107,32 @@ namespace FitneFesat.Game
 
         void BuildMenu()
         {
-            SetBackdrop(art.menuBackground, Color.clear);
-            // Uzun ekranlarda gökyüzü genişler. Başlığı üst kenar ile minareler arasında ortala.
-            var logo = Ui.Decoration(pageRoot, art.titleFrame, .5f, .48f, .5f, .48f);
-            logo.rectTransform.sizeDelta = new Vector2(854, 488);
-            float safeHeight = Screen.safeArea.height * 1080f / Mathf.Max(1, Screen.width);
-            logo.rectTransform.anchoredPosition = new Vector2(0, Mathf.Min(628f, safeHeight * .52f - 263f));
+            // Çerçeve de düğmeler gibi güvenli alanda kalır. Yalnızca boş gökyüzü uzar.
+            SetBackdrop(null, Color.clear);
+            var picture = Ui.Panel(pageRoot, Color.white, "MenuMeydani");
+            Ui.Fill(picture.rectTransform);
+            var sprite = art.menuBackground;
+            picture.gameObject.AddComponent<PortraitBackdrop>().Set(sprite);
+
+            // Başlığı bulutlarla martılar arasına, düğmeleri ayakların altına yerleştir.
+            float pixelsToCanvas = 1080f / Mathf.Max(1, Screen.width);
+            Rect safe = Screen.safeArea;
+            float unit = sprite == null ? 1f : pixelsToCanvas * Mathf.Min(
+                safe.width / sprite.rect.width, safe.height / sprite.rect.height);
+            float size = unit * (948f / 1080f);
+            var logo = Ui.Decoration(pageRoot, art.titleFrame, .5f, .5f, .5f, .5f);
+            logo.rectTransform.sizeDelta = new Vector2(686, 392) * size;
+            logo.rectTransform.anchoredPosition = new Vector2(0, 525f * unit);
             var title = Ui.Label(logo.transform, "Fitne & Fesat", 86, Ui.KumpasRengi, TextAnchor.MiddleCenter, FontStyle.Bold);
             Ui.Region(title.rectTransform, .209f, .33f, .791f, .58f);
             Ui.Fit(title, 42, 84);
 
-            // Karakterlerin altındaki çayır. İki yan düğme ve Oyna her ekranda başparmağın erişiminde.
             var bar = Ui.Rect("MenuTuslari", pageRoot);
-            bar.anchorMin = new Vector2(.071f, 0);
-            bar.anchorMax = new Vector2(.929f, 0);
+            bar.anchorMin = new Vector2(.126f, 0);
+            bar.anchorMax = new Vector2(.874f, 0);
             bar.pivot = new Vector2(.5f, 0);
-            bar.sizeDelta = new Vector2(0, 158);
-            bar.anchoredPosition = new Vector2(0, 54);
+            bar.sizeDelta = new Vector2(0, 132f * size);
+            bar.anchoredPosition = new Vector2(0, 14f * size);
             var play = Ui.Button(bar, "Oyna", () => OpenPage(Page.Play), Ui.Look.Confirm, 68, 158);
             Ui.Region((RectTransform)play.transform, .185f, 0, .815f, 1);
             RoundButton(bar, 0, "Nasıl oynanır", art.iconHowto, ShowHowTo);
