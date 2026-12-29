@@ -336,7 +336,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Dikey menüde altı rol Boğaz kıyısında ateş başında oturur. Üstte oyun adı, altta kitap simgesiyle açılan Nasıl oynanır, Oyna ve dişli simgesiyle açılan Ayarlar bulunur. Menüde yazı alanı yoktur.
 - Oyuncu adını Oyna ekranında girer. Burada oda kurabilir, aynı ağdaki odaları görebilir veya IP adresiyle katılabilir. Yakındaki oda araması bu ekrandan çıkınca durur.
 - Lobi aynı adla gelen oyuncuları adlarının sonuna sayı ekleyerek ayırır. Oda sahibi her katılımcıya ayrı bir dönüş bileti gönderir. Oyun sırasında aynı cihazdaki oyuncu, son oda adresi ve lobideki adıyla döndüğünde bu bilet denetlenir. Bilet geçerliyse bağlantı yenilenir, rol ve seçimler korunur. Diğer oyuncuların biletleri gönderilmez.
-- Ayarlar ekranı desteklenen dili (Türkçe) gösterir. Aşama sesi, titreşim ve ekranın açık kalması tercihleri telefona kaydedilir. Oyuncu kayıtlı adını, son oda adresini ve dönüş biletini buradan silebilir.
+- Ayarlar ekranı desteklenen dili (Türkçe) gösterir. Aşama sesi, müzik (aç/kapa ve Kısık, Orta, Yüksek seviyesi), titreşim ve ekranın açık kalması tercihleri telefona kaydedilir. Künye düğmesi müziğin ve yazı tiplerinin kaynaklarını gösterir. Oyuncu kayıtlı adını, son oda adresini ve dönüş biletini buradan silebilir.
 - Sabah ve günlükteki bildirimler olay türünün simgesiyle gösterilir. Özel bilgi ve simgesi yalnızca ilgili oyuncuya iletilir. Oyun sonu arka planı Kasaba, Kumpas, Yamyam veya beraberlik sonucuna göre belirlenir.
 
 **Ekran düzeni (oyun boyunca aynı)**
@@ -374,6 +374,14 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - **Dokunma sesi yoktur**: gece kimin kaç kez dokunduğu duyulursa rolü ele verir.
 - Ses Ayarlar'dan açılıp kapatılır. Oda sahibi lobiden ve Günlük sekmesinden de değiştirebilir. Tercih telefonda saklanır.
 - Yedi kayıt `Assets/Resources/Sesler/` klasöründedir. Bir dosya eksikse o aşamada önceki kodla üretilen ses kullanılır. Titreşim her telefonda ayrı yönetilir.
+
+**Müzik**
+- Menüde ve gündüz (sabah, tartışma, oylama, divan, hüküm, idam) kanun, gece bendirle Düyek usûlü çalar. Oyun sonunda müzik susar, oyun sonu çanları duyulur. Oryantalist "egzotik" parçalar yerine Osmanlı ve Türk makam müziğinin gerçek sazları ve usûlleri seçildi. Cızırtılı eski plak kayıtları kullanılmaz.
+- Menüde (Ana menü, Oyna, Ayarlar) her telefon kendi müziğini çalar. Lobide ve oyunda müzik yalnız **oda sahibinin telefonunda** çalar: aşama seslerinde olduğu gibi tek telefon odayı doldurur.
+- Parça değişince eski parça kısılarak kaybolur, yenisi yükselerek gelir. Menüden gündüze geçişte kanun baştan başlamaz. Aşama sesi çalarken müzik kısa süre kısılır.
+- Kanun kaydı 44 saniyedir; tekrarlar arasında 6 saniye sessizlik bırakılır. Düyek döngüsü arasız tekrar eder.
+- Müzik Ayarlar'dan açılıp kapatılır, Kısık, Orta veya Yüksek seviye seçilir. Oda sahibi lobiden ve Günlük sekmesinden de değiştirebilir.
+- Kayıtlar `Assets/Resources/Muzik/` klasöründedir, ikisi de Wikimedia Commons'tandır: `Kanun.ogg` ("Turkish Kanun Sample", Ariel Qassis, CC BY-SA 2.5, künye zorunlu) ve `Duyek.ogg` ("Düyek (60 bpm)", Anomyq, CC0). Künye Ayarlar > Künye ekranındadır.
 
 **Açılış**
 - Unity'nin kendi açılış ekranı kapalıdır. Uygulama açılınca önce Mysterious Cengaver Studios kartı (beyaz kartta logo, altında "SUNAR") yaklaşık 1,7 saniye, ardından oyunun amblemi (`UI/Arayuz/Uygulama/splash.png`) yaklaşık 1,2 saniye görünür, sonra menüye karışarak kaybolur. Dokununca hemen geçilir.

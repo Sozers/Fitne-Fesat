@@ -58,7 +58,9 @@ namespace FitneFesat.Game
         public static void Play(Cue cue)
         {
             if (source == null || !Enabled) return;
-            source.PlayOneShot(Clip(cue));
+            var clip = Clip(cue);
+            Music.Duck(clip.length + 0.5f);
+            source.PlayOneShot(clip);
         }
 
         static AudioClip Clip(Cue cue)

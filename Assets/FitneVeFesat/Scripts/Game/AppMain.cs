@@ -75,6 +75,8 @@ namespace FitneFesat.Game
         // Geçişler: sayfa ya da aşama değişince ekran kararır, yeni ekran aydınlanarak gelir.
         Image curtain;
         bool transitioning;
+        // Açılış kartları bitip menü belirirken müzik başlar.
+        bool introDone;
         string shownKey;
         const float FadeOutSeconds = 0.18f;
         const float FadeInSeconds = 0.35f;
@@ -122,6 +124,7 @@ namespace FitneFesat.Game
             playerName = PlayerPrefs.GetString(PrefName, "");
             returnTicket = new ReturnTicket(Application.isMobilePlatform ? Application.temporaryCachePath : null);
             Sfx.Init(gameObject);
+            Music.Init(gameObject);
             BuildCanvas();
             ShowStudioIntro();
         }
@@ -177,6 +180,7 @@ namespace FitneFesat.Game
         {
             host?.Tick(Time.realtimeSinceStartup);
             ReadClient();
+            Music.Want(WantedMusic());
 
             if (page == Page.Play && Time.realtimeSinceStartup >= nextRoomsCheck)
             {
@@ -605,6 +609,8 @@ namespace FitneFesat.Game
             yield return Snap("Roller");
             ShowModes();
             yield return Snap("Modlar");
+            ShowCredits();
+            yield return Snap("Kunye");
             Application.Quit();
         }
         // Oda ayarları penceresi: üst, orta, alt; ardından birkaç değişiklik ve varsayılana dönüş.
@@ -861,6 +867,7 @@ namespace FitneFesat.Game
         {
             if (art == null || art.studioLogo == null)
             {
+                introDone = true;
                 Ads.Start();
                 return;
             }
@@ -957,6 +964,7 @@ namespace FitneFesat.Game
 
             layer.raycastTarget = false;
             tap.enabled = false;
+            introDone = true;
             for (float t = 0f; t < IntroFadeSeconds; t += Time.unscaledDeltaTime)
             {
                 group.alpha = 1f - t / IntroFadeSeconds;
@@ -1206,11 +1214,13 @@ namespace FitneFesat.Game
                 }, Ui.Look.Normal, 43, 142, icon: active ? on : off);
             }
             SoundToggle(col, "Aşama sesi");
-            Ui.Label(col, "Aşama sesleri yalnızca oda sahibinin telefonunda çalar.", 34, Ui.Krem, TextAnchor.MiddleCenter);
+            MusicControls(col);
+            Ui.Label(col, "Oyun sırasında aşama sesleri ve müzik yalnızca oda sahibinin telefonunda çalar.", 34, Ui.Krem, TextAnchor.MiddleCenter);
             Toggle(PrefVibration, "Titreşim", art.iconReady, art.iconNotReady);
             Toggle(PrefKeepAwake, "Ekranı açık tut", art.iconReady, art.iconNotReady);
             Ui.Space(col, 16);
             Ui.Button(col, "Nasıl oynanır?", ShowHowTo, Ui.Look.Primary, 46, 140, icon: art.iconHowto);
+            Ui.Button(col, "Künye", ShowCredits, Ui.Look.Normal, 40, 128);
             // Avrupa'da reklam onayını değiştirme hakkı (Google'ın onay penceresi gerekli gördüyse).
             if (Ads.PrivacyOptionsRequired)
                 Ui.Button(col, "Reklam gizlilik seçenekleri", Ads.ShowPrivacyOptions, Ui.Look.Normal, 40, 128);
@@ -1226,6 +1236,22 @@ namespace FitneFesat.Game
                         builtPage = (Page)(-1);
                         dirty = true;
                     }), Ui.Look.Normal, 40, 128);
+        }
+
+        // Müziğin ve yazı tiplerinin kaynakları. Kanun kaydının lisansı (CC BY-SA) künye ister.
+        void ShowCredits()
+        {
+            OpenOverlay(out var col);
+            Ui.Label(col, "Künye", 54, Ui.Kirmizi, TextAnchor.MiddleCenter, FontStyle.Bold);
+            void Entry(string title, string text)
+            {
+                Ui.Label(col, title, 40, Ui.KumpasRengi, TextAnchor.MiddleLeft, FontStyle.Bold);
+                Ui.Label(col, text, 34, Ui.Murekkep);
+            }
+            Entry("Yapım", "Mysterious Cengaver Studios");
+            Entry("Müzik · Menü ve gündüz", "\"Turkish Kanun Sample\" (kanun), Ariel Qassis. CC BY-SA 2.5 lisansıyla kullanılmıştır: creativecommons.org/licenses/by-sa/2.5. Kaynak: Wikimedia Commons, File:TurkishKanunSample.ogg");
+            Entry("Müzik · Gece", "\"Düyek (60 bpm)\" (bendir ile Düyek usûlü), Anomyq. CC0 (kamu malı). Kaynak: Wikimedia Commons");
+            Entry("Yazı tipleri", "El Messiri ve Alegreya, SIL Open Font License 1.1");
         }
 
         void ShowHowTo()
@@ -1270,6 +1296,23 @@ namespace FitneFesat.Game
         }
 
         static bool Enabled(string key) => PlayerPrefs.GetInt(key, 1) == 1;
+
+        // Menüde her telefon kendi müziğini çalar. Lobide ve oyunda yalnız oda sahibi çalar:
+        // gece Düyek, gündüz kanun; oyun sonunda müzik susar.
+        MusicTrack WantedMusic()
+        {
+            if (!introDone || autoPlay) return MusicTrack.None;
+            switch (page)
+            {
+                case Page.Lobby: return isHost ? MusicTrack.Menu : MusicTrack.None;
+                case Page.Game:
+                    if (!isHost || view == null) return MusicTrack.None;
+                    if (view.phase == (int)Phase.Night) return MusicTrack.Night;
+                    if (view.phase == (int)Phase.GameOver) return MusicTrack.None;
+                    return MusicTrack.Day;
+                default: return MusicTrack.Menu;
+            }
+        }
 
         static void ApplyPreferences()
         {
@@ -1351,7 +1394,11 @@ namespace FitneFesat.Game
 
             ActionButton(isHost ? "Odayı kapat" : "Odadan çık", () => Confirm(isHost ? "Odayı kapat?" : "Odadan çık?",
                 isHost ? "Odadaki herkesin bağlantısı kopar." : "İstersen yeniden katılabilirsin.", "Evet", () => Leave()), Ui.Look.Danger, icon: art.iconExit);
-            if (isHost) SoundToggle(body, "Aşama sesi");
+            if (isHost)
+            {
+                SoundToggle(body, "Aşama sesi");
+                MusicControls(body, withLevel: false);
+            }
             if (isHost)
             {
                 bool ok = count >= lobby.minPlayers && count <= lobby.maxPlayers;
@@ -2373,6 +2420,7 @@ namespace FitneFesat.Game
             {
                 Ui.Space(body, 20);
                 SoundToggle(body, "Aşama sesi");
+                MusicControls(body);
             }
         }
 
@@ -2389,6 +2437,30 @@ namespace FitneFesat.Game
                 soundIcon.sprite = Sfx.Enabled ? art.iconSoundOn : art.iconSoundOff;
             }, Ui.Look.Normal, 43, 142, icon: Sfx.Enabled ? art.iconSoundOn : art.iconSoundOff);
             soundIcon = button.transform.Find("Simge").GetComponent<Image>();
+        }
+
+        // Müzik aç/kapa ve ses seviyesi (Kısık, Orta, Yüksek); seçim telefonda saklanır.
+        void MusicControls(Transform parent, bool withLevel = true)
+        {
+            Button toggle = null, level = null;
+            Image musicIcon = null;
+            string ToggleCaption() => "Müzik" + (Music.Enabled ? "  ·  Açık" : "  ·  Kapalı");
+            string LevelCaption() => "Müzik sesi  ·  " + Music.LevelNames[Music.Level];
+            toggle = Ui.Button(parent, ToggleCaption(), () =>
+            {
+                Music.Enabled = !Music.Enabled;
+                Ui.ButtonText(toggle).text = ToggleCaption();
+                musicIcon.sprite = Music.Enabled ? art.iconSoundOn : art.iconSoundOff;
+                if (level != null) level.interactable = Music.Enabled;
+            }, Ui.Look.Normal, 43, 142, icon: Music.Enabled ? art.iconSoundOn : art.iconSoundOff);
+            musicIcon = toggle.transform.Find("Simge").GetComponent<Image>();
+            if (!withLevel) return;
+            level = Ui.Button(parent, LevelCaption(), () =>
+            {
+                Music.Level = (Music.Level + 1) % Music.LevelNames.Length;
+                Ui.ButtonText(level).text = LevelCaption();
+            }, Ui.Look.Normal, 40, 128);
+            level.interactable = Music.Enabled;
         }
 
         // ------------------------------------------------------------ Üst katmanlar
