@@ -34,7 +34,7 @@ Avoid: flags, banners, pennants, standards, crescent-and-star emblems, national 
 
 ### 1.1 Ana menü — `bg_menu.png`
 ```
-One single vertical image, 1024x1792, full-frame mobile game background in Ottoman miniature painting style: flat colors, fine dark ink outlines, flat stacked perspective with no vanishing point, no shading. Six Ottoman townsfolk sit around a small campfire on a grassy hill at night: an old scholar with a white turban, a strongman with a red headscarf, a stout notable in a crimson kaftan, a dancer with a tambourine, a masked man in a dark cloak, an old dervish in a patched cloak. Behind them, a calm sea and a small Istanbul skyline of domes and minarets. The top third is plain deep blue night sky with small gold stars and a gold crescent moon, left empty for a logo. Thin gold tezhip frame with tulip corners.
+Use the daytime village square from bg_day.png as the full portrait menu backdrop, with an unbroken gold border and blue tulip corners. Preserve the Ottoman miniature style, turquoise sky, two clouds, two distant gulls and open Bosphorus. Leave space for the title and bottom controls. Kabadayı and Zorba argue as Subaşı intervenes. Çengi whispers to Gözcü at the fountain. Ahali talks to Yamyam by the gate. Fedai watches from the right doorway and Müfteri from the window above. Keep figures in proportion to doors. Keep the water clear and the ochre square free of grass, letters and props. No boats, text or UI.
 ```
 
 ### 1.2 Gece — `bg_night.png`
