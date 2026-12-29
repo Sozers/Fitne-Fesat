@@ -221,17 +221,17 @@ Avoid: text, letters; flags, crescent emblems, national symbols; thin tiny detai
 
 ### 4.1 Uygulama simgesi — `app_icon.png` (1024×1024)
 ```
-One single mobile app icon, 1024x1024, artwork fills the whole square edge to edge. Ottoman miniature style, flat colors, crisp ink outlines. Deep cobalt blue background with a few tiny gold stars. In the center, large and bold: a black half face mask with a red tulip tucked behind it and a thin gold dagger crossing diagonally, inside a thick gold tezhip ring. Few large shapes, strong silhouette.
+One mobile app icon, 1024x1024, opaque turquoise background, edge to edge. A red Ottoman tulip with green leaves crosses a curved Ottoman dagger with its ivory blade pointing down-left and its ornate red and gold handle at upper right. Enclose both in a fine black-outlined gold ring. Ottoman miniature style, flat pigments and crisp ink contours. No mask, stars or text.
 ```
 
 ### 4.2 Android ön plan — `app_icon_fg.png` (1024×1024)
 ```
-One single image on a transparent background, 1024x1024. Only the motif: a black half face mask with a red tulip behind it and a thin gold dagger crossing diagonally, crisp ink outlines, flat colors, centered and occupying only the middle 60% of the canvas.
+One 1024x1024 Android adaptive foreground. Use the same circular turquoise tulip and dagger emblem as app_icon.png, including its gold ring. Center it at 58% of the canvas width. Keep everything outside the disc transparent.
 ```
 
 ### 4.3 Android arka plan — `app_icon_bg.png` (1024×1024)
 ```
-One single square image, 1024x1024, full bleed: flat deep cobalt blue with a very subtle fine gold floral pattern and a few tiny gold stars. No central object.
+One opaque 1024x1024 Android adaptive background. Fill with the same flat turquoise as the app icon, with no objects or ornaments.
 ```
 
 ### 4.4 Açılış ekranı — `splash.png` (1024×1792)
