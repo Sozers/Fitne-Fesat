@@ -395,6 +395,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Oyun reklama bağlı değildir: internet yoksa, onay verilmezse ya da reklam gelmezse yer ayrılmaz, hiçbir şey beklenmez.
 - Açılıştan sonra, gerekiyorsa (Avrupa) Google'ın onay penceresi gösterilir; Ayarlar'daki "Reklam gizlilik seçenekleri" düğmesiyle sonradan değiştirilebilir.
 - Windows denemesinde reklam yoktur. Şimdilik Google'ın deneme kimlikleri kullanılır; gerçek kimlikler AdMob hesabı açılınca yazılır (`ProjectSetup.cs`, `Ads.cs`).
+- **İlk mağaza sürümü (1.0.0) reklamsız çıkar** (yapımcının 31 Aralık kararı: deneme kimlikleriyle "Test Ad" görünür, gelir olmaz, Apple geri çevirebilir). `Ads.Enabled` false: reklam kitaplığı başlatılmaz, onay ve izleme (ATT) penceresi açılmaz, iOS Info.plist'e izleme izni metni yazılmaz. AdMob hesabı açılıp gerçek kimlikler yazılınca `Ads.Enabled` true yapılır; o sürümde App Store gizlilik beyanı ve gizlilik sayfası reklam verilerini sayar.
 
 ## 14. Oda ayarları
 

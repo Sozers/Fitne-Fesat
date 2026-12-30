@@ -71,7 +71,8 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 ### Reklam
 - [x] Reklam ağı: Google AdMob; ilk yer lobide üstte küçük şerit **(Yapımcı)**
 - [x] Lobi şeridi, Google onay penceresi, Ayarlar'da gizlilik seçenekleri; şimdilik deneme kimlikleri (`TASARIM.md` 13. bölüm)
-- [ ] AdMob hesabı; uygulama ve reklam birimi kimliklerinin oyuna yazılması **(Yapımcı, Yardımcı)**
+- [x] İlk mağaza sürümü (1.0.0) reklamsız: `Ads.Enabled` false, ATT sorulmaz, gizlilik sayfası ve App Store beyanı buna göre (yapımcının kararı, Claude, 31 Aralık)
+- [ ] AdMob hesabı; uygulama ve reklam birimi kimliklerinin oyuna yazılması **(Yapımcı, Yardımcı)**; ardından `Ads.Enabled` true yapılır
 - [ ] AdMob panelinde Avrupa onay mesajının (GDPR) açılması **(Yapımcı)**
 - [x] Oyun sonu tam ekran reklamı: şimdilik yok (Claude'un kararı; telefon denemeleri ve gelirden sonra yeniden bakılacak, denetimi hazır: `EndOfGameAds`)
 - [x] iOS'ta izleme izni (ATT): Info.plist metni ve çerçeve hazır; pencereyi Google'ın onay aracı gösterir. AdMob panelinde IDFA açıklama mesajının açılması **(Yapımcı)** ([IOS.md](IOS.md))
