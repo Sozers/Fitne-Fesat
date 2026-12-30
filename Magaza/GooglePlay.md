@@ -49,7 +49,7 @@ https://sozers.github.io/Fitne-Fesat/gizlilik.html
 **Evet, uygulamam reklam içeriyor.** Reklam yalnızca lobide, üstte küçük şerittir (Google AdMob).
 
 ### Reklam kimliği (Advertising ID)
-**Evet, kullanıyor.** Amaçlar: reklam veya pazarlama, analiz, sahtekârlık önleme. İzni Google Mobile Ads SDK kendisi ekler (`com.google.android.gms.permission.AD_ID`).
+**Evet, kullanıyor.** Amaçlar: reklam veya pazarlama, analiz, sahtekarlık önleme. İzni Google Mobile Ads SDK kendisi ekler (`com.google.android.gms.permission.AD_ID`).
 
 ### İçerik derecelendirmesi (IARC anketi)
 - Kategori: **Oyun**.
@@ -65,11 +65,11 @@ https://sozers.github.io/Fitne-Fesat/gizlilik.html
 - "Uygulama istemeden çocukların ilgisini çekebilir mi?": **Hayır**. Konu gizli kumpas, yargılama ve idamdır; yüz yüze grup oyunudur.
 
 ### Veri güvenliği (Data safety)
-Oyunun kendisi geliştiriciye ya da bir sunucuya veri göndermez. Oyun bilgileri (takma ad, seçimler, oylar) yalnız aynı ağdaki oyuncuların telefonları arasında dolaşır ve kalıcı olarak saklanmaz. Formdaki veriyi lobideki reklamı sunan Google Mobile Ads SDK toplar. Google'ın [Play veri beyanı sayfasına](https://developers.google.com/admob/android/privacy/play-data-disclosure) göre SDK şunları otomatik olarak toplar ve paylaşır; amaçlar reklam, analiz ve sahtekârlık önlemedir.
+Oyunun kendisi geliştiriciye ya da bir sunucuya veri göndermez. Oyun bilgileri (takma ad, seçimler, oylar) yalnız aynı ağdaki oyuncuların telefonları arasında dolaşır ve kalıcı olarak saklanmaz. Formdaki veriyi lobideki reklamı sunan Google Mobile Ads SDK toplar. Google'ın [Play veri beyanı sayfasına](https://developers.google.com/admob/android/privacy/play-data-disclosure) göre SDK şunları otomatik olarak toplar ve paylaşır; amaçlar reklam, analiz ve sahtekarlık önlemedir.
 
 | Play'deki sınıf | Veri türü | Toplanıyor | Paylaşılıyor | Amaç |
 |---|---|---|---|---|
-| Konum | Yaklaşık konum (IP adresinden) | Evet | Evet | Reklam veya pazarlama; Analiz; Sahtekârlık önleme, güvenlik ve uyumluluk |
+| Konum | Yaklaşık konum (IP adresinden) | Evet | Evet | Reklam veya pazarlama; Analiz; Sahtekarlık önleme, güvenlik ve uyumluluk |
 | Uygulama etkinliği | Uygulama etkileşimleri | Evet | Evet | Aynı |
 | Uygulama bilgileri ve performansı | Kilitlenme günlükleri; Teşhis | Evet | Evet | Aynı |
 | Cihaz veya diğer kimlikler | Cihaz veya diğer kimlikler (reklam kimliği, app set ID) | Evet | Evet | Aynı |

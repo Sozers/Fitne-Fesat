@@ -3,7 +3,7 @@ using UnityEngine;
 namespace FitneFesat.Game
 {
     // Arka plan müziği (TASARIM.md 13. bölüm, Müzik):
-    // - Menüde ve gündüz kanun, gece bendirle Düyek usûlü çalar. Oyun sonunda müzik susar.
+    // - Menüde ve gündüz kanun, gece bendirle Düyek usulü çalar. Oyun sonunda müzik susar.
     // - Oyun sırasında ve lobide yalnız oda sahibinin telefonunda çalar; aşama sesleri gibi
     //   tek telefon odayı doldurur, on telefon aynı parçayı kaymış çalmaz.
     // - Parça değişince eski parça kısılarak kaybolur, yenisi yükselerek gelir.

@@ -129,7 +129,7 @@ namespace FitneFesat.Core
                 case Role.Zorba:
                     return "Kumpas'ın lideri. Her gece öldürülecek kişiyi sen seçersin. Subaşı'ya masum görünürsün. Fedai yoksa saldırıyı kendin yaparsın.";
                 case Role.Fedai:
-                    return "Kıdemli Fedai saldırır. Zorba hedef seçmediyse kıdemli Fedai’nin seçimi geçerlidir. Yedek Fedai hedef önerir. Subaşı seni şüpheli görür.";
+                    return "Kıdemli Fedai saldırır. Zorba hedef seçmediyse kıdemli Fedai'nin seçimi geçerlidir. Yedek Fedai hedef önerir. Subaşı seni şüpheli görür.";
                 case Role.Mufteri:
                     return "Her gece birine sahte delil yerleştirirsin. Subaşı o gece onu araştırırsa şüpheli görür. Son kalan Kumpas üyesi olursan saldırı yeteneği kazanırsın.";
                 case Role.Dervis:

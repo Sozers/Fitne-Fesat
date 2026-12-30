@@ -1224,7 +1224,7 @@ namespace FitneFesat.Game
             }
             Entry("Yapım", "Mysterious Cengaver Studios");
             Entry("Müzik · Menü ve gündüz", "\"Turkish Kanun Sample\" (kanun), Ariel Qassis. CC BY-SA 2.5 lisansıyla kullanılmıştır: creativecommons.org/licenses/by-sa/2.5. Kaynak: Wikimedia Commons, File:TurkishKanunSample.ogg");
-            Entry("Müzik · Gece", "\"Düyek (60 bpm)\" (bendir ile Düyek usûlü), Anomyq. CC0 (kamu malı). Kaynak: Wikimedia Commons");
+            Entry("Müzik · Gece", "\"Düyek (60 bpm)\" (bendir ile Düyek usulü), Anomyq. CC0 (kamu malı). Kaynak: Wikimedia Commons");
             Entry("Yazı tipleri", "El Messiri ve Alegreya, SIL Open Font License 1.1");
         }
 
@@ -1239,10 +1239,10 @@ namespace FitneFesat.Game
                 Ui.Label(col, title, 40, Ui.KumpasRengi, TextAnchor.MiddleLeft, FontStyle.Bold);
                 Ui.Label(col, text, 36, Ui.Murekkep);
             }
-            Step("Odaya katıl", "6–15 kişi aynı Wi-Fi ağına bağlanın. Oyna bölümünde adınızı yazın. Biriniz oda kursun, diğerleri listeden bu odaya katılsın.");
+            Step("Odaya katıl", "6–15 kişi önerilir, en az 3 kişiyle de oynanır. Herkes aynı Wi-Fi ağına bağlansın ve Oyna bölümünde adını yazsın. Biriniz oda kursun, diğerleri listeden bu odaya katılsın.");
             Step("Rolünü öğren", "Rolüm sekmesindeki karta basılı tut. Parmağını kaldırınca kart kapanır. İlk gün tanışın, oylama yapılmaz.");
             Step("Gece", "Ekranını gizli tut. Rolünün izin verdiği seçimi yap ve geceyi onayla. Özel yeteneğin yoksa yalnızca onayla.");
-            Step("Gündüz", "Sabah haberlerini oku, yüz yüze tartış ve şüphelendiğin oyuncuya oy ver. Çoğunlukla divana çıkan kişiyi dinle ve gizlice hükmünü ver.");
+            Step("Gündüz", "Sabah haberlerini oku, yüz yüze tartış ve şüphelendiğin oyuncuya oy ver. Oyların çoğunu alan kişi divana çıkar; savunmasını dinle, sonra gizlice hükmünü ver.");
             Step("Amacın", "Kasaba, Kumpas ve Yamyam birbirini saf dışı bırakmaya çalışır. Diğer tarafsız rollerin kendi kazanma koşulları var. Ölürsen konuşmadan oyunu izle.");
         }
 
@@ -1332,7 +1332,9 @@ namespace FitneFesat.Game
                 BandLabel(body, $"Oda adresi  <b>{lobby.hostAddress}</b>\nAynı Wi-Fi ağındaki arkadaşların Oyna bölümünden katılabilir.", 38, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Normal, true);
 
             int count = lobby.players.Count;
-            Ui.Label(body, $"{count} oyuncu  <size=34>({lobby.minPlayers}–{lobby.maxPlayers} kişi)</size>", 46, Ui.Altin, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Ui.Label(body, $"{count} oyuncu  <size=34>(önerilen {lobby.recommendedPlayers}–{lobby.maxPlayers} kişi)</size>", 46, Ui.Altin, TextAnchor.MiddleCenter, FontStyle.Bold);
+            if (count >= lobby.minPlayers && count < lobby.recommendedPlayers)
+                Ui.Label(body, FewPlayersWarning(count), 34, new Color32(0xFF, 0xB4, 0xA8, 0xFF), TextAnchor.MiddleCenter);
             for (int i = 0; i < count; i += 2)
             {
                 var row = Ui.Row(body, 14, 112);
@@ -1376,10 +1378,16 @@ namespace FitneFesat.Game
             if (isHost)
             {
                 bool ok = count >= lobby.minPlayers && count <= lobby.maxPlayers;
-                ActionButton(ok ? "Oyunu başlat" : $"{lobby.minPlayers - count} kişi daha", () => Send(Commands.Start), ok ? Ui.Look.Confirm : Ui.Look.Muted, ok);
+                Action start = () => Send(Commands.Start);
+                if (count < lobby.recommendedPlayers)
+                    start = () => Confirm($"{count} kişiyle başlat?", FewPlayersWarning(count), "Başlat", () => Send(Commands.Start));
+                ActionButton(ok ? "Oyunu başlat" : $"En az {lobby.minPlayers - count} kişi daha gerekli", start, ok ? Ui.Look.Confirm : Ui.Look.Muted, ok);
             }
             FlushActions();
         }
+
+        string FewPlayersWarning(int count) =>
+            $"Önerilen en az {lobby.recommendedPlayers} kişi. {count} kişiyle daha az rol çıkar ve oyun çabuk biter.";
 
         void PlayerPlate(Transform parent, Sprite sprite, Sprite icon, string caption, float height)
         {
@@ -1944,7 +1952,7 @@ namespace FitneFesat.Game
 
         void RenderGameOver()
         {
-            // Sonuç başlığı şeride kısa hâliyle yazılır, açıklaması altına.
+            // Sonuç başlığı şeride kısa haliyle yazılır, açıklaması altına.
             string result = view.resultTitle ?? "";
             int colon = result.IndexOf(':');
             Banner(body, colon > 0 ? result.Substring(0, colon) : result, 62, 240);
@@ -1965,7 +1973,7 @@ namespace FitneFesat.Game
         {
             if (view.canReveal)
                 ActionButton("Ağa olduğumu açıkla", () => Confirm("Kimliğini açıkla?",
-                    "Herkes Ağa olduğunu öğrenir, oyun iki sayılır; ama Hekim artık seni koruyamaz. Geri alınamaz.",
+                    $"Herkes Ağa olduğunu öğrenir ve verdiğin oy {ShownSettings.Value(RoomSettings.Rule.AgaOyu)} oy sayılır. Ama Hekim artık seni koruyamaz. Bu geri alınamaz.",
                     "Açıkla", () => Send(Commands.Reveal), art != null ? art.iconScale : null), Ui.Look.Danger);
 
             if (view.canJail)
@@ -2577,7 +2585,7 @@ namespace FitneFesat.Game
                 }
             }
             Ui.Label(col, s.PresetIndex() == RoomSettings.DefaultPreset
-                ? "Klasik: türün bilinen çevrim içi oyunlarındaki sürelere yakın."
+                ? "Klasik: dengeli süreler, çoğu grup için uygun."
                 : s.PresetIndex() < 0 ? "Özel süreler." : $"Önayar: {s.PresetName()}.", 28, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
             foreach (RoomSettings.Timer t in Enum.GetValues(typeof(RoomSettings.Timer)))
             {
@@ -2596,7 +2604,7 @@ namespace FitneFesat.Game
                 Ui.Label(col, "Basit modda yalnız Ahali ve Fedai (katil) vardır. Subaşı, özel roller ve tarafsızlar çıkmaz.", 30, Ui.Murekkep, TextAnchor.MiddleCenter);
                 StepperRow(col, "Katil sayısı", s.KillersText(), edit, s.CanStepKillers(-1), s.CanStepKillers(1),
                     () => ChangeSettings(x => x.StepKillers(-1)), () => ChangeSettings(x => x.StepKillers(1)));
-                Ui.Label(col, "Otomatik: 6–9 kişide 2, 10–15 kişide 3. Katiller oyuncuların yarısına ulaşamaz (6–7 kişide en çok 2, 8–9 kişide en çok 3).",
+                Ui.Label(col, "Otomatik: 3–5 kişide 1, 6–9 kişide 2, 10–15 kişide 3. Katiller oyuncuların yarısına ulaşamaz: 3–4 kişide en çok 1, 5–6 kişide en çok 2, 7–8 kişide en çok 3.",
                     28, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Italic);
             }
             else Ui.Label(col, $"Subaşı her oyunda bulunur. Ahali ve Fedai boş yerleri doldurur. Kapalı tarafsızların yeri Kasaba'ya geçer. " +
@@ -2717,8 +2725,8 @@ namespace FitneFesat.Game
                 var title = Ui.Label(header.transform, RoleInfo.FactionName(faction), 40, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Bold);
                 Ui.Fill(title.rectTransform);
 
-                string goal = faction == Faction.Kasaba ? "Kumpas üyelerini ve varsa Yamyam’ı saf dışı bırak."
-                    : faction == Faction.Kumpas ? "Ekibinle Kasaba’yı ve varsa Yamyam’ı saf dışı bırak."
+                string goal = faction == Faction.Kasaba ? "Kumpas üyelerini ve varsa Yamyam'ı saf dışı bırak."
+                    : faction == Faction.Kumpas ? "Ekibinle Kasaba'yı ve varsa Yamyam'ı saf dışı bırak."
                     : "Her tarafsız rolün kendi kazanma koşulu vardır.";
                 BandLabel(col, goal, 36, textColor, TextAnchor.MiddleCenter, FontStyle.Normal, textColor == Ui.Krem);
                 foreach (var role in RoleInfo.All.Where(r => RoleInfo.FactionOf(r) == faction))

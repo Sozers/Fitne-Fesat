@@ -88,7 +88,7 @@ namespace FitneFesat.EditorTools
         }
 
         // Komut satırından mağaza AAB'si (Araclar/android_magaza_aab.ps1 çağırır). Parolalar yalnız ortam
-        // değişkenlerinden okunur ve projeye yazılmaz; anahtar ayarları derlemeden sonra eski hâline döner.
+        // değişkenlerinden okunur ve projeye yazılmaz; anahtar ayarları derlemeden sonra eski haline döner.
         //   FF_ANAHTAR          yükleme anahtarının yolu (varsayılan Imza/yukleme.keystore)
         //   FF_ANAHTAR_ADI      anahtarın takma adı (varsayılan fitnefesat)
         //   FF_ANAHTAR_PAROLA   anahtar deposunun parolası

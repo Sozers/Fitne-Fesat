@@ -11,6 +11,9 @@ namespace FitneFesat.Core
         {
             switch (players)
             {
+                case 3: kasaba = 2; kumpas = 1; tarafsiz = 0; return true;
+                case 4: kasaba = 3; kumpas = 1; tarafsiz = 0; return true;
+                case 5: kasaba = 4; kumpas = 1; tarafsiz = 0; return true;
                 case 6: kasaba = 4; kumpas = 2; tarafsiz = 0; return true;
                 case 7: kasaba = 5; kumpas = 2; tarafsiz = 0; return true;
                 case 8: kasaba = 5; kumpas = 2; tarafsiz = 1; return true;
@@ -37,7 +40,7 @@ namespace FitneFesat.Core
         public static List<Role> Draw(int players, Random rng, RoomSettings settings = null)
         {
             if (!TryGetCounts(players, out int kasaba, out int kumpas, out int tarafsiz))
-                throw new ArgumentOutOfRangeException(nameof(players), "Oyuncu sayısı 6 ile 15 arasında olmalı.");
+                throw new ArgumentOutOfRangeException(nameof(players), "Oyuncu sayısı 3 ile 15 arasında olmalı.");
             if (settings != null && settings.IsSimple)
             {
                 int k = SimpleKillers(players, settings.killers);
@@ -98,7 +101,7 @@ namespace FitneFesat.Core
         }
 
         // Basit modda katil sayısı: ayar 0 ise taraf tablosundaki Kumpas sayısı. Katiller hiçbir zaman
-        // oyuncuların yarısına ulaşmaz (6 kişide en çok 2).
+        // oyuncuların yarısına ulaşmaz (5–6 kişide en çok 2).
         public static int SimpleKillers(int players, int setting)
         {
             TryGetCounts(players, out _, out int kumpas, out _);

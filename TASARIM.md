@@ -10,7 +10,7 @@ Durum: ilk sürüm. Kaynak: yapımcının roller ve mekanikler belgesi; boşlukl
 - Telefon ile yüz yüze olanın ayrımı: gece eylemleri, sonuçlar ve oylama telefondan yapılır; konuşma ve tartışma yüz yüze yapılır.
 - Yönetim: oyun kendi kendini yönetir. Aşamaları, süreleri, gece çözümünü ve açıklamaları uygulama yürütür; anlatıcı ya da yönetici oyuncu gerekmez.
 - Platform: Android ve iOS. Ekran: yalnız mobil, dikey.
-- Oyuncu sayısı: 6–15.
+- Oyuncu sayısı: 6–15 önerilir. Oyun en az 3 kişiyle başlar; 6 kişiden azsa lobi uyarır ve oda sahibinden onay ister.
 - Oyun ücretsizdir, reklamlıdır. Reklam ağı Google AdMob. Yapımcının 24 Aralık kararı: reklam yalnız lobide, ekranın üstünde küçük şerit (13. bölüm, Reklam). Gece, tartışma, oylama, oyun sonu ve öteki oyun ekranlarında reklam gösterilmez. Reklamın ayrıntılarından yapımcının isteğiyle Claude sorumludur.
 - İlke: derinlik karmaşık kurallardan değil, roller arasındaki etkileşimlerden ve oyuncuların birbirine söylediği yalanlardan gelir. Saldırı ve savunma seviyeleri, karmaşık bağışıklıklar ve ölüm sonrası saldırılar şimdilik yoktur.
 
@@ -232,6 +232,9 @@ Saldırılar aynı anda gerçekleşmiş sayılır. Örneğin Kabadayı ile Yamya
 
 | Oyuncu | Kasaba | Kumpas | Tarafsız |
 | --- | --- | --- | --- |
+| 3 | 2 | 1 | 0 |
+| 4 | 3 | 1 | 0 |
+| 5 | 4 | 1 | 0 |
 | 6 | 4 | 2 | 0 |
 | 7 | 5 | 2 | 0 |
 | 8 | 5 | 2 | 1 |
@@ -243,7 +246,7 @@ Saldırılar aynı anda gerçekleşmiş sayılır. Örneğin Kabadayı ile Yamya
 | 14 | 9 | 3 | 2 |
 | 15 | 10 | 3 | 2 |
 
-Kumpas en çok 3 kişidir. Yalnız Ahali ve Fedai birden fazla çıkabilir; öteki roller bir oyunda en çok bir kez bulunur.
+Kumpas en çok 3 kişidir. 3–5 kişilik oyunlar önerilen sayının altındadır: roller az olur, oyun çabuk biter. Lobi bunu yazar, oda sahibi başlatırken onaylar. Yalnız Ahali ve Fedai birden fazla çıkabilir; öteki roller bir oyunda en çok bir kez bulunur.
 
 **Rol seçimi: rastgele.** Taraf sayıları yukarıdaki tablodan gelir; her taraftaki roller rastgele seçilir.
 - Kasaba: Subaşı her oyunda bulunur. Kalan her yer için 6 özel rol (Ağa, Kadı, Kabadayı, Hekim, Gözcü, Çengi) ile Ahali arasından rastgele seçilir. Özel roller birer kez çıkabilir, Ahali birden fazla çıkabilir.
@@ -376,7 +379,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Yedi kayıt `Assets/Resources/Sesler/` klasöründedir. Bir dosya eksikse o aşamada önceki kodla üretilen ses kullanılır. Titreşim her telefonda ayrı yönetilir.
 
 **Müzik**
-- Menüde ve gündüz (sabah, tartışma, oylama, divan, hüküm, idam) kanun, gece bendirle Düyek usûlü çalar. Oyun sonunda müzik susar, oyun sonu çanları duyulur. Oryantalist "egzotik" parçalar yerine Osmanlı ve Türk makam müziğinin gerçek sazları ve usûlleri seçildi. Cızırtılı eski plak kayıtları kullanılmaz.
+- Menüde ve gündüz (sabah, tartışma, oylama, divan, hüküm, idam) kanun, gece bendirle Düyek usulü çalar. Oyun sonunda müzik susar, oyun sonu çanları duyulur. Oryantalist "egzotik" parçalar yerine Osmanlı ve Türk makam müziğinin gerçek sazları ve usûlleri seçildi. Cızırtılı eski plak kayıtları kullanılmaz.
 - Menüde (Ana menü, Oyna, Ayarlar) her telefon kendi müziğini çalar. Lobide ve oyunda müzik yalnız **oda sahibinin telefonunda** çalar: aşama seslerinde olduğu gibi tek telefon odayı doldurur.
 - Parça değişince eski parça kısılarak kaybolur, yenisi yükselerek gelir. Menüden gündüze geçişte kanun baştan başlamaz. Aşama sesi çalarken müzik kısa süre kısılır.
 - Kanun kaydı 44 saniyedir; tekrarlar arasında 6 saniye sessizlik bırakılır. Düyek döngüsü arasız tekrar eder.
@@ -409,7 +412,7 @@ Yapımcının 24 Aralık isteği: süreler, roller ve bazı kurallar oyunun içi
 
 Yeni oyuncular ve kısa oyunlar için: yalnız Ahali ve katiller.
 - Roller: katiller Fedai'dir (Kumpas), geri kalan herkes Ahali'dir (Kasaba). Subaşı, öteki özel roller ve tarafsızlar çıkmaz.
-- Katil sayısı oda sahibinin ayarıdır. "Otomatik"te 8. bölümdeki tablonun Kumpas sayısıdır: 6–9 kişide 2, 10–15 kişide 3. Elle 1–4 seçilebilir. Katiller hiçbir zaman oyuncuların yarısına ulaşmaz (6–7 kişide en çok 2, 8–9 kişide en çok 3).
+- Katil sayısı oda sahibinin ayarıdır. "Otomatik"te 8. bölümdeki tablonun Kumpas sayısıdır: 3–5 kişide 1, 6–9 kişide 2, 10–15 kişide 3. Elle 1–4 seçilebilir. Katiller hiçbir zaman oyuncuların yarısına ulaşmaz: 3–4 kişide en çok 1, 5–6 kişide en çok 2, 7–8 kişide en çok 3.
 - Gece: katiller birbirini tanır ve birbirlerinin seçimini öneri olarak görür. Zorba olmadığı için hedefi kıdemli Fedai belirler ve saldırıyı o yapar; kıdemli Fedai ölürse sıradaki geçer. Ahali'ye de aynı gece ekranı ve onay düğmesi gösterilir; kimin katil olduğu telefon hareketlerinden anlaşılmaz.
 - Gündüz, yargılama, süreler ve kazanma koşulları Normal modla aynıdır: katillerin hepsi ölünce Kasaba, Ahali'nin hepsi ölünce Kumpas kazanır; kimse ölmeden geçen tur sınırında oyun berabere biter.
 - Basit modda yalnız "bir günde en çok yargılama" ve "beraberlik" kuralları gösterilir; öteki kurallar özel rollerle ilgilidir.

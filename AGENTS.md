@@ -1,6 +1,6 @@
 # Fitne&Fesat — ortak çalışma kuralları
 
-Bu dosya depoda çalışan bütün yapay zekâ yardımcıları (Claude, ChatGPT/Codex) için ortak kuralları tutar. `CLAUDE.md` bu dosyayı içe aktarır; kurallar yalnız burada yazılır.
+Bu dosya depoda çalışan bütün yapay zeka yardımcıları (Claude, ChatGPT/Codex) için ortak kuralları tutar. `CLAUDE.md` bu dosyayı içe aktarır; kurallar yalnız burada yazılır.
 
 ## Oyun
 
@@ -8,7 +8,7 @@ Bu dosya depoda çalışan bütün yapay zekâ yardımcıları (Claude, ChatGPT/
 - Tür: gizli roller ve sosyal çıkarım (gece eylemleri, gündüz tartışma ve oylama).
 - Tema: Osmanlı.
 - Platform: mobil (telefon), Android ve iOS, dikey ekran, Unity. Yalnız gerçek oyuncular, aynı ortamda yüz yüze oynar (bot yok); telefonlar yerel ağ (LAN) üzerinden bağlanır. Oyunu uygulama kendisi yönetir, anlatıcı gerekmez.
-- Oyuncu sayısı: 6–15. Para kazanma: ücretsiz, reklamlı.
+- Oyuncu sayısı: 6–15 önerilir, en az 3. Para kazanma: ücretsiz, reklamlı.
 - Roller, adlar, görseller ve metinler özgündür. Başka oyunların rol adları, karakterleri, sanatı veya metinleri kopyalanmaz; yalnız türün genel mekanikleri kullanılır.
 
 ## Dil

@@ -91,7 +91,7 @@ namespace FitneFesat.Core.Tests
             var s = RoomSettings.Default();
             foreach (var r in new[] { Role.Aga, Role.Cengi, Role.Zorba, Role.Yamyam, Role.Maskara }) s.SetOn(r, false);
             var rng = new Random(3);
-            for (int players = 6; players <= 15; players++)
+            for (int players = 3; players <= 15; players++)
             {
                 Distribution.TryGetCounts(players, out _, out int kumpas, out int tarafsiz);
                 for (int n = 0; n < 200; n++)
@@ -136,10 +136,10 @@ namespace FitneFesat.Core.Tests
             var s = RoomSettings.Default();
             s.mode = (int)RoomSettings.Mode.Basit;
             var rng = new Random(9);
-            for (int players = 6; players <= 15; players++)
+            for (int players = 3; players <= 15; players++)
             {
                 var roles = Distribution.Draw(players, rng, s);
-                int expected = players >= 10 ? 3 : 2;
+                int expected = players >= 10 ? 3 : players >= 6 ? 2 : 1;
                 Assert.AreEqual(players, roles.Count);
                 Assert.AreEqual(expected, roles.Count(r => r == Role.Fedai), players + " kişi");
                 Assert.AreEqual(players - expected, roles.Count(r => r == Role.Ahali), players + " kişi");
@@ -159,6 +159,10 @@ namespace FitneFesat.Core.Tests
             Assert.AreEqual(4, Distribution.SimpleKillers(15, s.killers));
             Assert.AreEqual(2, Distribution.SimpleKillers(6, s.killers));
             Assert.AreEqual(3, Distribution.SimpleKillers(8, s.killers));
+            Assert.AreEqual(1, Distribution.SimpleKillers(3, s.killers));
+            Assert.AreEqual(1, Distribution.SimpleKillers(4, s.killers));
+            Assert.AreEqual(2, Distribution.SimpleKillers(5, s.killers));
+            Assert.AreEqual(3, Distribution.SimpleKillers(7, s.killers));
             Assert.AreEqual("Otomatik", RoomSettings.Default().KillersText());
 
             var bad = new RoomSettings { mode = 7, killers = 99 }.Sanitized();
@@ -178,7 +182,7 @@ namespace FitneFesat.Core.Tests
         // Basit modda her grup büyüklüğü için 20 tam oyun: oyun biter, kazanan Kasaba ya da Kumpas
         // (ya da beraberlik), roller yalnız Ahali ve Fedai.
         [Test]
-        public void BasitModdaOyunlarSonaErer([Range(6, 15)] int count)
+        public void BasitModdaOyunlarSonaErer([Range(3, 15)] int count)
         {
             var s = RoomSettings.Default();
             s.mode = (int)RoomSettings.Mode.Basit;
