@@ -594,8 +594,7 @@ namespace FitneFesat.Game
         System.Collections.IEnumerator MenuShots()
         {
             System.IO.Directory.CreateDirectory(shotDir);
-            // Açılış (stüdyo kartı ve amblem) yaklaşık 3 saniye sürer; menü ondan sonra görünür.
-            yield return new WaitForSecondsRealtime(4f);
+            while (root.Find("Giris") != null) yield return null;
             yield return Snap("Ana_menu");
             foreach (var next in new[] { Page.Play, Page.Settings })
             {
@@ -854,13 +853,8 @@ namespace FitneFesat.Game
 
         // ------------------------------------------------------------ Açılış: stüdyo logosu
         //
-        // Önce Mysterious Cengaver kartı (yaklaşık 1,7 sn), sonra oyunun amblemi (yaklaşık 1,2 sn), ardından
-        // menüye karışarak kaybolur. Dokununca hemen geçilir. Reklam onayı (gerekirse) açılıştan sonra sorulur.
-        // Unity'nin kendi açılış ekranı kapalıdır (MobileArt.ConfigureLaunch).
-
+        // Dokununca atlanabilen stüdyo kartı doğrudan ana menüye geçer.
         const float IntroSeconds = 1.7f;
-        const float IntroCrossSeconds = 0.45f;
-        const float IntroEmblemSeconds = 1.2f;
         const float IntroFadeSeconds = 0.55f;
 
         void ShowStudioIntro()
@@ -884,20 +878,6 @@ namespace FitneFesat.Game
             var tap = layer.gameObject.AddComponent<Button>();
             tap.transition = Selectable.Transition.None;
             tap.onClick.AddListener(() => skip = true);
-
-            // Oyunun amblemi kartın arkasında bekler, kart kaybolurken belirir.
-            CanvasGroup emblemGroup = null;
-            if (art.gameSplash != null)
-            {
-                var emblem = Ui.Panel(layer.transform, Color.white, "Amblem");
-                emblem.sprite = art.gameSplash;
-                emblem.raycastTarget = false;
-                var fitter = emblem.gameObject.AddComponent<AspectRatioFitter>();
-                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-                fitter.aspectRatio = art.gameSplash.rect.width / art.gameSplash.rect.height;
-                emblemGroup = emblem.gameObject.AddComponent<CanvasGroup>();
-                emblemGroup.alpha = 0f;
-            }
 
             // Beyaz, köşeleri yuvarlak kart; içinde logo.
             var card = Ui.Panel(layer.transform, Color.white, "Kart");
@@ -945,21 +925,6 @@ namespace FitneFesat.Game
                 textGroup.alpha = kt;
                 trt.anchoredPosition = new Vector2(0, -410f - 24f * (1f - kt));
                 yield return null;
-            }
-
-            if (emblemGroup != null && !skip)
-            {
-                for (float t = 0f; t < IntroCrossSeconds && !skip; t += Time.unscaledDeltaTime)
-                {
-                    float k = t / IntroCrossSeconds;
-                    cardGroup.alpha = textGroup.alpha = 1f - k;
-                    emblemGroup.alpha = k;
-                    yield return null;
-                }
-                cardGroup.alpha = textGroup.alpha = 0f;
-                emblemGroup.alpha = 1f;
-                if (!string.IsNullOrEmpty(shotDir)) StartCoroutine(Snap("Amblem"));
-                for (float t = 0f; t < IntroEmblemSeconds && !skip; t += Time.unscaledDeltaTime) yield return null;
             }
 
             layer.raycastTarget = false;
@@ -1128,12 +1093,12 @@ namespace FitneFesat.Game
             Ui.Fit(title, 42, 84);
 
             var bar = Ui.Rect("MenuTuslari", pageRoot);
-            bar.anchorMin = new Vector2(.126f, 0);
-            bar.anchorMax = new Vector2(.874f, 0);
+            bar.anchorMin = new Vector2(.11f, 0);
+            bar.anchorMax = new Vector2(.89f, 0);
             bar.pivot = new Vector2(.5f, 0);
-            bar.sizeDelta = new Vector2(0, 132f * size);
-            bar.anchoredPosition = new Vector2(0, 14f * size);
-            var play = Ui.Button(bar, "Oyna", () => OpenPage(Page.Play), Ui.Look.Confirm, 68, 158);
+            bar.sizeDelta = new Vector2(0, 140f * size);
+            bar.anchoredPosition = new Vector2(0, 12f * size);
+            var play = Ui.Button(bar, "Oyna", () => OpenPage(Page.Play), Ui.Look.Confirm, 72, 158);
             Ui.Region((RectTransform)play.transform, .185f, 0, .815f, 1);
             RoundButton(bar, 0, "Nasıl oynanır", art.iconHowto, ShowHowTo);
             RoundButton(bar, .84f, "Ayarlar", art.iconSettings, () => OpenPage(Page.Settings));
@@ -1157,10 +1122,10 @@ namespace FitneFesat.Game
             var scroll = Ui.Scroll(pageRoot, out var col, 25, 62);
             Ui.Fill((RectTransform)scroll.transform, 0, 0, 0, 210);
             Banner(col, title, 76, 240);
-            var back = Ui.Button(pageRoot, "Ana menü", () => OpenPage(Page.Menu), Ui.Look.Normal, 48, 142, icon: art.iconBack);
+            var back = Ui.Button(pageRoot, "Ana menü", () => OpenPage(Page.Menu), Ui.Look.Normal, 50, 152, icon: art.iconBack);
             var rt = (RectTransform)back.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(.5f, 0);
-            rt.sizeDelta = new Vector2(676, 142);
+            rt.sizeDelta = new Vector2(712, 152);
             rt.anchoredPosition = new Vector2(0, 129);
             return col;
         }
@@ -1173,13 +1138,13 @@ namespace FitneFesat.Game
             nameInput = Ui.Input(col, "Adını yaz", playerName);
             nameInput.characterLimit = 16;
             nameInput.onValueChanged.AddListener(value => playerName = value.Trim());
-            Ui.Button(col, "Oda kur", CreateRoom, Ui.Look.Confirm, 54, 155, icon: art.iconHost);
+            Ui.Button(col, "Oda kur", CreateRoom, Ui.Look.Confirm, 56, 166, icon: art.iconHost);
             menuMessage = Ui.Label(col, message, 38, new Color32(255, 205, 174, 255), TextAnchor.MiddleCenter);
             Heading(col, "Yakındaki odalar", art.iconLobby);
             roomsBox = Ui.Column(col, 16);
             var manual = Ui.Column(col, 16);
             Ui.Button(col, "IP adresiyle katıl", () => manual.gameObject.SetActive(!manual.gameObject.activeSelf),
-                Ui.Look.Normal, 46, 134, icon: art.iconJoin);
+                Ui.Look.Normal, 48, 146, icon: art.iconJoin);
             manual.SetAsLastSibling();
             Ui.Label(manual, "Oda sahibinin IP adresi", 38, Ui.Krem);
             addressInput = Ui.Input(manual, "Örn. 192.168.1.20", PlayerPrefs.GetString(PrefAddress, ""));
@@ -1189,7 +1154,7 @@ namespace FitneFesat.Game
                 if (address.Length == 0) PlayError("Oda sahibinin IP adresini yaz.");
                 else if (RoomAddress.Parse(address, out var ip, out var port)) JoinRoom(ip, port);
                 else PlayError("Oda sahibinin ekranındaki IP adresini ve varsa bağlantı noktasını yaz.");
-            }, Ui.Look.Confirm, 46, 134);
+            }, Ui.Look.Confirm, 48, 146);
             manual.gameObject.SetActive(false);
         }
 
@@ -1283,9 +1248,9 @@ namespace FitneFesat.Game
 
         void GuideLinks(Transform parent)
         {
-            var links = Ui.Row(parent, 14, 112);
-            Ui.Button(links, "Roller", ShowRoleCodex, Ui.Look.Normal, 40, 112);
-            Ui.Button(links, "Oyun modları", ShowModes, Ui.Look.Normal, 40, 112);
+            var links = Ui.Row(parent, 14, 124);
+            Ui.Button(links, "Roller", ShowRoleCodex, Ui.Look.Normal, 42, 124);
+            Ui.Button(links, "Oyun modları", ShowModes, Ui.Look.Normal, 42, 124);
         }
 
         void ShowModes()
@@ -1301,7 +1266,7 @@ namespace FitneFesat.Game
             Section("Basit · İlk oyun için", "Yalnızca Ahali ve Fedailer var. Ahali gündüz katilleri bulup divana çıkarmaya çalışır. Fedailer gece tek bir hedefe saldırır. Kıdemli Fedai hedefi seçer, diğerleri öneride bulunur.");
             Section("Normal · Özel roller", "Kasaba bilgi toplar ve birbirini korur. Kumpas gizlice saldırır. Tarafsızlar kendi hedeflerinin peşindedir. Örneğin Subaşı birini araştırabilir, Müfteri ise masum birini şüpheli gösterebilir.");
             Section("Süre seçimi", "Her iki modda da Hızlı, Klasik veya Rahat seçebilirsin. Tartışmaya daha çok zaman ayırmak için Rahat seç. Aşama sürelerini tek tek de değiştirebilirsin.");
-            Ui.Button(col, "Rolleri incele", ShowRoleCodex, Ui.Look.Normal, 40, 112);
+            Ui.Button(col, "Rolleri incele", ShowRoleCodex, Ui.Look.Normal, 42, 124);
         }
 
         static bool Enabled(string key) => PlayerPrefs.GetInt(key, 1) == 1;
@@ -1344,7 +1309,7 @@ namespace FitneFesat.Game
             foreach (var r in rooms)
             {
                 var room = r;
-                Ui.Button(roomsBox, room.Name, () => JoinRoom(room.Address, room.Port), Ui.Look.Normal, 46, 140, icon: art.iconJoin);
+                Ui.Button(roomsBox, room.Name, () => JoinRoom(room.Address, room.Port), Ui.Look.Normal, 48, 150, icon: art.iconJoin);
             }
         }
 
@@ -1394,7 +1359,7 @@ namespace FitneFesat.Game
             Ui.Label(body, $"Süreler: <b>{rs.PresetName()}</b>  ·  Tartışma {rs.Seconds(RoomSettings.Timer.Tartisma)} sn  ·  Gece {rs.Seconds(RoomSettings.Timer.Gece)} sn\n" +
                 rolesLine + (rs.RulesAreDefault ? "" : "  ·  Kurallar değişti"),
                 34, Ui.Krem, TextAnchor.MiddleCenter);
-            Ui.Button(body, isHost ? "Oda ayarları" : "Oda ayarlarını gör", () => ShowRoomSettings(), Ui.Look.Primary, 42, 126, icon: art.iconSettings);
+            Ui.Button(body, isHost ? "Oda ayarları" : "Oda ayarlarını gör", () => ShowRoomSettings(), Ui.Look.Primary, 46, 138, icon: art.iconSettings);
             GuideLinks(body);
             if (!isHost) Ui.Label(body, "Oda sahibinin oyunu başlatması bekleniyor…", 40, Ui.Krem, TextAnchor.MiddleCenter, FontStyle.Italic);
 
@@ -1402,7 +1367,7 @@ namespace FitneFesat.Game
             if (!string.IsNullOrEmpty(msg)) Ui.Label(body, msg, 38, new Color32(0xFF, 0xB4, 0xA8, 0xFF), TextAnchor.MiddleCenter);
 
             ActionButton(isHost ? "Odayı kapat" : "Odadan çık", () => Confirm(isHost ? "Odayı kapat?" : "Odadan çık?",
-                isHost ? "Odadaki herkesin bağlantısı kopar." : "İstersen yeniden katılabilirsin.", "Evet", () => Leave()), Ui.Look.Danger, icon: art.iconExit);
+                isHost ? "Odadaki herkesin bağlantısı kopar." : "İstersen yeniden katılabilirsin.", "Evet", () => Leave()), Ui.Look.Danger, icon: isHost ? null : art.iconExit);
             if (isHost)
             {
                 SoundToggle(body, "Aşama sesi");
@@ -1444,14 +1409,16 @@ namespace FitneFesat.Game
         enum Tab { Kasaba, Rolum, Gunluk, Roller }
 
         const float TopHeight = 190f;
-        const float TabHeight = 177f;
-        const float ActionHeight = 176f;
+        // Mavi zemin uzarken üstteki lale şeridi sabit kalır. İki sıra da aynı ölçüleri kullanır.
+        const int BarButtonHeight = 156;
+        const int BarTop = 54;
+        const int BarBottom = 16;
+        const int BarHeight = BarTop + BarButtonHeight + BarBottom;
 
         Tab tab = Tab.Kasaba;
         RectTransform actionBar;
         RectTransform tabBar;
         bool frameHasTop;
-        bool frameHasTabs;
         bool revealForShot;
         readonly List<(string label, Action act, Ui.Look look, bool enabled, Sprite icon)> actions =
             new List<(string, Action, Ui.Look, bool, Sprite)>();
@@ -1465,7 +1432,6 @@ namespace FitneFesat.Game
         void BuildFrame(bool withTop, bool withTabs)
         {
             frameHasTop = withTop;
-            frameHasTabs = withTabs;
 
             if (withTop)
             {
@@ -1502,37 +1468,25 @@ namespace FitneFesat.Game
 
             bodyScroll = Ui.Scroll(pageRoot, out body, 26, 40);
 
-            actionBar = Ui.Rect("EylemCubugu", pageRoot);
-            var abg = actionBar.gameObject.AddComponent<Image>();
-            Ui.Skin(abg, art.bottomBand, ActionHeight);
-            var layout = actionBar.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 20;
-            layout.padding = new RectOffset(32, 32, 18, 18);
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = true;
+            tabBar = withTabs ? BottomBar("Sekmeler", 0, 20, 10) : null;
+            actionBar = BottomBar("EylemCubugu", withTabs ? BarHeight : 0, 24, 16);
+        }
 
-            if (withTabs)
-            {
-                tabBar = Ui.Rect("Sekmeler", pageRoot);
-                var tbg = tabBar.gameObject.AddComponent<Image>();
-                Ui.Skin(tbg, art.bottomBand, TabHeight);
-                var tl = tabBar.gameObject.AddComponent<HorizontalLayoutGroup>();
-                tl.spacing = 12;
-                tl.padding = new RectOffset(20, 20, 25, 9);
-                tl.childControlWidth = true;
-                tl.childControlHeight = true;
-                tl.childForceExpandWidth = true;
-                tl.childForceExpandHeight = true;
-                var trt = tabBar;
-                trt.anchorMin = new Vector2(0, 0);
-                trt.anchorMax = new Vector2(1, 0);
-                trt.pivot = new Vector2(0.5f, 0);
-                trt.sizeDelta = new Vector2(0, TabHeight);
-                trt.anchoredPosition = Vector2.zero;
-            }
-            else tabBar = null;
+        RectTransform BottomBar(string name, float bottom, int margin, int spacing)
+        {
+            var bar = Ui.Rect(name, pageRoot);
+            bar.anchorMin = Vector2.zero;
+            bar.anchorMax = Vector2.right;
+            bar.pivot = new Vector2(.5f, 0);
+            bar.sizeDelta = new Vector2(0, BarHeight);
+            bar.anchoredPosition = new Vector2(0, bottom);
+            Ui.Skin(bar.gameObject.AddComponent<Image>(), art.bottomBand, 120);
+            var layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.padding = new RectOffset(margin, margin, BarTop, BarBottom);
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = true;
+            return bar;
         }
 
         // Eylem çubuğuna düğme ekler; RenderGame/RenderLobby sonunda FlushActions ile çizilir.
@@ -1549,17 +1503,12 @@ namespace FitneFesat.Game
             foreach (var a in actions)
             {
                 var act = a.act;
-                Ui.Button(actionBar, a.label, act == null ? null : new UnityEngine.Events.UnityAction(act), a.look, actions.Count > 2 ? 38 : 46, ActionHeight - 36, a.enabled, a.icon);
+                Ui.Button(actionBar, a.label, act == null ? null : new UnityEngine.Events.UnityAction(act), a.look, actions.Count > 2 ? 42 : 50, BarButtonHeight, a.enabled, a.icon);
             }
             actions.Clear();
 
-            float bottom = frameHasTabs ? TabHeight : 0f;
-            actionBar.anchorMin = new Vector2(0, 0);
-            actionBar.anchorMax = new Vector2(1, 0);
-            actionBar.pivot = new Vector2(0.5f, 0);
-            actionBar.sizeDelta = new Vector2(0, ActionHeight);
-            actionBar.anchoredPosition = new Vector2(0, bottom);
-            Ui.Fill((RectTransform)bodyScroll.transform, 0, frameHasTop ? TopHeight : 0f, 0, bottom + (any ? ActionHeight : 0f));
+            float bottom = actionBar.anchoredPosition.y + (any ? BarHeight : 0);
+            Ui.Fill((RectTransform)bodyScroll.transform, 0, frameHasTop ? TopHeight : 0f, 0, bottom);
         }
 
         void BuildTabs()
@@ -1575,9 +1524,9 @@ namespace FitneFesat.Game
                     tab = t;
                     bodyScroll.verticalNormalizedPosition = 1;
                     dirty = true;
-                }, tab == t ? Ui.Look.Selected : Ui.Look.Normal, 36, TabHeight - 34);
+                }, tab == t ? Ui.Look.Selected : Ui.Look.Normal, 40, BarButtonHeight);
                 b.transition = Selectable.Transition.ColorTint;
-                Ui.Skin((Image)b.targetGraphic, art.smallButton, TabHeight - 34);
+                Ui.Skin((Image)b.targetGraphic, art.smallButton, BarButtonHeight);
                 if (icon == null) return;
                 var trt = Ui.ButtonText(b).rectTransform;
                 trt.anchorMin = new Vector2(0, .115f);
@@ -1862,13 +1811,13 @@ namespace FitneFesat.Game
                         int role = i;
                         items.Add((view.choices2[i], () => Send(Commands.Claim, role), view.selected2 == i ? Ui.Look.Selected : Ui.Look.Normal));
                     }
-                    ButtonRows(body, items, 2, 116, 40);
+                    ButtonRows(body, items, 2, 126, 42);
                     break;
 
                 case PromptModes.Execute:
-                    var row = Ui.Row(body, 20, 150);
-                    Ui.Button(row, "İnfaz et", () => Send(Commands.Execute, 1), view.executeOn ? Ui.Look.Danger : Ui.Look.Normal, 46, 150);
-                    Ui.Button(row, "Bağışla", () => Send(Commands.Execute, 0), !view.executeOn ? Ui.Look.Selected : Ui.Look.Normal, 46, 150);
+                    var row = Ui.Row(body, 20, BarButtonHeight);
+                    Ui.Button(row, "İnfaz et", () => Send(Commands.Execute, 1), view.executeOn ? Ui.Look.Danger : Ui.Look.Normal, 50, BarButtonHeight);
+                    Ui.Button(row, "Bağışla", () => Send(Commands.Execute, 0), !view.executeOn ? Ui.Look.Selected : Ui.Look.Normal, 50, BarButtonHeight);
                     break;
 
                 default:
@@ -2226,7 +2175,7 @@ namespace FitneFesat.Game
                 string text = t;
                 quick.Add((text, () => SetNote(text), notes.TryGetValue(id, out var cur) && cur == text ? Ui.Look.Selected : Ui.Look.Normal));
             }
-            ButtonRows(col, quick, 2, 116, 36);
+            ButtonRows(col, quick, 2, 126, 38);
 
             Ui.Label(col, "Söylediği rol", 38, Ui.Murekkep, TextAnchor.MiddleCenter, FontStyle.Bold);
             var roles = new List<(string, Action, Ui.Look)>();
@@ -2235,7 +2184,7 @@ namespace FitneFesat.Game
                 string text = RoleInfo.Name(r) + "?";
                 roles.Add((RoleInfo.Name(r), () => SetNote(text), notes.TryGetValue(id, out var cur) && cur == text ? Ui.Look.Selected : Ui.Look.Normal));
             }
-            ButtonRows(col, roles, 2, 108, 34);
+            ButtonRows(col, roles, 2, 118, 36);
             if (notes.ContainsKey(id)) Ui.Button(col, "Notu sil", () => SetNote(null), Ui.Look.Danger, 38, 116);
         }
 

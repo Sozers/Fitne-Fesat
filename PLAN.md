@@ -46,7 +46,7 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 - [x] Başlangıç, gece, sabah, oylama, divan, idam ve oyun sonu için [yedi ses kaydı](Assets/Resources/Sesler/) eklendi. Aşama sesleri yalnız oda sahibinden çalıyor. Dokunma sesi yok. Ses ve titreşim kapatılabiliyor.
 - [x] Müzik eklendi: menüde ve gündüz kanun, gece bendirle Düyek usûlü ([kayıtlar](Assets/Resources/Muzik/), telifsiz, Wikimedia Commons). Oyunda ve lobide yalnız oda sahibinden çalıyor, aşama sesinde kısılıyor. Ayarlar'da aç/kapa, üç ses seviyesi ve Künye ekranı var (Claude, 29 Aralık).
 - [x] Divan, Hüküm, Son sözler ve İdam ekranlarında portre büyüdü; oyuncunun adı portrenin altındaki kartuşta, yönergeler alttaki meydanın üstünde ve şeritte (Claude, 28 Aralık).
-- [x] Açılış: Unity'nin açılış ekranı yerine önce Mysterious Cengaver Studios kartı (Realmbreaker'daki gibi beyaz kart, altında "SUNAR"), sonra oyunun amblemi.
+- [x] Açılışta Mysterious Cengaver Studios kartından doğrudan ana menüye geçilir.
 
 ### Derleme ve doğrulama
 - [x] [98 otomatik testin](Tests/FitneFesat.Core.Tests/) tamamı geçti. Testler oda ayarlarını, Basit modu (her grup büyüklüğü için 20 tam oyun), dönüş biletini, önceki protokollerin reddini, oyun kurallarını, adres girişini ve oyun sonu reklam koşullarını kapsıyor. Her oyuncu sayısı için 30'ar oyun olmak üzere 6–15 kişilik toplam 300 senaryoda rol görünürlüğü, oylama ve sonuçlar denetleniyor.

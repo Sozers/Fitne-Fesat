@@ -160,8 +160,7 @@ namespace FitneFesat.EditorTools
                     PlayerSettings.SetPlatformIcons(target, kind, slots);
                 }
             }
-            // Unity'nin açılış ekranı kapalı. Açılış oyunun içinde gösterilir: önce Mysterious Cengaver
-            // stüdyo kartı, ardından bu amblem (splash.png), sonra menü (AppMain.StudioIntro).
+            // AppMain.StudioIntro stüdyo kartından doğrudan menüye geçer.
             // Yükleme anındaki boş ekran, kartın zeminiyle aynı gece rengindedir.
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.showUnityLogo = false;

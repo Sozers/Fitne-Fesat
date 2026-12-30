@@ -340,7 +340,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Sabah ve günlükteki bildirimler olay türünün simgesiyle gösterilir. Özel bilgi ve simgesi yalnızca ilgili oyuncuya iletilir. Oyun sonu arka planı Kasaba, Kumpas, Yamyam veya beraberlik sonucuna göre belirlenir.
 
 **Ekran düzeni (oyun boyunca aynı)**
-- Üst şerit güneş veya dolunay simgesi, aşamanın adı, kalan süre ve süre çubuğunu gösterir. Alt sekmelerin simgeleri ve adları birlikte görünür.
+- Üst şerit güneş veya dolunay simgesi, aşamanın adı, kalan süre ve süre çubuğunu gösterir. Alt sekmelerin simgeleri ve adları birlikte görünür. Eylem ve sekme düğmeleri, altın süslemenin altında kalan mavi alanın içine yerleşir.
 - Ortada kaydırılan içerik: önce ne yapılacağını söyleyen tek, büyük bir yönerge; altında oyuncu ızgarası.
 - Altta, başparmağın eriştiği yerde, sabit **eylem çubuğu**: aşamanın asıl düğmesi ("Geceyi onayla", "Oyumu geri çek", "Suçlu" / "Masum", "Yeni oyun") ve role özgü gündüz eylemi (Ağa'nın açıklaması, Kadı'nın zindan seçimi). Kaydırmadan hep görünür.
 - En altta **sekmeler**: Kasaba (oyun), Rolüm, Günlük, Roller. Aşama değişince Kasaba sekmesine dönülür.
@@ -384,7 +384,7 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Kayıtlar `Assets/Resources/Muzik/` klasöründedir, ikisi de Wikimedia Commons'tandır: `Kanun.ogg` ("Turkish Kanun Sample", Ariel Qassis, CC BY-SA 2.5, künye zorunlu) ve `Duyek.ogg` ("Düyek (60 bpm)", Anomyq, CC0). Künye Ayarlar > Künye ekranındadır.
 
 **Açılış**
-- Unity'nin kendi açılış ekranı kapalıdır. Uygulama açılınca önce Mysterious Cengaver Studios kartı (beyaz kartta logo, altında "SUNAR") yaklaşık 1,7 saniye, ardından oyunun lale ve hançerli amblemi (`UI/Arayuz/Uygulama/splash.png`, uygulama simgesiyle aynı, maskesiz) yaklaşık 1,2 saniye görünür, sonra menüye karışarak kaybolur. Dokununca hemen geçilir.
+- Açılışta yaklaşık 1,7 saniye boyunca Mysterious Cengaver Studios kartı ve "SUNAR" yazısı görünür. Kart doğrudan ana menüye geçer. Dokunarak atlanabilir.
 
 **Reklam**
 - Ağ: Google AdMob. Yer: lobi, ekranın üstünde, güvenli alanın hemen altında 320×50 şerit; lobi içeriği şeridin altına kayar. Oyun ekranlarında (gece, tartışma, oylama, yargılama) reklam yoktur.
