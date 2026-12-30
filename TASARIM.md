@@ -379,12 +379,12 @@ Yapımcının isteğiyle türün yerleşik kurallarına göre kararlaştırıld�
 - Yedi kayıt `Assets/Resources/Sesler/` klasöründedir. Bir dosya eksikse o aşamada önceki kodla üretilen ses kullanılır. Titreşim her telefonda ayrı yönetilir.
 
 **Müzik**
-- Menüde ve gündüz (sabah, tartışma, oylama, divan, hüküm, idam) kanun, gece bendirle Düyek usulü çalar. Oyun sonunda müzik susar, oyun sonu çanları duyulur. Oryantalist "egzotik" parçalar yerine Osmanlı ve Türk makam müziğinin gerçek sazları ve usûlleri seçildi. Cızırtılı eski plak kayıtları kullanılmaz.
+- Menüde "Muzip" çalar: Nihavend makamında, kıvrak Sofyan usulünde şen ve muzip bir kanun ve bendir parçası (ihanet oyununa göz kırpar, ama arka planda kalır). Gündüz (sabah, tartışma, oylama, divan, hüküm, idam) kanun, gece bendirle Düyek usulü çalar. Oyun sonunda müzik susar, oyun sonu çanları duyulur. Oryantalist "egzotik" parçalar yerine Osmanlı ve Türk makam müziğinin gerçek sazları ve usulleri seçildi. Cızırtılı eski plak kayıtları kullanılmaz.
 - Menüde (Ana menü, Oyna, Ayarlar) her telefon kendi müziğini çalar. Lobide ve oyunda müzik yalnız **oda sahibinin telefonunda** çalar: aşama seslerinde olduğu gibi tek telefon odayı doldurur.
-- Parça değişince eski parça kısılarak kaybolur, yenisi yükselerek gelir. Menüden gündüze geçişte kanun baştan başlamaz. Aşama sesi çalarken müzik kısa süre kısılır.
-- Kanun kaydı 44 saniyedir; tekrarlar arasında 6 saniye sessizlik bırakılır. Düyek döngüsü arasız tekrar eder.
+- Parça değişince eski parça kısılarak kaybolur, yenisi yükselerek gelir. Aşama sesi çalarken müzik kısa süre kısılır.
+- Muzip 37 saniyelik kesintisiz bir döngüdür: sonu başa bağlanır, yankı kuyruğu başa katlanır. Kanun kaydı 44 saniyedir; tekrarlar arasında 6 saniye sessizlik bırakılır. Düyek döngüsü arasız tekrar eder.
 - Müzik Ayarlar'dan açılıp kapatılır, Kısık, Orta veya Yüksek seviye seçilir. Oda sahibi lobiden ve Günlük sekmesinden de değiştirebilir.
-- Kayıtlar `Assets/Resources/Muzik/` klasöründedir, ikisi de Wikimedia Commons'tandır: `Kanun.ogg` ("Turkish Kanun Sample", Ariel Qassis, CC BY-SA 2.5, künye zorunlu) ve `Duyek.ogg` ("Düyek (60 bpm)", Anomyq, CC0). Künye Ayarlar > Künye ekranındadır.
+- Kayıtlar `Assets/Resources/Muzik/` klasöründedir. `Muzip.wav` Fitne&Fesat için bestelendi; Freesound'taki gerçek kanun notaları (Barış Bozkurt, CompMusic, CC0) ve bendir vuruşlarıyla (Eren Ergen, CC0) `Araclar/MenuMuzigi/` programıyla üretilir. Öteki ikisi Wikimedia Commons'tandır: `Kanun.ogg` ("Turkish Kanun Sample", Ariel Qassis, CC BY-SA 2.5, künye zorunlu) ve `Duyek.ogg` ("Düyek (60 bpm)", Anomyq, CC0). Künye Ayarlar > Künye ekranındadır.
 
 **Açılış**
 - Açılışta yaklaşık 1,7 saniye boyunca Mysterious Cengaver Studios kartı ve "SUNAR" yazısı görünür. Kart doğrudan ana menüye geçer. Dokunarak atlanabilir.

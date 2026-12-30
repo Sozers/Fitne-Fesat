@@ -3,7 +3,8 @@ using UnityEngine;
 namespace FitneFesat.Game
 {
     // Arka plan müziği (TASARIM.md 13. bölüm, Müzik):
-    // - Menüde ve gündüz kanun, gece bendirle Düyek usulü çalar. Oyun sonunda müzik susar.
+    // - Menüde "Muzip" (Nihavend, kanun ve bendir), gündüz kanun, gece bendirle Düyek usulü çalar.
+    //   Oyun sonunda müzik susar.
     // - Oyun sırasında ve lobide yalnız oda sahibinin telefonunda çalar; aşama sesleri gibi
     //   tek telefon odayı doldurur, on telefon aynı parçayı kaymış çalmaz.
     // - Parça değişince eski parça kısılarak kaybolur, yenisi yükselerek gelir.
@@ -18,10 +19,10 @@ namespace FitneFesat.Game
         const float FadeSeconds = 1.5f;
         const float DuckLevel = 0.35f;
 
-        // Kanun kaydı kısa (44 sn); her tekrarın arasında kısa bir sessizlik bırakılır, kulak yorulmaz.
-        // Düyek döngü olarak kaydedildi; arasız çalar.
-        static readonly string[] Files = { null, "Kanun", "Kanun", "Duyek" };
-        static readonly float[] Gaps = { 0f, 6f, 6f, 0f };
+        // Muzip ve Düyek döngü olarak hazırlandı; arasız çalar. Kanun kaydı kısa (44 sn); her tekrarın
+        // arasında kısa bir sessizlik bırakılır, kulak yorulmaz.
+        static readonly string[] Files = { null, "Muzip", "Kanun", "Duyek" };
+        static readonly float[] Gaps = { 0f, 0f, 6f, 0f };
 
         public static readonly string[] LevelNames = { "Kısık", "Orta", "Yüksek" };
         static readonly float[] LevelVolumes = { 0.15f, 0.3f, 0.5f };
@@ -93,7 +94,7 @@ namespace FitneFesat.Game
             var track = Enabled ? wanted : MusicTrack.None;
             string file = Files[(int)track];
 
-            // Menüden gündüze geçişte aynı kayıt sürer, baştan başlamaz.
+            // Parça değişince eski parça kısılır, yenisi baştan başlar.
             if (file != currentFile)
             {
                 var old = current;
