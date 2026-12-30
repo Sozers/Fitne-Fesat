@@ -88,7 +88,8 @@ namespace FitneFesat.Net
         public string room = "";
         public string hostAddress = "";
         public List<LobbyPlayer> players = new List<LobbyPlayer>();
-        public int minPlayers = 6;
+        public int minPlayers = 3;
+        public int recommendedPlayers = 6;
         public int maxPlayers = 15;
         public string message = "";
         public RoomSettings settings = new RoomSettings();   // Oda ayarları (süreler, roller, kurallar).

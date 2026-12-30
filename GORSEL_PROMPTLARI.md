@@ -14,7 +14,7 @@ Var olan görsellerin (rol portreleri, `FitneFesat_UI_Atlas.png`, `main_menu_bac
 
 1. ChatGPT'de yeni bir sohbet aç, `main_menu_background.png`'yi ve bir rol portresini yükle, şunu yaz:
    *"Use these two images as the style reference for every image in this chat: Ottoman miniature, flat colors, ink outlines, flat perspective, gold tezhip borders. Generate exactly one single image per message, never a collage, grid or multiple panels."*
-2. **Her mesajda yalnız bir prompt gönder.** Birden çok prompt'u aynı mesaja koyarsan DALL·E hepsini tek görselde şeritler hâlinde çizer.
+2. **Her mesajda yalnız bir prompt gönder.** Birden çok prompt'u aynı mesaja koyarsan DALL·E hepsini tek görselde şeritler halinde çizer.
 3. Mesaj = **Olumlu** blok + bir boşluk + **Olumsuz** blok. İkisini birlikte yapıştır; DALL·E'nin ayrı olumsuz kutusu yok, `Avoid:` cümlesini okur.
 4. Görsel beklediğin gibi değilse aynı sohbette kısa düzeltme yaz ("less detail", "flatter, no perspective", "remove the people" gibi); baştan prompt yazmaktan daha iyi sonuç verir.
 5. Şeffaf zemin gelmezse "on a plain flat black background" ekleyip yeniden iste; zemini sonra keseriz.

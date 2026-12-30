@@ -8,7 +8,7 @@ namespace FitneFesat.Core.Tests
     public class RoundTests
     {
         [Test]
-        public void Tam_turlarda_gizli_bilgiler_ve_sonuclar_tutarli([Range(6, 15)] int count)
+        public void Tam_turlarda_gizli_bilgiler_ve_sonuclar_tutarli([Range(3, 15)] int count)
         {
             var names = Enumerable.Range(1, count).Select(i => $"Kişi {i}").ToArray();
             for (int seed = 0; seed < 30; seed++)

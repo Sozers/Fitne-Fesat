@@ -6,7 +6,9 @@ namespace FitneFesat.Core
     [Serializable]
     public class Balance
     {
-        public int MinPlayers = 6;
+        // En az 3 kişiyle oyun kurulabilir; 6 ve üstü önerilir. Daha az kişiyle lobi uyarır.
+        public int MinPlayers = 3;
+        public int RecommendedPlayers = 6;
         public int MaxPlayers = 15;
 
         public int AgaVotePower = 2;

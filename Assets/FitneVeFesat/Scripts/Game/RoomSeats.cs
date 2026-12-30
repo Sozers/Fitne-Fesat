@@ -47,7 +47,7 @@ namespace FitneFesat.Game
         }
 
         // Bir bağlantıya ikinci koltuk verilmez. Oyun sırasında eşleşen eski bağlantı
-        // hâlâ açık görünüyorsa gelen cihaz onu devralır. Eski kapanış yeni koltuğu etkilemez.
+        // hala açık görünüyorsa gelen cihaz onu devralır. Eski kapanış yeni koltuğu etkilemez.
         internal Seat Join(int connId, Hello hello, bool inGame, int limit, out int replaced, out string error)
         {
             replaced = -1;

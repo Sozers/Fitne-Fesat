@@ -138,7 +138,7 @@ namespace FitneFesat.Game
             var players = seats.Where(s => s.Connected).ToList();
             if (players.Count < Balance.MinPlayers || players.Count > Balance.MaxPlayers)
             {
-                BroadcastLobby($"Oyun {Balance.MinPlayers}–{Balance.MaxPlayers} oyuncuyla başlar. Şu an {players.Count} kişi var.");
+                BroadcastLobby($"Oyun en az {Balance.MinPlayers}, en çok {Balance.MaxPlayers} oyuncuyla başlar. Şu an {players.Count} kişi var.");
                 return;
             }
             seats.RemoveAll(s => !s.Connected);
@@ -245,6 +245,7 @@ namespace FitneFesat.Game
                 room = roomName,
                 hostAddress = Address,
                 minPlayers = Balance.MinPlayers,
+                recommendedPlayers = Balance.RecommendedPlayers,
                 maxPlayers = Balance.MaxPlayers,
                 message = message,
                 settings = Settings

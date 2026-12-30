@@ -77,7 +77,7 @@ namespace FitneFesat.Core.Tests
         {
             for (int seed = 0; seed < 400; seed++)
             {
-                for (int n = 6; n <= 15; n++)
+                for (int n = 3; n <= 15; n++)
                 {
                     var roles = Distribution.Draw(n, new Random(seed * 31 + n));
                     Distribution.TryGetCounts(n, out int ka, out int ku, out int ta);

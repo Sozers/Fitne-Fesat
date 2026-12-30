@@ -7,7 +7,7 @@ App Store Connect'te uygulama sayfası açılırken girilecek bilgiler. Genel ma
 | Alan | Değer |
 | --- | --- |
 | Ad (en çok 30) | Fitne&Fesat |
-| Altyazı (en çok 30) | Osmanlı’da gizli rol oyunu |
+| Altyazı (en çok 30) | Osmanlı'da gizli rol oyunu |
 | Paket kimliği | `com.fitnefesat.oyun` |
 | SKU | `fitnefesat-ios` (yalnız sizin görebileceğiniz bir kod; değiştirilebilir) |
 | Birincil dil | Türkçe |

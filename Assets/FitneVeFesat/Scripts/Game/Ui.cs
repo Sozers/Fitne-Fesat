@@ -371,7 +371,7 @@ namespace FitneFesat.Game
     }
 
     // Ölen oyuncunun portresi: sepyaya döner, kızıl örtü ve çapraz hançerler belirir.
-    // animate false ise son hâli hemen gösterilir (önceden ölmüş oyuncular).
+    // animate false ise son hali hemen gösterilir (önceden ölmüş oyuncular).
     public class DeathMark : MonoBehaviour
     {
         public static readonly Color Sepia = new Color(0.6f, 0.5f, 0.4f, 1f);

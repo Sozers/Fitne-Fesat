@@ -540,7 +540,7 @@ namespace FitneFesat.Core
                 }
                 if (a.Kind == AttackKind.Execution)
                 {
-                    Note(kadi.Id, $"{P(a.Target).Name} kişisini infaz ettin.", NoticeKind.Execution);
+                    Note(kadi.Id, $"{P(a.Target).Name} adlı oyuncuyu infaz ettin.", NoticeKind.Execution);
                     if (P(a.Target).Faction == Faction.Kasaba)
                     {
                         kadi.ExecutionLost = true;
@@ -558,8 +558,8 @@ namespace FitneFesat.Core
                 {
                     var seen = visits.TryGetValue(t, out var l) ? l.Where(v => v != gozcu.Id).Select(v => P(v).Name).ToList() : new List<string>();
                     Note(gozcu.Id, seen.Count == 0
-                        ? $"{P(t).Name} kişisini gözetledin. Kimse ziyaret etmedi."
-                        : $"{P(t).Name} kişisini gözetledin. Ziyaret edenler: {string.Join(", ", seen)}.", NoticeKind.Visitor);
+                        ? $"{P(t).Name} adlı oyuncuyu gözetledin. Kimse ziyaret etmedi."
+                        : $"{P(t).Name} adlı oyuncuyu gözetledin. Ziyaret edenler: {string.Join(", ", seen)}.", NoticeKind.Visitor);
                 }
             }
 
