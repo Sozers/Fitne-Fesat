@@ -31,7 +31,9 @@ namespace FitneFesat.EditorTools
             var root = plist.root;
 
             root.SetString("NSLocalNetworkUsageDescription", LocalNetworkReason);
-            root.SetString("NSUserTrackingUsageDescription", TrackingReason);
+            // Reklam kapalıyken izleme izni istenmez; anahtar da yazılmaz (kullanılmayan izin metni incelemede soru doğurur).
+            if (FitneFesat.Game.Ads.Enabled) root.SetString("NSUserTrackingUsageDescription", TrackingReason);
+            else root.values.Remove("NSUserTrackingUsageDescription");
             const string service = "_fitnefesat._tcp";
             var services = root.values.TryGetValue("NSBonjourServices", out var value)
                 ? value.AsArray() : root.CreateArray("NSBonjourServices");

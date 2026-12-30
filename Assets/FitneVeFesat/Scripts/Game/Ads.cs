@@ -16,6 +16,11 @@ namespace FitneFesat.Game
     // - Kimlikler AdIds içinde; şimdilik Google'ın deneme kimlikleri.
     public static class Ads
     {
+        // Reklamlar açık mı. İlk mağaza sürümü (1.0.0) reklamsız çıkar: kitaplık başlatılmaz, onay ve
+        // izleme (ATT) penceresi açılmaz, Info.plist'e izleme izni metni yazılmaz. AdMob hesabı açılıp
+        // gerçek kimlikler AdIds'e yazılınca true yapılır (TASARIM.md, Reklam).
+        public static readonly bool Enabled = false;
+
         // Şerit gösterilirken ekranın üstünden ayrılan yükseklik (piksel). Arayüz bunu SafeArea ile düşer.
         public static float TopReservePixels { get; private set; }
 
@@ -28,7 +33,7 @@ namespace FitneFesat.Game
             get
             {
 #if UNITY_ANDROID || UNITY_IOS
-                return ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
+                return Enabled && ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
 #else
                 return false;
 #endif
@@ -49,7 +54,7 @@ namespace FitneFesat.Game
         // Açılışta bir kez: onay, sonra reklam kitaplığının başlatılması.
         public static void Start()
         {
-            if (started) return;
+            if (started || !Enabled) return;
             started = true;
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
             var request = new ConsentRequestParameters { TagForUnderAgeOfConsent = false };
@@ -72,6 +77,7 @@ namespace FitneFesat.Game
 
         public static void ShowLobbyBanner()
         {
+            if (!Enabled) return;
             wantBanner = true;
             if (!ready) return;
             if (banner == null) CreateBanner();

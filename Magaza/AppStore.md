@@ -27,7 +27,7 @@ App Store Connect'te uygulama sayfası açılırken girilecek bilgiler. Genel ma
 
 Başka oyunların adları anahtar kelimeye yazılmaz; Apple bunu reddeder.
 
-**Açıklama:** [mağaza hazırlığı](README.md) sayfasındaki "Açıklama" metni olduğu gibi kullanılır. Ardına şu paragraf eklenir:
+**Açıklama:** [mağaza hazırlığı](README.md) sayfasındaki "Açıklama" metni olduğu gibi kullanılır. 1.0.0 reklamsızdır; metinde reklamdan söz eden cümle varsa çıkarılır. Reklamlı sürümde ardına şu paragraf eklenir:
 
 > Oyun lobide küçük bir reklam şeridi gösterir. Gece, tartışma ve oylama sırasında reklam yoktur.
 
@@ -47,6 +47,10 @@ Başka oyunların adları anahtar kelimeye yazılmaz; Apple bunu reddeder.
 - En çok 10 görüntü; saydamlık olmamalı (PNG'ler RGB).
 
 ## Gizlilik beyanı (App Privacy)
+
+**1.0.0 (reklamsız) için:** "Veri toplanmaz" (Data Not Collected) seçilir. Reklam kitaplığı başlatılmaz, izleme izni sorulmaz; oyun hiçbir veriyi geliştiriciye ya da bir sunucuya göndermez.
+
+**Reklamlı sürüm için** (AdMob açılınca beyan bununla güncellenir):
 
 Oyunun kendisi hiçbir veriyi geliştiriciye ya da bir sunucuya göndermez. Oyun bilgileri yalnız aynı ağdaki telefonlar arasında dolaşır; Apple'ın tanımına göre bu "toplama" sayılmaz. Veriyi toplayan, lobideki reklamı sunan Google Mobile Ads SDK'sıdır. Google'ın [iOS veri beyanı sayfası](https://developers.google.com/admob/ios/privacy/data-disclosure) (SDK 13.12 ve sonrası) şunları sayar; Apple'ın sınıflarına eşlenmiş hali:
 
@@ -71,17 +75,17 @@ Apple'ın anketinde önerilen cevaplar (dereceyi Apple belirler; büyük olasıl
 - Gerçekçi şiddet, korku, cinsellik, çıplaklık, küfür, uyuşturucu, alkol, tütün, kumar: **Yok.**
 - Tıbbi bilgi, iletişim veya sohbet, kullanıcı içeriği: **Yok.** Oyuncular yalnız bir ad yazar; bu ad yalnız aynı ağdaki telefonlarda görünür.
 - Sınırsız web erişimi: **Yok.**
-- Reklam: **Var** (lobide şerit).
+- Reklam: 1.0.0 için **Yok**; reklamlı sürümde **Var** (lobide şerit).
 
 ## İnceleme notu (App Review Information → Notes)
 
-Apple'ın incelemecisi tek bir telefonla bakar. Oyun en az 6 telefon istediği için bunu açıkça yazmak gerekir; yoksa "uygulama denenemedi" (2.1) diye geri çevrilebilir. Not İngilizce yazılır:
+Apple'ın incelemecisi tek bir telefonla bakar. Oyun en az 3 telefon istediği için bunu açıkça yazmak gerekir; yoksa "uygulama denenemedi" (2.1) diye geri çevrilebilir. Not İngilizce yazılır:
 
-> Fitne&Fesat is a local multiplayer social deduction game for 6–15 people in the same room. Each player uses their own iPhone or Android phone; phones connect over the same Wi-Fi network (or a personal hotspot). One player creates a room and the others join it. There are no accounts, no servers and no in-app purchases.
+> Fitne&Fesat is a local multiplayer social deduction game for 3–15 people in the same room (6–15 recommended). Each player uses their own iPhone or Android phone; phones connect over the same Wi-Fi network (or a personal hotspot). One player creates a room and the others join it. There are no accounts, no servers and no in-app purchases.
 >
-> To try it with one device: open the app, tap "Oyna" (Play), then "Oda kur" (Create room). The lobby shows the room settings (durations, roles, Simple mode) and the role guide ("Roller"). A game needs at least 6 connected phones to start, so a full round cannot be played on a single device. A demo video of a full round on several phones: <VIDEO ADRESİ>
+> To try it with one device: open the app, tap "Oyna" (Play), then "Oda kur" (Create room). The lobby shows the room settings (durations, roles, Simple mode) and the role guide ("Roller"). A game needs at least 3 connected phones to start, so a full round cannot be played on a single device. A demo video of a full round on several phones: <VIDEO ADRESİ>
 >
-> The app asks for Local Network permission to find rooms (Bonjour service _fitnefesat._tcp). Ads (Google AdMob) appear only as a small banner in the lobby. The app is in Turkish.
+> The app asks for Local Network permission to find rooms (Bonjour service _fitnefesat._tcp). This version shows no ads and does not ask for tracking permission. The app is in Turkish.
 
 Demo videosu: birkaç telefonla oynanan bir turun kısa bir kaydı (ekran kaydı ya da telefonların bir arada çekildiği video), herkese açık ya da liste dışı bir bağlantıyla. Video olmadan da gönderilebilir, ama geri çevrilme olasılığı artar.
 
