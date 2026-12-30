@@ -206,8 +206,6 @@ namespace FitneFesat.EditorTools
         {
             PlayerSettings.companyName = "Mysterious Cengaver";
             PlayerSettings.productName = "Fitne&Fesat";
-            // Unity'nin açılış ekranı kapalıdır (MobileArt.ConfigureLaunch): açılış oyunun içinde,
-            // önce stüdyo kartı, sonra oyunun amblemi (AppMain.StudioIntro).
             ConfigureAdMob();
             PlayerSettings.bundleVersion = "1.0.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.fitnefesat.oyun");
@@ -414,7 +412,6 @@ namespace FitneFesat.EditorTools
             if (art.titleFont == null || art.bodyFont == null) Debug.LogWarning("Fitne&Fesat: yazı tipleri bulunamadı.");
             art.studioLogo = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/UI/Giris/mysterious_cengaver.jpg");
             if (art.studioLogo == null) Debug.LogWarning("Fitne&Fesat: stüdyo logosu bulunamadı.");
-            art.gameSplash = MobileArt.Load<Sprite>("Uygulama/splash");
             EditorUtility.SetDirty(art);
             return art;
         }
