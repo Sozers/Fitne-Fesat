@@ -1223,7 +1223,8 @@ namespace FitneFesat.Game
                 Ui.Label(col, text, 34, Ui.Murekkep);
             }
             Entry("Yapım", "Mysterious Cengaver Studios");
-            Entry("Müzik · Menü ve gündüz", "\"Turkish Kanun Sample\" (kanun), Ariel Qassis. CC BY-SA 2.5 lisansıyla kullanılmıştır: creativecommons.org/licenses/by-sa/2.5. Kaynak: Wikimedia Commons, File:TurkishKanunSample.ogg");
+            Entry("Müzik · Menü", "\"Muzip\" (Nihavend, kıvrak Sofyan), Fitne&Fesat için bestelendi. Kanun notaları: Barış Bozkurt, bendir: Eren Ergen (CompMusic, CC0). Kaynak: Freesound");
+            Entry("Müzik · Gündüz", "\"Turkish Kanun Sample\" (kanun), Ariel Qassis. CC BY-SA 2.5 lisansıyla kullanılmıştır: creativecommons.org/licenses/by-sa/2.5. Kaynak: Wikimedia Commons, File:TurkishKanunSample.ogg");
             Entry("Müzik · Gece", "\"Düyek (60 bpm)\" (bendir ile Düyek usulü), Anomyq. CC0 (kamu malı). Kaynak: Wikimedia Commons");
             Entry("Yazı tipleri", "El Messiri ve Alegreya, SIL Open Font License 1.1");
         }
