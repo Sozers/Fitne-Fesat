@@ -78,9 +78,9 @@ Ana dal `FitneFesat`. Her yardımcı kendi dalında çalışır ve ana dala çek
 - [x] iOS'ta izleme izni (ATT): Info.plist metni ve çerçeve hazır; pencereyi Google'ın onay aracı gösterir. AdMob panelinde IDFA açıklama mesajının açılması **(Yapımcı)** ([IOS.md](IOS.md))
 
 ### iOS
-- [ ] Apple geliştirici hesabı: bireysel üyelik başvurusu yapıldı, Apple'ın onayı bekleniyor. Dağıtım sertifikası isteği (CSR) ve özel anahtar yerelde `Imza/` klasöründe hazır (depoya girmez). Onaydan sonra App ID, sertifika, profil ve App Store Connect kaydı **(Yapımcı, Yardımcı)**
+- [x] Apple geliştirici hesabı (bireysel, 28 Aralık onaylandı); App ID, dağıtım sertifikası, App Store profili ve App Store Connect kaydı hazır. İmza dosyaları yerelde `Imza/` klasöründe durur, depoya girmez (Yapımcı, Claude)
 - [x] iPhone yayın hazırlığı: sürüm 1.0.0, bulutta yapı numarası, TestFlight'a otomatik yükleme betiği, [App Store bilgileri](Magaza/AppStore.md), 1320 × 2868 iPhone görüntüleri (Claude, 28 Aralık)
-- [ ] [iOS adımlarını](IOS.md) izleyerek Mac veya Unity Build Automation üzerinde Xcode derlemesi almak ve TestFlight'a yüklemek **(Yapımcı, Yardımcı)**
+- [x] [iOS adımları](IOS.md): Unity Build Automation derlemesi TestFlight'a yükleniyor; son yapı 1.0.0 (8), 31 Aralık. Aynı yapı App Store incelemesine gönderildi (Yapımcı, Claude)
 - [ ] İki iPhone arasında ve Android ile iPhone arasında iki yönde oda bulma, katılma ve yerel ağ iznini denemek **(Yapımcı)**
 
 ### Mağazaya çıkış
