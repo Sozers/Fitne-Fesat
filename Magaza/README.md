@@ -28,7 +28,7 @@ Her oyuncunun telefonunda aynı oyun sürümü bulunmalı. Oyun Türkçedir.
 
 [Ana menü](Ekranlar/01-Ana-menu.png) · [Rol kartı](Ekranlar/02-Rol-karti.png) · [Gece](Ekranlar/03-Gece.png) · [Sabah haberleri](Ekranlar/04-Sabah.png) · [Oylama](Ekranlar/05-Oylama.png) · [Hüküm](Ekranlar/06-Hukum.png) · [Roller](Ekranlar/07-Roller.png) · [Lobi](Ekranlar/08-Lobi.png)
 
-Sekiz Android görüntüsü (Google Play'in telefon için üst sınırı) Windows deneme sürümünün aynı arayüzünden 1080 × 1920 piksel boyutunda alındı (28 Aralık). iPhone seti aynı sırayla [Ekranlar-iPhone](Ekranlar-iPhone/) klasöründe, 1320 × 2868. Oyuncu adları deneme verisidir. Yayımlamadan önce ilgili telefonlarda son sürümle karşılaştırın.
+Sekiz Android görüntüsü (Google Play'in telefon için üst sınırı) Windows deneme sürümünün aynı arayüzünden 1080 × 1920 piksel boyutunda alındı (1 Ocak 2027). iPhone seti aynı sırayla [Ekranlar-iPhone](Ekranlar-iPhone/) klasöründe, 1320 × 2868. Oyuncu adları deneme verisidir. Yayımlamadan önce ilgili telefonlarda son sürümle karşılaştırın.
 
 Google Play simgesi (512 × 512) ve tanıtım görseli (1024 × 500): [GooglePlay/](GooglePlay/). Play Console'a girilecek bilgiler, veri güvenliği ve içerik derecelendirmesi cevapları: [GooglePlay.md](GooglePlay.md).
 
