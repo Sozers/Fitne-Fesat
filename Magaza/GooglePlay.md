@@ -2,6 +2,8 @@
 
 Play Console'a girilecek bilgiler, hazır görseller ve mağaza paketi (AAB) adımları. Mağaza metni (kısa ve uzun açıklama) [README.md](README.md) içindedir. App Store bilgileri [AppStore.md](AppStore.md) içindedir.
 
+**1.0.0 reklamsız çıkar** (`Ads.Enabled = false`). Aşağıdaki beyanlar buna göredir; reklam açılınca "reklamlı sürüm" satırları geçerli olur ve Play Console'daki beyanlar aynı güncellemede değiştirilir.
+
 ## Hesap ve yayın sırası
 
 1. [play.google.com/console](https://play.google.com/console) adresinde **kişisel** geliştirici hesabı açılır. Ücret bir kez ödenir (25 dolar). Kimlik doğrulaması gerekir. Hesap, AdMob'daki Google hesabıyla açılır.
@@ -24,7 +26,7 @@ Play Console'a girilecek bilgiler, hazır görseller ve mağaza paketi (AAB) ad�
 | Alan | Değer |
 |---|---|
 | Kısa açıklama (en çok 80) | Arkadaşlarınla aynı odada gizli roller, gece planları ve divanda yüzleşme. |
-| Tam açıklama | [README.md](README.md) içindeki "Açıklama" metni. Sonuna şu cümle eklenir: "Oyun lobide küçük bir reklam şeridi gösterir. Gece, tartışma ve oylama sırasında reklam yoktur." |
+| Tam açıklama | [README.md](README.md) içindeki "Açıklama" metni olduğu gibi. Reklamlı sürümde sonuna şu cümle eklenir: "Oyun lobide küçük bir reklam şeridi gösterir. Gece, tartışma ve oylama sırasında reklam yoktur." |
 | Uygulama simgesi | [GooglePlay/simge-512.png](GooglePlay/simge-512.png): 512 × 512, 32 bit PNG |
 | Tanıtım görseli | [GooglePlay/tanitim-1024x500.png](GooglePlay/tanitim-1024x500.png): 1024 × 500, saydamlık yok |
 | Telefon ekran görüntüleri | [Ekranlar/](Ekranlar/) klasöründeki 8 görüntü, 1080 × 1920, sırasıyla |
@@ -46,10 +48,14 @@ https://sozers.github.io/Fitne-Fesat/gizlilik.html
 > Fitne&Fesat is a face-to-face party game for 6–15 players. Each player uses their own phone on the same Wi-Fi network or hotspot. One player taps Oyna → Oda kur to host; others tap Oyna and join the room from the list (or with "IP adresiyle katıl"). No account or login is needed. The game is in Turkish.
 
 ### Reklamlar
-**Evet, uygulamam reklam içeriyor.** Reklam yalnızca lobide, üstte küçük şerittir (Google AdMob).
+**1.0.0 için: Hayır, uygulamam reklam içermiyor.**
+
+Reklamlı sürüm için: Evet. Reklam yalnızca lobide, üstte küçük şerittir (Google AdMob).
 
 ### Reklam kimliği (Advertising ID)
-**Evet, kullanıyor.** Amaçlar: reklam veya pazarlama, analiz, sahtekarlık önleme. İzni Google Mobile Ads SDK kendisi ekler (`com.google.android.gms.permission.AD_ID`).
+**1.0.0 için: Hayır, kullanmıyor.** Reklamlar kapalıyken `AndroidAdPermissions` derleme adımı reklam kimliği izinlerini paketten çıkarır; beyan ile paket aynı olur.
+
+Reklamlı sürüm için: Evet. Amaçlar: reklam veya pazarlama, analiz, sahtekarlık önleme. İzni Google Mobile Ads SDK kendisi ekler (`com.google.android.gms.permission.AD_ID`).
 
 ### İçerik derecelendirmesi (IARC anketi)
 - Kategori: **Oyun**.
@@ -65,6 +71,10 @@ https://sozers.github.io/Fitne-Fesat/gizlilik.html
 - "Uygulama istemeden çocukların ilgisini çekebilir mi?": **Hayır**. Konu gizli kumpas, yargılama ve idamdır; yüz yüze grup oyunudur.
 
 ### Veri güvenliği (Data safety)
+**1.0.0 için:** "Uygulamanız gerekli kullanıcı verisi türlerinden herhangi birini topluyor veya paylaşıyor mu?" sorusuna **Hayır**. Reklam kitaplığı başlatılmaz; oyun hiçbir veriyi geliştiriciye ya da bir sunucuya göndermez.
+
+**Reklamlı sürüm için** (AdMob açılınca form bununla güncellenir):
+
 Oyunun kendisi geliştiriciye ya da bir sunucuya veri göndermez. Oyun bilgileri (takma ad, seçimler, oylar) yalnız aynı ağdaki oyuncuların telefonları arasında dolaşır ve kalıcı olarak saklanmaz. Formdaki veriyi lobideki reklamı sunan Google Mobile Ads SDK toplar. Google'ın [Play veri beyanı sayfasına](https://developers.google.com/admob/android/privacy/play-data-disclosure) göre SDK şunları otomatik olarak toplar ve paylaşır; amaçlar reklam, analiz ve sahtekarlık önlemedir.
 
 | Play'deki sınıf | Veri türü | Toplanıyor | Paylaşılıyor | Amaç |

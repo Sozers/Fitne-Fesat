@@ -140,6 +140,10 @@ namespace FitneFesat.EditorTools
 
         static void BuildAndroidPackage(string output, bool bundle)
         {
+            // Android manifest adımları (AndroidLanPermissions, AndroidAdPermissions) yalnız etkin hedef Android iken
+            // derlenir; değilse paket, oda bulma izinleri olmadan sessizce çıkar.
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+                throw new BuildFailedException("Etkin hedef Android değil. Komut satırında -buildTarget Android verin ya da Build Profiles içinden Android'e geçin.");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             bool previous = EditorUserBuildSettings.buildAppBundle;
